@@ -131,7 +131,8 @@
 
 {{-- URL --}}
 @elseif($type === 'url')
-    <input type="url"
+    <input type="text"
+           inputmode="url"
            class="form-control"
            id="{{ $fieldId }}"
            name="{{ $inputName }}"
@@ -299,36 +300,37 @@
     @endphp
     <div class="acf-file-field" id="{{ $fieldId }}_container">
         <input type="hidden" name="{{ $inputName }}" id="{{ $fieldId }}" value="{{ $val }}" data-file-input>
-        <div class="acf-file-selected p-2.5 border rounded-3 bg-white d-flex align-items-center justify-content-between {{ $hasFile ? '' : 'd-none' }}" data-file-filled>
-            <div class="d-flex align-items-center gap-2 overflow-hidden text-truncate">
-                <span class="badge bg-primary-subtle text-primary p-2 rounded">
-                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        <div class="acf-file-selected {{ $hasFile ? '' : 'd-none' }}" data-file-filled>
+            <div class="acf-file-details">
+                <span class="acf-file-icon" aria-hidden="true">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h5"/>
                     </svg>
                 </span>
-                <div class="text-truncate">
-                    <span class="fw-semibold small d-block text-truncate font-monospace" data-file-name>{{ $fileName }}</span>
-                    <a href="{{ $hasFile ? asset($val) : '#' }}" target="_blank" class="small text-brand text-decoration-none" data-file-link>View / Download file ↗</a>
+                <div class="acf-file-info">
+                    <span class="fw-semibold d-block text-truncate" data-file-name>{{ $fileName }}</span>
+                    <a href="{{ $hasFile ? asset($val) : '#' }}" target="_blank" rel="noopener" class="acf-file-link" data-file-link>
+                        View / download <span aria-hidden="true">&nearr;</span>
+                    </a>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-1 ms-2">
-                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" onclick="acfOpenFilePicker('{{ $fieldId }}')">
-                    Change
+            <div class="acf-file-actions">
+                <button type="button" class="btn btn-sm acf-file-replace" onclick="acfOpenFilePicker('{{ $fieldId }}')">
+                    Replace
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2" onclick="acfRemoveFile('{{ $fieldId }}')" title="Remove file">
-                    &times;
+                <button type="button" class="btn btn-sm acf-file-remove" onclick="acfRemoveFile('{{ $fieldId }}')">
+                    Remove
                 </button>
             </div>
         </div>
 
         <div class="acf-file-empty {{ $hasFile ? 'd-none' : '' }}" data-file-empty>
-            <div class="input-group">
-                <span class="input-group-text bg-white">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                </span>
-                <input type="text" class="form-control" placeholder="Select file or paste URL/path" onchange="acfManualFileInput(this, '{{ $fieldId }}')" id="{{ $fieldId }}_manual_input">
-                <button type="button" class="btn btn-outline-brand" onclick="acfOpenFilePicker('{{ $fieldId }}')">
-                    Browse Media
+            <div class="acf-file-options">
+                <button type="button" class="btn btn-sm btn-outline-brand" onclick="acfOpenFilePicker('{{ $fieldId }}')">
+                    <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m-4 4 4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+                    </svg>
+                    Browse media
                 </button>
             </div>
         </div>
@@ -681,8 +683,13 @@
                                         $subWrapper = $sub->options['wrapper'] ?? [];
                                         $subWidth = !empty($subWrapper['width']) ? (int) $subWrapper['width'] : null;
                                         $defaultSubCol = $tabCols[$subIdx] ?? 'col-md-12';
+                                        $subCondEnabled = !empty($sub->options['conditional_logic_enabled']);
+                                        $subCondRules = $subCondEnabled ? ($sub->options['conditional_logic'] ?? []) : [];
                                     @endphp
-                                    <div class="col-12 {{ $subWidth ? '' : $defaultSubCol }}" @if($subWidth) style="--acf-field-width: {{ $subWidth }}%;" data-acf-custom-width @endif>
+                                    <div class="col-12 {{ $subWidth ? '' : $defaultSubCol }} acf-field-column"
+                                         data-acf-field-name="{{ $sub->name }}"
+                                         @if($subCondEnabled && !empty($subCondRules)) data-acf-cond="{{ json_encode($subCondRules) }}" @endif
+                                         @if($subWidth) style="--acf-field-width: {{ $subWidth }}%;" data-acf-custom-width @endif>
                                         <div class="p-3 {{ $loop->last ? '' : 'border-bottom' }}">
                                             @if(($sub->type ?? 'text') !== 'message')
                                                 <label class="form-label small fw-bold text-secondary mb-1" for="{{ $fieldId }}_{{ $sub->name }}">
@@ -707,16 +714,89 @@
                     @endforeach
                 </div>
             @else
+                <?php $groupLayout = $options['layout'] ?? 'block'; ?>
+                @if($groupLayout === 'table')
+                    <div class="table-responsive bg-white overflow-hidden">
+                        <table class="table table-bordered table-sm align-middle mb-0" style="border-style: hidden;">
+                            <thead class="table-light">
+                                <tr>
+                                    @foreach($subfields as $sub)
+                                        <th>
+                                            <span class="small fw-bold text-uppercase text-secondary">{{ $sub->label }}</span>
+                                            @if($sub->required) <span class="text-danger">*</span> @endif
+                                        </th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    @foreach($subfields as $sub)
+                                        @php
+                                            $subVal = $groupVal[$sub->name] ?? $sub->default_value;
+                                            $subCondEnabled = !empty($sub->options['conditional_logic_enabled']);
+                                            $subCondRules = $subCondEnabled ? ($sub->options['conditional_logic'] ?? []) : [];
+                                        @endphp
+                                        <td class="p-2 acf-field-column"
+                                            data-acf-field-name="{{ $sub->name }}"
+                                            @if($subCondEnabled && !empty($subCondRules)) data-acf-cond="{{ json_encode($subCondRules) }}" @endif>
+                                            @include('admin.acf.field-control', [
+                                                'field' => $sub,
+                                                'inputName' => $inputName . '[' . $sub->name . ']',
+                                                'fieldId' => $fieldId . '_' . $sub->name,
+                                                'val' => $subVal,
+                                                'isSubfield' => true,
+                                            ])
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                @elseif($groupLayout === 'row')
+                    <div>
+                        @foreach($subfields as $sub)
+                            @php
+                                $subVal = $groupVal[$sub->name] ?? $sub->default_value;
+                                $subCondEnabled = !empty($sub->options['conditional_logic_enabled']);
+                                $subCondRules = $subCondEnabled ? ($sub->options['conditional_logic'] ?? []) : [];
+                            @endphp
+                            <div class="row g-0 {{ $loop->last ? '' : 'border-bottom' }} acf-field-column"
+                                 data-acf-field-name="{{ $sub->name }}"
+                                 @if($subCondEnabled && !empty($subCondRules)) data-acf-cond="{{ json_encode($subCondRules) }}" @endif>
+                                <div class="col-md-3 p-3 bg-light-subtle border-end">
+                                    <label class="form-label small fw-bold text-secondary mb-0" for="{{ $fieldId }}_{{ $sub->name }}">
+                                        {{ $sub->label }} @if($sub->required)<span class="text-danger">*</span>@endif
+                                    </label>
+                                    @if($sub->instructions)
+                                        <div class="small text-muted mt-1 fst-italic">{{ $sub->instructions }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-9 p-3">
+                                    @include('admin.acf.field-control', [
+                                        'field' => $sub,
+                                        'inputName' => $inputName . '[' . $sub->name . ']',
+                                        'fieldId' => $fieldId . '_' . $sub->name,
+                                        'val' => $subVal,
+                                        'isSubfield' => true,
+                                    ])
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
                 <div class="row g-0">
-                    <?php $subCols = \App\Support\AcfLayout::colClasses($subfields); ?>
                     @foreach($subfields as $subIdx => $sub)
                         @php
                             $subVal = $groupVal[$sub->name] ?? $sub->default_value;
                             $subWrapper = $sub->options['wrapper'] ?? [];
                             $subWidth = !empty($subWrapper['width']) ? (int) $subWrapper['width'] : null;
-                            $defaultSubCol = $subCols[$subIdx] ?? 'col-md-12';
+                            $subCondEnabled = !empty($sub->options['conditional_logic_enabled']);
+                            $subCondRules = $subCondEnabled ? ($sub->options['conditional_logic'] ?? []) : [];
                         @endphp
-                        <div class="col-12 {{ $subWidth ? '' : $defaultSubCol }}" @if($subWidth) style="--acf-field-width: {{ $subWidth }}%;" data-acf-custom-width @endif>
+                        <div class="col-12 acf-field-column"
+                             data-acf-field-name="{{ $sub->name }}"
+                             @if($subCondEnabled && !empty($subCondRules)) data-acf-cond="{{ json_encode($subCondRules) }}" @endif
+                             @if($subWidth) style="--acf-field-width: {{ $subWidth }}%;" data-acf-custom-width @endif>
                             <div class="p-3 {{ $loop->last ? '' : 'border-bottom' }}">
                                 @if(($sub->type ?? 'text') !== 'message')
                                     <label class="form-label small fw-bold text-secondary mb-1" for="{{ $fieldId }}_{{ $sub->name }}">
@@ -737,6 +817,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endif
             @endif
         @else
             <p class="text-muted small mb-0 fst-italic">No sub-fields defined in this Group.</p>
@@ -748,9 +829,154 @@
     @php
         $repeaterRows = is_array($val) ? $val : [];
         $subfields = $field->subFields ?? collect([]);
+        $repeaterLayout = $options['layout'] ?? 'table';
     @endphp
-    <div class="acf-repeater-wrapper" id="repeater_{{ $field->name }}" data-repeater="{{ $field->name }}">
-        <div class="table-responsive border rounded-3 bg-white mb-2 shadow-xs">
+    <div class="acf-repeater-wrapper" id="repeater_{{ $field->name }}" data-repeater="{{ $field->name }}" data-repeater-layout="{{ $repeaterLayout }}">
+        @if($repeaterLayout === 'block' || $repeaterLayout === 'row')
+            <div id="repeater_tbody_{{ $field->name }}" class="d-grid gap-3 mb-2">
+                @forelse($repeaterRows as $rowIndex => $rowData)
+                    <div class="acf-repeater-row border rounded-3 bg-white overflow-hidden" data-row="{{ $rowIndex }}">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+                            <span class="small fw-bold text-secondary">Row #<span class="row-num">{{ $rowIndex + 1 }}</span></span>
+                            <div class="d-flex align-items-center gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-secondary p-0 d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;" onclick="acfInsertRepeaterRowBefore('{{ $field->name }}', this)" title="Add row above">
+                                    <i class="fa-solid fa-plus" style="font-size: 0.7rem;"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger p-0 d-inline-flex align-items-center justify-content-center acf-repeater-remove-btn" style="width: 24px; height: 24px;" onclick="acfRemoveRepeaterRow(this)" ondblclick="acfForceRemoveRepeaterRow(this)" title="Click twice to remove">
+                                    <i class="fa-solid fa-minus" style="font-size: 0.7rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        @if($repeaterLayout === 'row')
+                            <div>
+                                @foreach($subfields as $sub)
+                                    @php
+                                        $subVal = $rowData[$sub->name] ?? $sub->default_value;
+                                        $subInputName = "{$inputName}[{$rowIndex}][{$sub->name}]";
+                                        $subFieldId = "acf_{$field->name}_{$rowIndex}_{$sub->name}";
+                                    @endphp
+                                    <div class="row g-0 {{ $loop->last ? '' : 'border-bottom' }}">
+                                        <div class="col-md-3 p-3 bg-light-subtle border-end">
+                                            <label class="form-label small fw-bold text-secondary mb-0" for="{{ $subFieldId }}">
+                                                {{ $sub->label }} @if($sub->required)<span class="text-danger">*</span>@endif
+                                            </label>
+                                        </div>
+                                        <div class="col-md-9 p-3">
+                                            @include('admin.acf.field-control', [
+                                                'field' => $sub,
+                                                'inputName' => $subInputName,
+                                                'fieldId' => $subFieldId,
+                                                'val' => $subVal,
+                                                'isSubfield' => true,
+                                            ])
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="row g-0">
+                                @foreach($subfields as $subIdx => $sub)
+                                    @php
+                                        $subVal = $rowData[$sub->name] ?? $sub->default_value;
+                                        $subInputName = "{$inputName}[{$rowIndex}][{$sub->name}]";
+                                        $subFieldId = "acf_{$field->name}_{$rowIndex}_{$sub->name}";
+                                        $subWrapper = $sub->options['wrapper'] ?? [];
+                                        $subWidth = !empty($subWrapper['width']) ? (int) $subWrapper['width'] : null;
+                                    @endphp
+                                    <div class="col-12" @if($subWidth) style="--acf-field-width: {{ $subWidth }}%;" data-acf-custom-width @endif>
+                                        <div class="p-3 {{ $loop->last ? '' : 'border-bottom' }}">
+                                            <label class="form-label small fw-bold text-secondary mb-1" for="{{ $subFieldId }}">
+                                                {{ $sub->label }} @if($sub->required)<span class="text-danger">*</span>@endif
+                                            </label>
+                                            @include('admin.acf.field-control', [
+                                                'field' => $sub,
+                                                'inputName' => $subInputName,
+                                                'fieldId' => $subFieldId,
+                                                'val' => $subVal,
+                                                'isSubfield' => true,
+                                            ])
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <div class="empty-placeholder border rounded-3 bg-white text-center text-muted small py-3 fst-italic">
+                        No rows added yet. Click "+ Add Row" below.
+                    </div>
+                @endforelse
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="button" class="btn btn-sm btn-outline-brand d-inline-flex align-items-center gap-1.5" onclick="acfAddRepeaterRow('{{ $field->name }}')">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                    <span>Add Row</span>
+                </button>
+            </div>
+
+            <template id="tpl_{{ $field->name }}">
+                <div class="acf-repeater-row border rounded-3 bg-white overflow-hidden" data-row="__INDEX__">
+                    <div class="d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+                        <span class="small fw-bold text-secondary">Row #<span class="row-num">__NUM__</span></span>
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary p-0 d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;" onclick="acfInsertRepeaterRowBefore('{{ $field->name }}', this)" title="Add row above">
+                                <i class="fa-solid fa-plus" style="font-size: 0.7rem;"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger p-0 d-inline-flex align-items-center justify-content-center acf-repeater-remove-btn" style="width: 24px; height: 24px;" onclick="acfRemoveRepeaterRow(this)" ondblclick="acfForceRemoveRepeaterRow(this)" title="Click twice to remove">
+                                <i class="fa-solid fa-minus" style="font-size: 0.7rem;"></i>
+                            </button>
+                        </div>
+                    </div>
+                    @if($repeaterLayout === 'row')
+                        <div>
+                            @foreach($subfields as $sub)
+                                <div class="row g-0 {{ $loop->last ? '' : 'border-bottom' }}">
+                                    <div class="col-md-3 p-3 bg-light-subtle border-end">
+                                        <label class="form-label small fw-bold text-secondary mb-0" for="acf_{{ $field->name }}___INDEX___{{ $sub->name }}">
+                                            {{ $sub->label }} @if($sub->required)<span class="text-danger">*</span>@endif
+                                        </label>
+                                    </div>
+                                    <div class="col-md-9 p-3">
+                                        @include('admin.acf.field-control', [
+                                            'field' => $sub,
+                                            'inputName' => "{$inputName}[__INDEX__][{$sub->name}]",
+                                            'fieldId' => "acf_{$field->name}___INDEX___{$sub->name}",
+                                            'val' => $sub->default_value,
+                                            'isSubfield' => true,
+                                        ])
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="row g-0">
+                            @foreach($subfields as $subIdx => $sub)
+                                @php
+                                    $subWrapper = $sub->options['wrapper'] ?? [];
+                                    $subWidth = !empty($subWrapper['width']) ? (int) $subWrapper['width'] : null;
+                                @endphp
+                                <div class="col-12" @if($subWidth) style="--acf-field-width: {{ $subWidth }}%;" data-acf-custom-width @endif>
+                                    <div class="p-3 {{ $loop->last ? '' : 'border-bottom' }}">
+                                        <label class="form-label small fw-bold text-secondary mb-1" for="acf_{{ $field->name }}___INDEX___{{ $sub->name }}">
+                                            {{ $sub->label }} @if($sub->required)<span class="text-danger">*</span>@endif
+                                        </label>
+                                        @include('admin.acf.field-control', [
+                                            'field' => $sub,
+                                            'inputName' => "{$inputName}[__INDEX__][{$sub->name}]",
+                                            'fieldId' => "acf_{$field->name}___INDEX___{$sub->name}",
+                                            'val' => $sub->default_value,
+                                            'isSubfield' => true,
+                                        ])
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </template>
+        @else
+        <div class="table-responsive border rounded-3 bg-white mb-2 shadow-xs overflow-hidden">
             <table class="table table-bordered table-sm align-middle mb-0" id="repeater_table_{{ $field->name }}">
                 <thead class="table-light">
                     <tr>
@@ -857,6 +1083,7 @@
                 </td>
             </tr>
         </template>
+        @endif
     </div>
 
 {{-- FLEXIBLE CONTENT --}}

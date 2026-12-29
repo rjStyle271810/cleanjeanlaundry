@@ -171,11 +171,11 @@ class AcfTaxonomyController extends Controller
             'taxonomy_key' => $validated['taxonomy_key'],
             'description' => $validated['description'] ?? null,
             'post_types' => array_values(array_unique(array_filter((array) ($validated['post_types'] ?? [])))),
-            'hierarchical' => $request->boolean('hierarchical', true),
-            'is_public' => $request->boolean('is_public', true),
-            'publicly_queryable' => $request->boolean('publicly_queryable', true),
+            'hierarchical' => $request->boolean('hierarchical'),
+            'is_public' => $request->boolean('is_public'),
+            'publicly_queryable' => $request->boolean('publicly_queryable'),
             'base_slug' => ($validated['base_slug'] ?? '') !== '' ? $validated['base_slug'] : $validated['taxonomy_key'],
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ];
     }
 

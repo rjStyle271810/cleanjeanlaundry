@@ -392,6 +392,17 @@ class FrontendController extends Controller
     public function submitEnquiry(Request $request)
     {
         abort_unless(ContentPermalink::isModuleEnabled('inquiries'), 404);
+        if (\App\Support\Turnstile::isEnabled() && !\App\Support\Turnstile::verify($request->input('cf-turnstile-response'), $request->ip())) {
+            if ($request->wantsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Security verification failed. Please complete the Cloudflare Turnstile check and try again.',
+                ], 422);
+            }
+            return back()->withInput()->withErrors([
+                'cf-turnstile-response' => 'Security verification failed. Please complete the Cloudflare Turnstile check and try again.',
+            ]);
+        }
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150',
@@ -410,22 +421,20 @@ class FrontendController extends Controller
             'status' => 'new',
         ]);
 
-        try {
-            $smtp = Setting::where('group', 'smtp')->pluck('value', 'key');
-            $company = option_field('company_information');
-            $toEmail = (is_array($company) ? ($company['email_address'] ?? null) : null)
-                ?: ($smtp['mail_from_address'] ?? config('mail.from.address'));
-            if (!empty($smtp['mail_host']) && !empty($toEmail)) {
-                \Illuminate\Support\Facades\Mail::raw(
-                    "New Enquiry Received\n\nName: {$inquiry->name}\nEmail: {$inquiry->email}\nPhone: {$inquiry->phone}\nService: {$inquiry->service}\nMessage:\n{$inquiry->message}",
-                    function ($msg) use ($toEmail, $inquiry) {
-                        $msg->to($toEmail)->replyTo($inquiry->email, $inquiry->name)->subject('New Website Enquiry: ' . $inquiry->name);
-                    }
-                );
-            }
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Enquiry mail delivery failed: ' . $e->getMessage());
-        }
+        \App\Support\FormMailer::sendAdminAndUser(
+            'enquiry',
+            'Website Enquiry',
+            $inquiry->name,
+            $inquiry->email,
+            [
+                'Name' => $inquiry->name,
+                'Email' => $inquiry->email,
+                'Phone' => $inquiry->phone,
+                'Service' => $inquiry->service,
+                'Message' => $inquiry->message,
+            ],
+            $request->ip()
+        );
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([

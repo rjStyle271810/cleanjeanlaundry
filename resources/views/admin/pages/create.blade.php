@@ -11,7 +11,7 @@
         <div>
             @include('admin.partials.cms-content-editor', ['record' => $page ?? null, 'isService' => false])
         </div>
-        <aside data-editor-sidebar="pages">
+        <aside data-editor-sidebar="pages" data-sticky-sidebar>
             <div class="apex-card mb-4 shadow-sm border-0" data-editor-panel="publish" style="border-radius: 12px; overflow: hidden;">
                 <!-- Header with Status Pill -->
                 <div class="apex-card-header d-flex align-items-center justify-content-between py-3 px-4 bg-light border-bottom">

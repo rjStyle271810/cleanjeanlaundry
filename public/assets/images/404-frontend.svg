@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none">
+  <defs>
+    <linearGradient id="feOrange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="feTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="220" cy="260" rx="150" ry="14" fill="#e2e8f0" opacity="0.7"/>
+  <circle cx="115" cy="86" r="28" fill="#e0f2fe" opacity="0.8"/>
+  <circle cx="332" cy="96" r="18" fill="#fef3c7" opacity="0.9"/>
+  <circle cx="354" cy="138" r="9" fill="#bae6fd" opacity="0.85"/>
+  <circle cx="220" cy="148" r="92" fill="url(#feTeal)" stroke="#ffffff" stroke-width="4"/>
+  <path d="M168 152c0-28.719 23.281-52 52-52s52 23.281 52 52" stroke="#0284c7" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.45"/>
+  <rect x="148" y="122" width="144" height="64" rx="32" fill="#ffffff" stroke="url(#feOrange)" stroke-width="4"/>
+  <text x="220" y="165" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="38" font-weight="900" letter-spacing="3" fill="url(#feOrange)">404</text>
+</svg>

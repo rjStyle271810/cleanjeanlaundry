@@ -257,6 +257,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     // SMTP Configuration
     Route::get('/smtp-settings', [SmtpSettingsController::class, 'index'])->name('smtp.index');
     Route::post('/smtp-settings', [SmtpSettingsController::class, 'update'])->name('smtp.update');
+    Route::post('/smtp-settings/turnstile', [SmtpSettingsController::class, 'updateTurnstile'])->name('smtp.turnstile.update');
     Route::post('/smtp-settings/test', [SmtpSettingsController::class, 'sendTest'])->name('smtp.test');
 
     // Module Management (Superadmin only)

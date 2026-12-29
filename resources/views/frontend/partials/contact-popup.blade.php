@@ -102,6 +102,11 @@
               <div class="enquiry-field-error" data-error-for="message"></div>
             </div>
           </div>
+          @if(\App\Support\Turnstile::isEnabled())
+            <div class="my-2">
+              {!! \App\Support\Turnstile::widgetHtml() !!}
+            </div>
+          @endif
           <button type="submit" class="enquiry-popup-submit" id="enquiryPopupSubmit">
             <span class="submit-label">Send Enquiry <i class="fa-solid fa-arrow-right ms-1"></i></span>
             <span class="submit-spinner" hidden><i class="fa-solid fa-spinner fa-spin me-1"></i> Sending...</span>

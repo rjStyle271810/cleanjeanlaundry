@@ -9,8 +9,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-class BlogTagController extends Controller
+class BlogTagController extends Controller implements \Illuminate\Routing\Controllers\HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            function ($request, $next) {
+                abort_unless(\App\Support\ContentPermalink::isBlogTagEnabled(), 404);
+                return $next($request);
+            },
+        ];
+    }
     public function index(Request $request)
     {
         $status = $request->query('status', 'all');

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Manage Services')
-@section('page-title', 'Services Offered')
+@section('page-title', 'Services')
 
 @section('content')
 <!-- rjStyle Style Filter Tabs -->
@@ -56,9 +56,11 @@
             </small>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('admin.services.categories') }}" class="btn btn-sm btn-outline-secondary">
-                🏷️ Categories
-            </a>
+            @if(\App\Support\ContentPermalink::isServicesCategoryEnabled())
+                <a href="{{ route('admin.services.categories') }}" class="btn btn-sm btn-outline-secondary">
+                    🏷️ Categories
+                </a>
+            @endif
             <a href="{{ route('admin.services.create') }}" class="btn btn-sm btn-brand px-3">
                 + Add New Service
             </a>

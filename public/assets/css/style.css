@@ -62,6 +62,7 @@ body::-webkit-scrollbar{width: 10px;}
 }
 /* ===========Common CSS Start================ */
 article, aside, canvas, details, figcaption, figure, footer, header, hgroup, menu, nav, section, summary, time, mark, audio, video, blockquote, address { margin: 0; padding: 0; border: 0; display: block; }
+h1, h2, h3, h4, h5, h6{font-weight: 700;}
 h1 {font-size: 52px; line-height: 1.2em; margin: 0 0 20px;}
 h2 {font-size: 42px; line-height: 1.2em; margin: 0 0 16px;}
 h3 {font-size: 32px; line-height: 1.3em; margin: 0 0 12px;}
@@ -74,6 +75,18 @@ h6 {font-size: 18px; line-height: 1.4em; margin: 0 0 6px;}
     position: relative;
     z-index: 1;
 }
+button:focus,
+button:focus-visible,
+.btn:focus,
+.btn:focus-visible,
+[type="button"]:focus,
+[type="submit"]:focus,
+[type="reset"]:focus,
+[role="button"]:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
 .transition, [class*="cj-btn-"], button, a, img, .header_main, .social a i, .nav_menu a::after, .social a i::after, .social a:hover i::before, .rj_box, .rj_box .rj_icon, .rj_text, .subheading, .subheading span, .responsive_nav, .subarrow, .readmore, .readmore::before, .readmore i, .rj_ques, .rj_toggle .rj_ques:after, .rj-popup-close, .page-numbers::before, .owl-nav [class*="owl-"], .owl-dot span, .heading, .title, .headtag, .subheading, .subtitle, .subtag, [role="button"], .tab-button span::before{
     -moz-transition: all 300ms ease-in-out;
     -webkit-transition: all 300ms ease-in-out;
@@ -183,11 +196,12 @@ del {
     outline: 2px solid #fff;
     box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px 2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
 }
-[class*="cj-btn-"].wpcf7-submit:hover, [class*="cj-btn-"].wpcf7-submit:focus{
+[class*="cj-btn-"].wpcf7-submit:hover, [class*="cj-btn-"].wpcf7-submit:focus,
+[class*="cj-btn-"].cj-btn-submit:hover, [class*="cj-btn-"].cj-btn-submit:focus{
     background: var(--secondary-color);
     color: var(--white-color);
 }
-.wpcf7-submit{
+.wpcf7-submit, .cj-btn-submit{
     max-width: max-content;
 }
 [class*="cj-btn-"].btn-square{
@@ -492,11 +506,14 @@ label { display: block; text-align: left; margin: 0 0 6px 0; line-height: normal
 :-ms-input-placeholder { opacity: 1; }
 input[type="radio"], input[type="checkbox"] { cursor: pointer; margin: 2px 5px 0 0; vertical-align: top; }
 select.wpcf7-form-control { -moz-appearance: none; -webkit-appearance: none; padding-right: 40px; color: #838383; background-image: url(../images/select.png); background-repeat: no-repeat; background-position: 96% 20px; background-size: 12px; }
-textarea.wpcf7-form-control, .wpcf7-textarea{ height: 90px; resize: none; overflow: auto; }
-.wpcf7-textarea.row2, .woocommerce form .form-row textarea{ height: 120px; }
-.wpcf7-textarea.row3 { height: 140px; }
-.wpcf7-textarea.row4 { height: 190px; }
-.wpcf7-form-control:focus { border-color: var(--secondary-color); outline: none; }
+textarea.wpcf7-form-control, .wpcf7-textarea, textarea.form-control{ height: 90px; resize: none; overflow: auto; }
+.wpcf7-textarea.row2, .woocommerce form .form-row textarea, textarea.form-control.row2{ height: 120px; }
+.wpcf7-textarea.row3, textarea.form-control.row3 { height: 140px; }
+.wpcf7-textarea.row4, textarea.form-control.row4 { height: 190px; }
+.wpcf7-form-control:focus, .form-control:focus { border-color: var(--secondary-color); outline: none; box-shadow: none; }
+.cj-form { margin-top: 20px; }
+.cj-form .form-label { font-family: var(--primary-font); font-weight: 600; font-size: 16px; margin-bottom: 6px; }
+.cj-form .invalid-feedback { font-size: 13px; margin-top: 4px; }
 .labelWrap>span { margin: 0 0 5px; }
 /* .form_wrap { padding: 40px 30px; background: var(--white-color); box-shadow: 0 0 5px #c1c1c1; border-radius: 10px; overflow: hidden; max-width: 830px; } */
 .formTitle { color: var(--secondary-color); font: 600 32px var(--primary-font); margin-bottom: 20px; }
@@ -778,8 +795,12 @@ header.main-header {
 }
 
 .inner-banner{
-    height: 300px;
+    min-height: 300px;
+    height: auto;
     position: relative;
+    display: flex;
+    align-items: center;
+    padding: 20px 0;
 }
 .inner-banner::before{
     content: '';
@@ -792,14 +813,19 @@ header.main-header {
     top: 0;
 }
 .inner-banner .bannerwrap{
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 40%;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    text-align: center;
+}
+.inner-banner .bannertext{
+    margin-bottom: 0;
 }
 .inner-banner .bannerwrap .heading{
     color: var(--white-color);
-    text-align: center;
+}
+.inner-banner .btn-wrap{
+    justify-content: center;
 }
 /* ====================Banner section=================== */
 
@@ -1290,14 +1316,13 @@ border-radius: 50%;
 }
 .opened .countNumber{-webkit-text-fill-color: #ffffff;}
 .sk_toggle .sk_ques::after {
-    content: "\ea4a";
+    content: "\f078";
     display: block;
     position: absolute;
     right: 20px;
     top: 20px;
-    font-family: boxicons!important;
     font: var(--icon-font);
-    font-size: 30px;
+    font-size: 18px;
     width: 40px;
     height: 40px;
     line-height: 40px;
@@ -1306,8 +1331,9 @@ border-radius: 50%;
     border-radius: 100%;
     background: var(--primary-gradient);
     color: var(--white-color);
-    font-weight: 400;
-    padding: 0 0 0 1px;
+    font-weight: 900;
+    -webkit-text-stroke: 0.8px currentColor;
+    padding: 0;
     -moz-transition: all 300ms ease-in-out 0s;
     -webkit-transition: all 300ms ease-in-out 0s;
     transition: all 300ms ease-in-out 0s;
@@ -1317,12 +1343,11 @@ border-radius: 50%;
     display: none;
 }
 .sk_toggle .sk_box.opened > .sk_ques::after {
-	content: "\ea57";
-    font-family: boxicons!important;
-    font-weight: 900;
+	content: "\f077";
 	background: var(--white-color);
 	color: var(--secondary-color);
 	border-color: transparent;
+    -webkit-text-stroke: 1.2px currentColor;
 }
 .sk_toggle .sk_ans .editor_text {
     margin-top: 10px;
@@ -1486,8 +1511,10 @@ border-radius: 50%;
 }
 .copyright p, .copyright a{color: #282828; font-size: 14px; font-weight: 600;}
 .copyright a:hover{color: #000;}
-.copyright .social{column-gap: 10px;}
-.copyright .social li a{width: 30px; height: 30px; background-color: var(--white-color); color: var(--secondary-color); border-radius: 50%; font-size: 20px; display: flex; justify-content: center; align-items: center; transition: transform 300ms ease-in;}
+.copyright .social{column-gap: 10px; margin: 0; padding: 0; list-style: none;}
+.copyright .social li{margin: 0; padding: 0; line-height: 1;}
+.copyright .social li a{width: 30px; height: 30px; padding: 0; margin: 0; background-color: var(--white-color); color: var(--secondary-color); border-radius: 50%; font-size: 15px; line-height: 1; display: inline-flex; justify-content: center; align-items: center; text-decoration: none; transition: transform 300ms ease-in;}
+.copyright .social li a i{display: inline-flex; align-items: center; justify-content: center; line-height: 1; margin: 0; padding: 0;}
 .copyright .social li a:hover{transform: rotate(360deg); transition: transform 300ms ease-in;}
 /* ===============Footer=============== */
 
@@ -1528,6 +1555,7 @@ border-radius: 50%;
     bottom: 0;
     outline: 5px solid #fff;
     border-radius: 10px;
+    overflow: hidden;
 }
 .aboutpage{
     min-height: 490px;
@@ -1734,10 +1762,13 @@ border-top: 1px solid #A8A8A8;
 .contactpage .social a{
     width: 30px;
     height: 30px;
-    font-size: 20px;
+    font-size: 15px;
+    line-height: 1;
     background: #fff;
     color: #000;
-    display: flex;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     justify-content: center;
     align-items: center;
     border-radius: 50%;
@@ -2226,14 +2257,17 @@ body.pojo-a11y-light-background .navmenu .menu li:hover a, body.pojo-a11y-light-
 .input-group.date{
     position: relative;
     display: block;
-    height: 77px;
+    height: auto;
+}
+.input-group.date > .form-control{
+    width: 100%;
 }
 .input-group .input-group-addon {
     position: absolute;
     right: 0;
     top: 0;
     left: 0;
-    bottom: 0;
+    height: 48px;
     z-index: 1;
 }
 .input-group .input-group-addon i{

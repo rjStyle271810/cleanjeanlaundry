@@ -42,7 +42,7 @@
                 @include('admin.acf.metabox', ['matchingGroups' => $matchingGroups, 'fieldValues' => $fieldValues ?? []])
             @endif
         </div>
-        <aside class="apex-card">
+        <aside class="apex-card" data-sticky-sidebar>
             <div class="apex-card-header"><h2 class="h6 mb-0">Publish</h2></div>
             <div class="apex-card-body p-3 d-grid gap-3">
                 <div>
@@ -64,10 +64,20 @@
 
                 @include('admin.partials.publish-dates', ['record' => $faq, 'showTrending' => true])
                 <button type="submit" class="btn btn-brand w-100">{{ ($faq?->exists && $faq->status === 'published') ? 'Update' : 'Publish' }}</button>
+                @if($faq?->exists)
+                    @include('admin.partials.publish-trash-action', ['formId' => 'trashFaqForm', 'label' => 'FAQ'])
+                @endif
             </div>
         </aside>
     </div>
 </form>
+
+@if($faq?->exists)
+    <form method="POST" action="{{ route('admin.faqs.destroy', $faq) }}" id="trashFaqForm" class="d-none">
+        @csrf
+        @method('DELETE')
+    </form>
+@endif
 
 @include('admin.media.modal')
 @endsection

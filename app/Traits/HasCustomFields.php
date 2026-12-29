@@ -34,7 +34,13 @@ trait HasCustomFields
         }
 
         $formatted = $record->formatted_value;
-        return $formatted !== null ? $formatted : $default;
+        if ($formatted === null) {
+            return $default;
+        }
+        if ($record->field?->type === 'textarea' && is_string($formatted)) {
+            return \App\Models\AcfField::formatTextarea($formatted, $record->field->options['new_lines'] ?? '');
+        }
+        return $formatted;
     }
 
     /**

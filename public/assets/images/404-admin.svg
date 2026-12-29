@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" fill="none">
+  <defs>
+    <linearGradient id="admGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bb2862"/>
+      <stop offset="55%" stop-color="#793da3"/>
+      <stop offset="100%" stop-color="#4149e9"/>
+    </linearGradient>
+    <linearGradient id="admSoft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf2f8"/>
+      <stop offset="100%" stop-color="#eef2ff"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="210" cy="242" rx="145" ry="14" fill="#e2e8f0" opacity="0.65"/>
+  <rect x="65" y="42" width="290" height="184" rx="18" fill="url(#admSoft)" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M65 60c0-9.941 8.059-18 18-18h254c9.941 0 18 8.059 18 18v18H65V60Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="90" cy="60" r="5" fill="#f43f5e"/>
+  <circle cx="108" cy="60" r="5" fill="#f59e0b"/>
+  <circle cx="126" cy="60" r="5" fill="#10b981"/>
+  <rect x="150" y="54" width="130" height="12" rx="6" fill="#f1f5f9"/>
+  <rect x="92" y="102" width="90" height="14" rx="7" fill="#cbd5e1" opacity="0.6"/>
+  <rect x="92" y="128" width="136" height="10" rx="5" fill="#cbd5e1" opacity="0.45"/>
+  <rect x="92" y="148" width="110" height="10" rx="5" fill="#cbd5e1" opacity="0.45"/>
+  <circle cx="272" cy="146" r="46" fill="#ffffff" stroke="url(#admGrad)" stroke-width="6"/>
+  <path d="M305 179l32 32" stroke="url(#admGrad)" stroke-width="10" stroke-linecap="round"/>
+  <text x="272" y="156" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="800" fill="url(#admGrad)">404</text>
+</svg>

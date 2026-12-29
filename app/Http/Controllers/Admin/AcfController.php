@@ -439,7 +439,7 @@ class AcfController extends Controller
             if (!$field && !empty($fieldData['key'])) {
                 $field = AcfField::where('field_group_id', $group->id)->where('key', $fieldData['key'])->first();
             }
-            if (!$field) {
+            if (!$field && $fieldName !== '') {
                 $field = AcfField::where('field_group_id', $group->id)
                     ->where('parent_id', $parentId)
                     ->where('name', $fieldName)

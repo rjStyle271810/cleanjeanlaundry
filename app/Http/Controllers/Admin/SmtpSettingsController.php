@@ -13,7 +13,8 @@ class SmtpSettingsController extends Controller
     public function index()
     {
         $smtp = Setting::where('group', 'smtp')->pluck('value', 'key');
-        return view('admin.settings.smtp', compact('smtp'));
+        $turnstile = Setting::where('group', 'turnstile')->pluck('value', 'key');
+        return view('admin.settings.smtp', compact('smtp', 'turnstile'));
     }
 
     public function update(Request $request)
@@ -30,13 +31,33 @@ class SmtpSettingsController extends Controller
         ]);
 
         foreach ($validated as $key => $value) {
-            if ($key === 'mail_password' && !filled($value)) {
+            if ($key === 'mail_password' && (!filled($value) || $value === '__SAVED_SECRET__')) {
                 continue;
             }
             Setting::set($key, $key === 'mail_password' ? encrypt($value) : (string) $value, 'smtp');
         }
 
         return back()->with('success', 'SMTP configuration saved successfully.');
+    }
+
+    public function updateTurnstile(Request $request)
+    {
+        $enabled = $request->boolean('turnstile_enabled');
+        $hasSecret = filled(Setting::get('turnstile_secret_key'));
+
+        $validated = $request->validate([
+            'turnstile_site_key' => [$enabled ? 'required' : 'nullable', 'string', 'max:255'],
+            'turnstile_secret_key' => [$enabled && !$hasSecret ? 'required' : 'nullable', 'string', 'max:255'],
+        ]);
+
+        Setting::set('turnstile_enabled', $enabled ? '1' : '0', 'turnstile');
+        Setting::set('turnstile_site_key', trim((string) ($validated['turnstile_site_key'] ?? '')), 'turnstile');
+
+        if (filled($validated['turnstile_secret_key'] ?? null) && $validated['turnstile_secret_key'] !== '__SAVED_SECRET__') {
+            Setting::set('turnstile_secret_key', encrypt(trim((string) $validated['turnstile_secret_key'])), 'turnstile');
+        }
+
+        return back()->with('success', 'Cloudflare Turnstile settings saved successfully.');
     }
 
     public function sendTest(Request $request)
@@ -64,7 +85,23 @@ class SmtpSettingsController extends Controller
                 ? $smtp['mail_from_name']
                 : Setting::get('site_name', config('app.name'));
 
-            Mail::raw("This is a test email from {$appName} SMTP Configuration.", function ($msg) use ($request, $appName) {
+            Mail::send('emails.branded', [
+                'siteName' => $appName,
+                'emailTitle' => "SMTP Test Email - {$appName}",
+                'badgeText' => 'SMTP Verified',
+                'emailHeading' => 'SMTP Configuration is Working!',
+                'introText' => "This is a test email sent from {$appName} to verify your mail server settings.",
+                'details' => [
+                    'Mail Driver' => strtoupper((string) ($smtp['mail_mailer'] ?? 'smtp')),
+                    'SMTP Host' => $smtp['mail_host'] ?? '',
+                    'SMTP Port' => $smtp['mail_port'] ?? '587',
+                    'Encryption' => strtoupper((string) ($smtp['mail_encryption'] ?? 'tls')),
+                    'From Email' => $smtp['mail_from_address'] ?? config('mail.from.address'),
+                    'Sent At' => now()->format('d M Y, h:i A'),
+                ],
+                'ctaUrl' => url('/'),
+                'ctaLabel' => 'Visit Website',
+            ], function ($msg) use ($request, $appName) {
                 $msg->to($request->test_email)->subject("SMTP Test Email - {$appName}");
             });
 

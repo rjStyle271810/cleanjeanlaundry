@@ -153,7 +153,7 @@ class ModuleManagementController extends Controller
 
     public const WEBSITE_MODULES = [
         'menus' => ['label' => 'Navigation Menus', 'icon' => 'fa-bars', 'desc' => 'Header & footer navigation menu builder.'],
-        'pages' => ['label' => 'Pages', 'icon' => 'fa-file-lines', 'desc' => 'Static and ACF-driven website pages.', 'has_duplicate_toggle' => true, 'has_reorder_toggle' => true, 'has_banner_title_toggle' => true],
+        'pages' => ['label' => 'Pages', 'icon' => 'fa-file-lines', 'desc' => 'Static and ACF-driven website pages.', 'has_duplicate_toggle' => true, 'has_reorder_toggle' => true, 'has_banner_content_toggle' => true],
         'banners' => ['label' => 'Banners', 'icon' => 'fa-images', 'desc' => 'Homepage hero banners & slides.', 'has_duplicate_toggle' => true, 'has_reorder_toggle' => true],
         'blog' => [
             'label' => 'Blog',
@@ -218,7 +218,7 @@ class ModuleManagementController extends Controller
                 ->all();
             foreach ($publicBuiltins as $builtinKey) {
                 if (isset($modules[$builtinKey])) {
-                    $modules[$builtinKey]['has_banner_title_toggle'] = true;
+                    $modules[$builtinKey]['has_banner_content_toggle'] = true;
                 }
             }
 
@@ -244,7 +244,7 @@ class ModuleManagementController extends Controller
                     'desc' => $pt->description ?: 'Custom Post Type (' . $pt->post_type_key . ')',
                     'has_duplicate_toggle' => true,
                     'has_reorder_toggle' => true,
-                    'has_banner_title_toggle' => (bool) ($pt->is_public && $pt->publicly_queryable),
+                    'has_banner_content_toggle' => (bool) ($pt->is_public && $pt->publicly_queryable),
                     'custom_taxonomies' => $taxList,
                 ];
             }
@@ -266,8 +266,8 @@ class ModuleManagementController extends Controller
             if (!empty($modMeta['has_reorder_toggle'])) {
                 \App\Models\Setting::set("module_reorder_{$modKey}", $request->boolean("module_reorder_{$modKey}") ? '1' : '0', 'website_modules');
             }
-            if (!empty($modMeta['has_banner_title_toggle'])) {
-                \App\Models\Setting::set("module_banner_title_{$modKey}", $request->boolean("module_banner_title_{$modKey}") ? '1' : '0', 'website_modules');
+            if (!empty($modMeta['has_banner_content_toggle'])) {
+                \App\Models\Setting::set("module_banner_content_{$modKey}", $request->boolean("module_banner_content_{$modKey}") ? '1' : '0', 'website_modules');
             }
             foreach (($modMeta['custom_taxonomies'] ?? []) as $ct) {
                 \App\Models\Setting::set($ct['setting_key'], $request->boolean($ct['setting_key']) ? '1' : '0', 'website_modules');

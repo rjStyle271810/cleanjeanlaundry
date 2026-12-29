@@ -91,6 +91,9 @@
         <div class="apex-card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width: 260px;">
                 <span class="fw-bold text-secondary small text-uppercase text-nowrap">{{ $isEdit ? 'Edit Field Group' : 'Add Field Group' }}</span>
+                @if($isEdit && $fieldGroup->key)
+                    <code class="small bg-light border rounded px-2 py-1 text-secondary text-nowrap" title="Field Group Key">{{ $fieldGroup->key }}</code>
+                @endif
                 <input type="text"
                        class="form-control fw-bold"
                        style="height: 44px; font-size: 1rem;"
@@ -110,16 +113,25 @@
 
     {{-- Fields Section --}}
     <div class="apex-card mb-4">
-        <div class="apex-card-header d-flex justify-content-between align-items-center">
+        <div class="apex-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h6 class="fw-bold m-0">Fields</h6>
-            <span class="text-muted small">Click any field row to configure General, Validation, Presentation, and Conditional Logic</span>
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="btn btn-sm btn-outline-danger d-none" id="acfBulkDeleteBtn" onclick="acfBulkDeleteSelected()">
+                    <i class="fa-solid fa-trash me-1"></i> Delete Selected (<span id="acfBulkDeleteCount">0</span>)
+                </button>
+                <span class="text-muted small">Click any field row to configure General, Validation, Presentation, and Conditional Logic</span>
+            </div>
         </div>
 
         {{-- Table Column Header --}}
         <div class="acf-rj-table-header d-none d-md-grid px-3 py-2 bg-light border-bottom small fw-bold text-secondary">
-            <div>#</div>
+            <div class="d-flex align-items-center gap-2">
+                <input type="checkbox" class="form-check-input mt-0" id="acfSelectAllFields" onchange="acfToggleSelectAllFields(this)" title="Select all fields" aria-label="Select all fields">
+                <span>#</span>
+            </div>
             <div>Label</div>
             <div>Name</div>
+            <div>Key</div>
             <div>Type</div>
         </div>
 
@@ -323,13 +335,13 @@
 }
 .acf-rj-table-header {
     display: grid;
-    grid-template-columns: 64px 1fr 220px 180px;
+    grid-template-columns: 64px 1fr 200px 180px 150px;
     gap: 12px;
     align-items: center;
 }
 .acf-rj-field-summary {
     display: grid;
-    grid-template-columns: 64px 1fr 220px 180px;
+    grid-template-columns: 64px 1fr 200px 180px 150px;
     gap: 12px;
     align-items: start;
     padding: 12px 16px;
@@ -449,6 +461,7 @@ function acfRenderFieldRow(fieldData = {}, namePrefix = 'fields', indexPath = nu
 
         <div class="acf-rj-field-summary" onclick="acfToggleFieldDrawer(${seq})">
             <div class="d-flex align-items-center gap-2 text-muted small pt-1">
+                <input type="checkbox" class="form-check-input mt-0 acf-field-select-cb" onclick="event.stopPropagation(); acfUpdateBulkDeleteBtn();" aria-label="Select field">
                 <span class="acf-row-num fw-bold" style="min-width: 18px;">1</span>
                 <span class="acf-drag-handle" title="Drag to reorder" onclick="event.stopPropagation()">☰</span>
             </div>
@@ -464,6 +477,7 @@ function acfRenderFieldRow(fieldData = {}, namePrefix = 'fields', indexPath = nu
                 </div>
             </div>
             <div class="pt-1"><code class="small text-secondary acf-summary-name">${acfEsc(name)}</code></div>
+            <div class="pt-1"><code class="small text-muted acf-summary-key">${acfEsc(fieldData.key || '—')}</code></div>
             <div class="pt-1"><span class="badge bg-light text-dark border fw-normal acf-summary-type">${acfEsc(acfTypeLabel(type))}</span></div>
         </div>
 
@@ -511,12 +525,12 @@ function acfRenderFieldRow(fieldData = {}, namePrefix = 'fields', indexPath = nu
                             <div class="form-text small">Single word, no spaces. Underscores and dashes allowed.</div>
                         </div>
 
-                        <div class="col-12 acf-type-specific-container mt-3" id="acf_type_spec_${seq}">
-                            ${typeSpecificHtml}
-                        </div>
-
                         <div class="col-12 acf-subfields-container" id="acf_subfields_${seq}">
                             ${subHtml}
+                        </div>
+
+                        <div class="col-12 acf-type-specific-container mt-3" id="acf_type_spec_${seq}">
+                            ${typeSpecificHtml}
                         </div>
                     </div>
                 </div>
@@ -536,6 +550,23 @@ function acfRenderFieldRow(fieldData = {}, namePrefix = 'fields', indexPath = nu
                         <div class="col-12">
                             <label class="form-label small fw-bold text-secondary">Instructions</label>
                             <textarea class="form-control form-control-sm" name="${prefix}[instructions]" rows="2" placeholder="Instructions for authors. Shown when submitting data.">${acfEsc(fieldData.instructions || '')}</textarea>
+                        </div>
+                        <div class="col-12 acf-pres-textarea-opts" style="display: ${type === 'textarea' ? 'block' : 'none'};">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-secondary">Rows</label>
+                                    <input type="number" min="1" max="30" class="form-control form-control-sm" name="${prefix}[options][rows]" value="${acfEsc(opts.rows || 3)}">
+                                    <div class="form-text small">Sets the textarea height</div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-bold text-secondary">New Lines</label>
+                                    <select class="form-select form-select-sm" name="${prefix}[options][new_lines]">
+                                        <option value="wpautop" ${opts.new_lines === 'wpautop' ? 'selected' : ''}>Automatically add paragraphs</option>
+                                        <option value="br" ${opts.new_lines === 'br' ? 'selected' : ''}>Automatically add &lt;br&gt;</option>
+                                        <option value="" ${!opts.new_lines ? 'selected' : ''}>No Formatting</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-12">
                             <label class="form-label small fw-bold text-secondary">Wrapper Attributes</label>
@@ -677,6 +708,28 @@ function acfBuildTypeSpecificGeneral(prefix, seq, type, fieldData, opts) {
                 </div>
             </div>`;
     }
+    if (['group', 'repeater'].includes(type)) {
+        const defaultLayout = type === 'group' ? 'block' : 'table';
+        const curLayout = opts.layout || defaultLayout;
+        return `
+            <div class="p-3 bg-white border rounded-2">
+                <label class="form-label small fw-bold text-secondary d-block mb-2">Layout</label>
+                <div class="d-flex flex-wrap gap-3">
+                    <div class="form-check small">
+                        <input class="form-check-input" type="radio" id="layout_table_${seq}" name="${prefix}[options][layout]" value="table" ${curLayout === 'table' ? 'checked' : ''}>
+                        <label class="form-check-label" for="layout_table_${seq}">Table</label>
+                    </div>
+                    <div class="form-check small">
+                        <input class="form-check-input" type="radio" id="layout_block_${seq}" name="${prefix}[options][layout]" value="block" ${curLayout === 'block' ? 'checked' : ''}>
+                        <label class="form-check-label" for="layout_block_${seq}">Block</label>
+                    </div>
+                    <div class="form-check small">
+                        <input class="form-check-input" type="radio" id="layout_row_${seq}" name="${prefix}[options][layout]" value="row" ${curLayout === 'row' ? 'checked' : ''}>
+                        <label class="form-check-label" for="layout_row_${seq}">Row</label>
+                    </div>
+                </div>
+            </div>`;
+    }
     if (['number', 'range'].includes(type)) {
         return `
             <div class="row g-2 p-3 bg-white border rounded-2">
@@ -743,7 +796,21 @@ function acfAddSubfield(btn, parentPrefix, depth) {
     list.insertAdjacentHTML('beforeend', acfRenderFieldRow({}, `${parentPrefix}[sub_fields]`, null, depth));
     list.querySelectorAll('.acf-rj-field-row').forEach(acfBindRowDrag);
     acfRenumberRows();
+    acfRefreshAllCondSelects();
+    acfBindDropContainer(fieldsList);
+    document.querySelectorAll('.acf-subfields-list').forEach(acfBindDropContainer);
     document.querySelectorAll('.acf-rj-field-row').forEach(acfBindRowDrag);
+
+    fieldsList.addEventListener('input', (e) => {
+        if (e.target.matches('.acf-field-label-input, .acf-field-name-input, textarea[name$="[options][choices]"]')) {
+            acfRefreshAllCondSelects();
+        }
+    });
+    fieldsList.addEventListener('change', (e) => {
+        if (e.target.matches('.acf-field-label-input, .acf-field-name-input, select[name$="[type]"], textarea[name$="[options][choices]"]')) {
+            acfRefreshAllCondSelects();
+        }
+    });
 }
 
 function acfAddField() {
@@ -841,6 +908,49 @@ function acfExtractFieldState(row) {
     };
 }
 
+function acfUpdateBulkDeleteBtn() {
+    const checkboxes = [...document.querySelectorAll('#acfFieldsList .acf-field-select-cb')];
+    const checked = checkboxes.filter(cb => cb.checked);
+    const btn = document.getElementById('acfBulkDeleteBtn');
+    const countEl = document.getElementById('acfBulkDeleteCount');
+    const master = document.getElementById('acfSelectAllFields');
+    if (countEl) countEl.textContent = String(checked.length);
+    if (btn) btn.classList.toggle('d-none', checked.length === 0);
+    if (master) {
+        const topCbs = [...document.querySelectorAll('#acfFieldsList > .acf-rj-field-row > .acf-rj-field-summary .acf-field-select-cb')];
+        master.checked = topCbs.length > 0 && topCbs.every(cb => cb.checked);
+        master.indeterminate = !master.checked && topCbs.some(cb => cb.checked);
+    }
+}
+
+function acfToggleSelectAllFields(master) {
+    document.querySelectorAll('#acfFieldsList > .acf-rj-field-row > .acf-rj-field-summary .acf-field-select-cb').forEach(cb => {
+        cb.checked = !!master.checked;
+    });
+    acfUpdateBulkDeleteBtn();
+}
+
+function acfBulkDeleteSelected() {
+    const selectedRows = [...document.querySelectorAll('#acfFieldsList .acf-field-select-cb:checked')]
+        .map(cb => cb.closest('.acf-rj-field-row'))
+        .filter(Boolean);
+    if (!selectedRows.length) return;
+    const doDelete = () => {
+        selectedRows.forEach(row => {
+            if (document.body.contains(row)) row.remove();
+        });
+        const master = document.getElementById('acfSelectAllFields');
+        if (master) { master.checked = false; master.indeterminate = false; }
+        acfRenumberRows();
+        acfUpdateBulkDeleteBtn();
+    };
+    if (typeof showCustomConfirm === 'function') {
+        showCustomConfirm('Delete Selected Fields', `Remove ${selectedRows.length} selected field(s)? Click Save Changes to persist.`, doDelete);
+    } else {
+        doDelete();
+    }
+}
+
 function acfDuplicateFieldRow(seq) {
     const row = document.querySelector(`.acf-rj-field-row[data-seq="${seq}"]`);
     if (!row) return;
@@ -878,7 +988,21 @@ function acfDuplicateFieldRow(seq) {
         });
     }
     acfRenumberRows();
+    acfRefreshAllCondSelects();
+    acfBindDropContainer(fieldsList);
+    document.querySelectorAll('.acf-subfields-list').forEach(acfBindDropContainer);
     document.querySelectorAll('.acf-rj-field-row').forEach(acfBindRowDrag);
+
+    fieldsList.addEventListener('input', (e) => {
+        if (e.target.matches('.acf-field-label-input, .acf-field-name-input, textarea[name$="[options][choices]"]')) {
+            acfRefreshAllCondSelects();
+        }
+    });
+    fieldsList.addEventListener('change', (e) => {
+        if (e.target.matches('.acf-field-label-input, .acf-field-name-input, select[name$="[type]"], textarea[name$="[options][choices]"]')) {
+            acfRefreshAllCondSelects();
+        }
+    });
 }
 
 function acfOpenMoveFieldModal(fieldId, label) {
@@ -890,6 +1014,69 @@ function acfOpenMoveFieldModal(fieldId, label) {
 }
 
 let acfDraggedRow = null;
+function acfReindexContainerPrefixes(containerEl, basePrefix, depth) {
+    if (!containerEl) return;
+    const rows = [...containerEl.querySelectorAll(':scope > .acf-rj-field-row')];
+    rows.forEach((row, idx) => {
+        const oldPrefix = row.dataset.prefix || '';
+        const newPrefix = `${basePrefix}[${idx}]`;
+        if (oldPrefix && oldPrefix !== newPrefix) {
+            row.querySelectorAll('[name]').forEach(el => {
+                const n = el.getAttribute('name');
+                if (n && n.startsWith(oldPrefix)) {
+                    el.setAttribute('name', newPrefix + n.slice(oldPrefix.length));
+                }
+            });
+            row.querySelectorAll('.acf-cond-val-wrap[data-val-name]').forEach(el => {
+                const vn = el.dataset.valName || '';
+                if (vn.startsWith(oldPrefix)) {
+                    el.dataset.valName = newPrefix + vn.slice(oldPrefix.length);
+                }
+            });
+        }
+        row.dataset.prefix = newPrefix;
+        row.dataset.depth = String(depth);
+
+        const subList = row.querySelector(':scope > .acf-rj-field-drawer .acf-subfields-list');
+        if (subList) {
+            subList.dataset.parentPrefix = newPrefix;
+            acfReindexContainerPrefixes(subList, `${newPrefix}[sub_fields]`, depth + 1);
+        }
+    });
+}
+
+function acfReindexAllPrefixes() {
+    acfReindexContainerPrefixes(document.getElementById('acfFieldsList'), 'fields', 0);
+}
+
+function acfBindDropContainer(containerEl) {
+    if (!containerEl || containerEl.dataset.dropBound) return;
+    containerEl.dataset.dropBound = '1';
+    containerEl.addEventListener('dragover', (e) => {
+        if (!acfDraggedRow || acfDraggedRow.contains(containerEl)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        containerEl.classList.add('border-brand', 'bg-light-subtle');
+    });
+    containerEl.addEventListener('dragleave', (e) => {
+        if (!containerEl.contains(e.relatedTarget)) {
+            containerEl.classList.remove('border-brand', 'bg-light-subtle');
+        }
+    });
+    containerEl.addEventListener('drop', (e) => {
+        if (!acfDraggedRow || acfDraggedRow.contains(containerEl)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        containerEl.classList.remove('border-brand', 'bg-light-subtle');
+        if (!e.target.closest('.acf-rj-field-row') || e.target.closest('.acf-subfields-list') === containerEl) {
+            containerEl.appendChild(acfDraggedRow);
+            acfReindexAllPrefixes();
+            acfRenumberRows();
+            acfRefreshAllCondSelects();
+        }
+    });
+}
+
 function acfBindRowDrag(row) {
     if (!row || row.dataset.dragBound) return;
     row.dataset.dragBound = '1';
@@ -911,7 +1098,7 @@ function acfBindRowDrag(row) {
     });
 
     row.addEventListener('dragover', (e) => {
-        if (!acfDraggedRow || acfDraggedRow === row || acfDraggedRow.parentElement !== row.parentElement) return;
+        if (!acfDraggedRow || acfDraggedRow === row || acfDraggedRow.contains(row)) return;
         e.preventDefault();
         e.stopPropagation();
         row.classList.add('acf-drop-above');
@@ -922,19 +1109,20 @@ function acfBindRowDrag(row) {
     });
 
     row.addEventListener('drop', (e) => {
-        if (!acfDraggedRow || acfDraggedRow === row || acfDraggedRow.parentElement !== row.parentElement) return;
+        if (!acfDraggedRow || acfDraggedRow === row || acfDraggedRow.contains(row)) return;
         e.preventDefault();
         e.stopPropagation();
         row.classList.remove('acf-drop-above');
         row.parentElement.insertBefore(acfDraggedRow, row);
+        acfReindexAllPrefixes();
         acfRenumberRows();
-    document.querySelectorAll('.acf-rj-field-row').forEach(acfBindRowDrag);
+        acfRefreshAllCondSelects();
     });
 
     row.addEventListener('dragend', () => {
         row.removeAttribute('draggable');
         row.classList.remove('is-dragging');
-        document.querySelectorAll('.acf-drop-above').forEach(el => el.classList.remove('acf-drop-above'));
+        document.querySelectorAll('.acf-drop-above, .border-brand').forEach(el => el.classList.remove('acf-drop-above', 'border-brand', 'bg-light-subtle'));
         acfDraggedRow = null;
     });
 }
@@ -993,6 +1181,7 @@ function acfSyncSummary(seq) {
 function acfOnFieldTypeChange(seq, prefix) {
     const row = document.querySelector(`.acf-rj-field-row[data-seq="${seq}"]`);
     if (!row) return;
+    const currentPrefix = row.dataset.prefix || prefix;
     const type = row.querySelector('.acf-field-type-select').value;
     const depth = parseInt(row.dataset.depth || '0', 10);
     if (['tab', 'message'].includes(type)) {
@@ -1002,12 +1191,18 @@ function acfOnFieldTypeChange(seq, prefix) {
             nameEl.value = '';
         }
     }
-    document.getElementById(`acf_type_spec_${seq}`).innerHTML = acfBuildTypeSpecificGeneral(prefix, seq, type, {}, {});
+    const presTextarea = row.querySelector(':scope > .acf-rj-field-drawer .acf-pres-textarea-opts');
+    if (presTextarea) {
+        presTextarea.style.display = type === 'textarea' ? 'block' : 'none';
+    }
+    document.getElementById(`acf_type_spec_${seq}`).innerHTML = acfBuildTypeSpecificGeneral(currentPrefix, seq, type, {}, {});
     const subWrap = document.getElementById(`acf_subfields_${seq}`);
     subWrap.innerHTML = (type === 'group' || type === 'repeater')
-        ? acfBuildSubfieldsSection(prefix, [], depth + 1)
+        ? acfBuildSubfieldsSection(currentPrefix, [], depth + 1)
         : '';
+    subWrap.querySelectorAll('.acf-subfields-list').forEach(acfBindDropContainer);
     acfSyncSummary(seq);
+    acfRefreshAllCondSelects();
 }
 
 function acfRenumberRows() {
@@ -1046,16 +1241,106 @@ function acfToggleCondBox(seq, on) {
     if (box) box.style.display = on ? 'block' : 'none';
 }
 
-function acfGetOtherFieldOptions(selectedName) {
+function acfParseChoicesText(raw) {
+    return String(raw || '')
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+            const idx = line.indexOf(':');
+            if (idx !== -1) {
+                return { value: line.slice(0, idx).trim(), label: line.slice(idx + 1).trim() || line.slice(0, idx).trim() };
+            }
+            return { value: line, label: line };
+        });
+}
+
+function acfGetAllFieldMetas() {
+    const list = [];
+    document.querySelectorAll('#acfFieldsList .acf-rj-field-row').forEach(row => {
+        const nameInp = row.querySelector(':scope > .acf-rj-field-drawer .acf-field-name-input');
+        const labelInp = row.querySelector(':scope > .acf-rj-field-drawer .acf-field-label-input');
+        const typeSel = row.querySelector(':scope > .acf-rj-field-drawer select[name$="[type]"]');
+        const choicesEl = row.querySelector(':scope > .acf-rj-field-drawer textarea[name$="[options][choices]"]');
+        const val = nameInp ? nameInp.value.trim() : '';
+        if (!val) return;
+        list.push({
+            row,
+            name: val,
+            label: (labelInp?.value || val).trim(),
+            type: typeSel ? typeSel.value : 'text',
+            choices: choicesEl ? acfParseChoicesText(choicesEl.value) : [],
+        });
+    });
+    return list;
+}
+
+function acfGetOtherFieldOptions(selectedName, currentRow = null) {
     const opts = ['<option value="">Select field...</option>'];
-    document.querySelectorAll('.acf-field-name-input').forEach(inp => {
-        const val = inp.value.trim();
-        const lbl = inp.closest('.acf-rj-field-row')?.querySelector('.acf-field-label-input')?.value || val;
-        if (val) {
-            opts.push(`<option value="${acfEsc(val)}" ${val === selectedName ? 'selected' : ''}>${acfEsc(lbl)} (${acfEsc(val)})</option>`);
-        }
+    acfGetAllFieldMetas().forEach(meta => {
+        if (currentRow && meta.row === currentRow) return;
+        opts.push(`<option value="${acfEsc(meta.name)}" ${meta.name === selectedName ? 'selected' : ''}>${acfEsc(meta.label)} (${acfEsc(meta.name)})</option>`);
     });
     return opts.join('');
+}
+
+function acfBuildCondValueHtml(fieldName, op, currentVal, inputName) {
+    if (op === '!=empty' || op === '==empty') {
+        return `<input type="hidden" name="${acfEsc(inputName)}" value="">`
+            + `<input type="text" class="form-control form-control-sm bg-light" value="" placeholder="Not required" disabled>`;
+    }
+    const meta = acfGetAllFieldMetas().find(m => m.name === fieldName);
+    if (meta && meta.type === 'boolean') {
+        const cur = String(currentVal ?? '1');
+        return `<select name="${acfEsc(inputName)}" class="form-select form-select-sm acf-cond-val-input">`
+            + `<option value="1" ${cur === '1' ? 'selected' : ''}>Yes / Checked (1)</option>`
+            + `<option value="0" ${cur === '0' ? 'selected' : ''}>No / Unchecked (0)</option>`
+            + `</select>`;
+    }
+    if (meta && ['select', 'radio', 'checkbox', 'button_group'].includes(meta.type) && meta.choices.length > 0) {
+        const cur = String(currentVal ?? '');
+        const opts = meta.choices.map(c =>
+            `<option value="${acfEsc(c.value)}" ${c.value === cur ? 'selected' : ''}>${acfEsc(c.label)}</option>`
+        ).join('');
+        return `<select name="${acfEsc(inputName)}" class="form-select form-select-sm acf-cond-val-input">${opts}</select>`;
+    }
+    return `<input type="text" name="${acfEsc(inputName)}" class="form-control form-control-sm acf-cond-val-input" value="${acfEsc(currentVal || '')}" placeholder="Value">`;
+}
+
+function acfUpdateCondRowValue(rowEl) {
+    if (!rowEl) return;
+    const fieldSel = rowEl.querySelector('.acf-cond-field-select');
+    const opSel = rowEl.querySelector('.acf-cond-op-select');
+    const wrap = rowEl.querySelector('.acf-cond-val-wrap');
+    if (!fieldSel || !opSel || !wrap) return;
+    const valInput = wrap.querySelector('.acf-cond-val-input');
+    const currentVal = valInput ? valInput.value : (wrap.dataset.initialVal || '');
+    const inputName = wrap.dataset.valName;
+    wrap.innerHTML = acfBuildCondValueHtml(fieldSel.value, opSel.value, currentVal, inputName);
+    wrap.dataset.initialVal = '';
+}
+
+function acfOnCondFieldChange(sel) {
+    sel.dataset.selectedField = sel.value;
+    acfUpdateCondRowValue(sel.closest('.acf-cond-row'));
+}
+
+function acfOnCondOpChange(sel) {
+    acfUpdateCondRowValue(sel.closest('.acf-cond-row'));
+}
+
+function acfRefreshAllCondSelects() {
+    document.querySelectorAll('#acfFieldsList .acf-cond-row').forEach(rowEl => {
+        const ownerRow = rowEl.closest('.acf-rj-field-row');
+        const fieldSel = rowEl.querySelector('.acf-cond-field-select');
+        if (!fieldSel) return;
+        const selected = fieldSel.value || fieldSel.dataset.selectedField || '';
+        fieldSel.innerHTML = acfGetOtherFieldOptions(selected, ownerRow);
+        if (selected && fieldSel.value !== selected) {
+            fieldSel.value = selected;
+        }
+        acfUpdateCondRowValue(rowEl);
+    });
 }
 
 function acfRenderCondGroups(prefix, seq, groups) {
@@ -1074,15 +1359,16 @@ function acfRenderSingleCondGroup(prefix, seq, rules) {
 function acfRenderSingleCondRow(prefix, seq, gId, rule = {}) {
     const rId = acfCondSeq++;
     const op = rule.operator || '!=empty';
+    const valName = `${prefix}[conditional_logic][${gId}][${rId}][value]`;
     return `
         <div class="row g-2 align-items-center mb-2 acf-cond-row">
             <div class="col-md-4">
-                <select name="${prefix}[conditional_logic][${gId}][${rId}][field]" class="form-select form-select-sm">
+                <select name="${prefix}[conditional_logic][${gId}][${rId}][field]" class="form-select form-select-sm acf-cond-field-select" data-selected-field="${acfEsc(rule.field || '')}" onchange="acfOnCondFieldChange(this)">
                     ${acfGetOtherFieldOptions(rule.field || '')}
                 </select>
             </div>
             <div class="col-md-3">
-                <select name="${prefix}[conditional_logic][${gId}][${rId}][operator]" class="form-select form-select-sm">
+                <select name="${prefix}[conditional_logic][${gId}][${rId}][operator]" class="form-select form-select-sm acf-cond-op-select" onchange="acfOnCondOpChange(this)">
                     <option value="!=empty" ${op === '!=empty' ? 'selected' : ''}>Has any value</option>
                     <option value="==empty" ${op === '==empty' ? 'selected' : ''}>Has no value</option>
                     <option value="==" ${op === '==' ? 'selected' : ''}>Value is equal to</option>
@@ -1091,8 +1377,8 @@ function acfRenderSingleCondRow(prefix, seq, gId, rule = {}) {
                     <option value="==contains" ${op === '==contains' ? 'selected' : ''}>Value contains</option>
                 </select>
             </div>
-            <div class="col-md-3">
-                <input type="text" name="${prefix}[conditional_logic][${gId}][${rId}][value]" class="form-control form-control-sm" value="${acfEsc(rule.value || '')}" placeholder="Value">
+            <div class="col-md-3 acf-cond-val-wrap" data-val-name="${acfEsc(valName)}" data-initial-val="${acfEsc(rule.value ?? '')}">
+                ${acfBuildCondValueHtml(rule.field || '', op, rule.value ?? '', valName)}
             </div>
             <div class="col-md-2 d-flex gap-1">
                 <button type="button" class="btn btn-sm btn-outline-secondary px-2" onclick="acfAddCondRow(this, '${acfEsc(prefix)}', ${seq}, ${gId})">and</button>
@@ -1103,10 +1389,12 @@ function acfRenderSingleCondRow(prefix, seq, gId, rule = {}) {
 
 function acfAddCondRow(btn, prefix, seq, gId) {
     btn.closest('.acf-cond-group').insertAdjacentHTML('beforeend', acfRenderSingleCondRow(prefix, seq, gId, {}));
+    acfRefreshAllCondSelects();
 }
 
 function acfAddCondGroup(seq, prefix) {
     document.getElementById(`cond_groups_${seq}`).insertAdjacentHTML('beforeend', acfRenderSingleCondGroup(prefix, seq, [{}]));
+    acfRefreshAllCondSelects();
 }
 
 function acfRemoveCondRow(btn) {
@@ -1182,24 +1470,24 @@ function acfRenderLocationRuleRow(gIdx, rule = {}) {
     return `
         <div class="row g-2 align-items-center mb-2 acf-loc-row">
             <div class="col-md-4">
-                <select name="location_rules[${gIdx}][${rIdx}][param]" class="form-select form-select-sm" onchange="acfOnLocationParamChange(this)">
+                <select name="location_rules[${gIdx}][${rIdx}][param]" class="form-select" style="height: 44px;" onchange="acfOnLocationParamChange(this)">
                     ${acfLocationParamHtml(param)}
                 </select>
             </div>
             <div class="col-md-2">
-                <select name="location_rules[${gIdx}][${rIdx}][operator]" class="form-select form-select-sm">
+                <select name="location_rules[${gIdx}][${rIdx}][operator]" class="form-select" style="height: 44px;">
                     <option value="==" ${op === '==' ? 'selected' : ''}>is equal to</option>
                     <option value="!=" ${op === '!=' ? 'selected' : ''}>is not equal to</option>
                 </select>
             </div>
             <div class="col-md-4">
-                <select name="location_rules[${gIdx}][${rIdx}][value]" class="form-select form-select-sm acf-loc-value-select" onchange="acfOnLocationValueChange(this)">
+                <select name="location_rules[${gIdx}][${rIdx}][value]" class="form-select acf-loc-value-select" style="height: 44px;" onchange="acfOnLocationValueChange(this)">
                     ${acfLocationValueHtml(param, val)}
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-1">
-                <button type="button" class="btn btn-sm btn-outline-secondary px-2" onclick="acfAddLocationRow(${gIdx}, this)" title="AND rule (&&)">and</button>
-                <button type="button" class="btn btn-sm btn-outline-danger px-2" onclick="acfRemoveLocationRow(this)" title="Remove rule">-</button>
+                <button type="button" class="btn btn-outline-secondary px-3" style="height: 44px;" onclick="acfAddLocationRow(${gIdx}, this)" title="AND rule (&&)">and</button>
+                <button type="button" class="btn btn-outline-danger px-3" style="height: 44px; min-width: 44px;" onclick="acfRemoveLocationRow(this)" title="Remove rule">-</button>
             </div>
         </div>`;
 }
@@ -1281,7 +1569,21 @@ document.addEventListener('DOMContentLoaded', function() {
         fieldsList.insertAdjacentHTML('beforeend', acfRenderFieldRow({}, 'fields', null, 0));
     }
     acfRenumberRows();
+    acfRefreshAllCondSelects();
+    acfBindDropContainer(fieldsList);
+    document.querySelectorAll('.acf-subfields-list').forEach(acfBindDropContainer);
     document.querySelectorAll('.acf-rj-field-row').forEach(acfBindRowDrag);
+
+    fieldsList.addEventListener('input', (e) => {
+        if (e.target.matches('.acf-field-label-input, .acf-field-name-input, textarea[name$="[options][choices]"]')) {
+            acfRefreshAllCondSelects();
+        }
+    });
+    fieldsList.addEventListener('change', (e) => {
+        if (e.target.matches('.acf-field-label-input, .acf-field-name-input, select[name$="[type]"], textarea[name$="[options][choices]"]')) {
+            acfRefreshAllCondSelects();
+        }
+    });
 
     if (Array.isArray(acfInitialRules) && acfInitialRules.length > 0) {
         acfInitialRules.forEach(grp => acfAddLocationGroup(Array.isArray(grp) && grp.length ? grp : [{}]));

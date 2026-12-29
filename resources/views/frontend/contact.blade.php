@@ -122,6 +122,12 @@
       <p class="form-note" id="message-help">Include your suburb and preferred timing. Keep health and other sensitive details out of this form.</p>
       <p class="form-note"><a href="{{ route('privacy') }}">Privacy Policy</a></p>
       
+      @if(\App\Support\Turnstile::isEnabled())
+        <div class="my-2">
+          {!! \App\Support\Turnstile::widgetHtml() !!}
+        </div>
+      @endif
+
       <div>
         <button class="button" type="submit">Send Enquiry</button>
       </div>

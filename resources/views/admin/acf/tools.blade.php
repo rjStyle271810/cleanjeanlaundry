@@ -18,7 +18,7 @@
                     @csrf
                     <label class="form-label fw-semibold mb-2">Select Field Groups</label>
                     <div class="border rounded p-3 bg-body-tertiary mb-3">
-                        <label class="form-check-label d-inline-flex align-items-center gap-2 fw-semibold mb-3">
+                        <label class="form-check-label d-inline-flex align-items-center gap-2 fw-semibold mb-3" style="font-size: 1rem;">
                             <input type="checkbox" class="form-check-input mt-0" id="toggleAllAcfExport">
                             <span>Toggle All</span>
                         </label>
@@ -29,7 +29,7 @@
                             <div class="row g-2">
                                 @foreach($fieldGroups as $group)
                                     <div class="col-sm-6 col-md-4">
-                                        <label class="form-check-label d-flex align-items-center gap-2 small">
+                                        <label class="form-check-label d-flex align-items-center gap-2" style="font-size: 0.95rem;">
                                             <input type="checkbox" class="form-check-input mt-0 acf-export-cb" name="group_ids[]" value="{{ $group->id }}">
                                             <span class="text-truncate" title="{{ $group->title }}">{{ $group->title }}</span>
                                         </label>

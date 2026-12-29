@@ -16,24 +16,33 @@ class ContentPermalink
         return Setting::get("module_enabled_{$module}", '1') === '1';
     }
 
+    public static function isTaxonomyActive(string $taxonomyKey): bool
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasTable('acf_taxonomies')) {
+            return true;
+        }
+        $tax = \App\Models\AcfTaxonomy::where('taxonomy_key', $taxonomyKey)->first();
+        return $tax ? (bool) $tax->is_active : true;
+    }
+
     public static function isBlogCategoryEnabled(): bool
     {
-        return self::isModuleEnabled('blog') && Setting::get('blog_category_enabled', '1') === '1';
+        return self::isModuleEnabled('blog') && self::isTaxonomyActive('blog_category') && Setting::get('blog_category_enabled', '1') === '1';
     }
 
     public static function isBlogTagEnabled(): bool
     {
-        return self::isModuleEnabled('blog') && Setting::get('blog_tag_enabled', '1') === '1';
+        return self::isModuleEnabled('blog') && self::isTaxonomyActive('blog_tag') && Setting::get('blog_tag_enabled', '1') === '1';
     }
 
     public static function isServicesCategoryEnabled(): bool
     {
-        return self::isModuleEnabled('services') && Setting::get('services_category_enabled', '1') === '1';
+        return self::isModuleEnabled('services') && self::isTaxonomyActive('service_category') && Setting::get('services_category_enabled', '1') === '1';
     }
 
     public static function isFaqCategoryEnabled(): bool
     {
-        return self::isModuleEnabled('faqs') && Setting::get('faq_category_enabled', '0') === '1';
+        return self::isModuleEnabled('faqs') && self::isTaxonomyActive('faq_category') && Setting::get('faq_category_enabled', '0') === '1';
     }
 
     public static function isReorderEnabled(string $module): bool
@@ -46,11 +55,58 @@ class ContentPermalink
         $default = $module;
 
         try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('acf_post_types')) {
+                $ptSlug = \App\Models\AcfPostType::where('post_type_key', $module)->value('base_slug');
+                if (filled($ptSlug)) {
+                    $clean = \Illuminate\Support\Str::slug((string) $ptSlug);
+                    if ($clean !== '') {
+                        return $clean;
+                    }
+                }
+            }
             $val = \Illuminate\Support\Str::slug((string) Setting::get("{$module}_url_base", $default));
             return $val !== '' ? $val : $default;
         } catch (\Throwable) {
             return $default;
         }
+    }
+
+    public static function isPostTypePublic(string $module): bool
+    {
+        if (!self::isModuleEnabled($module)) {
+            return false;
+        }
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('acf_post_types')) {
+                $pt = \App\Models\AcfPostType::where('post_type_key', $module)->first();
+                if ($pt) {
+                    return (bool) ($pt->is_active && $pt->is_public && $pt->publicly_queryable);
+                }
+            }
+        } catch (\Throwable) {
+        }
+        return true;
+    }
+
+    public static function customPostUrl(\App\Models\AcfPostType $postType, \App\Models\CustomPostEntry $entry): string
+    {
+        $base = $postType->effectiveBaseSlug();
+        $mode = $postType->url_mode ?: 'post_only';
+
+        if ($mode !== 'post_only' && is_array($entry->categories) && !empty($entry->categories)) {
+            $firstTax = $postType->linkedTaxonomies()->first();
+            $catSlugs = $firstTax ? (array) ($entry->categories[$firstTax->taxonomy_key] ?? []) : [];
+            $firstSlug = reset($catSlugs);
+            if ($firstTax && $firstSlug) {
+                $term = Term::where('taxonomy', $firstTax->taxonomy_key)->where('slug', $firstSlug)->first();
+                if ($term) {
+                    $catPath = $mode === 'cat_post' ? $term->slug : self::categoryPathFor($term);
+                    return url($base . '/' . $catPath . '/' . $entry->slug);
+                }
+            }
+        }
+
+        return url($base . '/' . $entry->slug);
     }
 
     public static function urlMode(string $module): string
@@ -127,8 +183,7 @@ class ContentPermalink
                 }
             }
 
-            return $record->slug === 'cleaning-services'
-                ? route('services.cleaning') : route('services.show', $record->slug);
+            return route('services.show', $record->slug);
         }
 
         return match ($record->slug) {

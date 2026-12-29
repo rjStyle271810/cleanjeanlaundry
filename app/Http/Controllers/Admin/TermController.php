@@ -73,6 +73,7 @@ class TermController extends Controller
      */
     public function indexTaxonomy(Request $request, string $taxonomy)
     {
+        abort_unless(\App\Support\ContentPermalink::isTaxonomyActive($taxonomy), 404);
         return $this->index($request, $taxonomy);
     }
 

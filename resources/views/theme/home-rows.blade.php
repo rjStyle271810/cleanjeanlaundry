@@ -41,11 +41,12 @@
             </div>
         </div>
     @else
+        <?php $avatarUrl = $item['image_url'] ?? ($image?->url ?? null); ?>
         <div class="testimonialbox">
             <div class="editor-text"><p>{{ $item['content'] ?? '' }}</p></div>
             <div class="name">{{ $item['title'] ?? '' }}</div>
             @if(filled($item['role'] ?? null))<div class="role">{{ $item['role'] }}</div>@endif
-            @if($image)<figure class="profile"><img src="{{ $image->url }}" alt="{{ $image->alt_text ?: $image->title }}"></figure>@endif
+            @if($avatarUrl)<figure class="profile"><img src="{{ $avatarUrl }}" alt="{{ $item['title'] ?? 'Customer' }}"></figure>@endif
         </div>
     @endif
 @endforeach

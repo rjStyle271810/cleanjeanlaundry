@@ -197,7 +197,7 @@ class AcfPostTypeController extends Controller
             'url_mode' => 'nullable|in:cat_subcat_post,cat_post,post_only',
         ]);
 
-        $publiclyQueryable = $request->boolean('publicly_queryable', true);
+        $publiclyQueryable = $request->boolean('publicly_queryable');
         $submittedTax = array_values(array_unique(array_filter((array) ($validated['taxonomies'] ?? []))));
 
         // Rule: When Publicly Queryable is false, user cannot add new taxonomies,
@@ -231,13 +231,13 @@ class AcfPostTypeController extends Controller
             'menu_icon' => trim((string) ($validated['menu_icon'] ?? '')) ?: null,
             'sort_order' => $sortOrder,
             'taxonomies' => $submittedTax,
-            'is_public' => $request->boolean('is_public', true),
-            'hierarchical' => $request->boolean('hierarchical', false),
+            'is_public' => $request->boolean('is_public'),
+            'hierarchical' => $request->boolean('hierarchical'),
             'publicly_queryable' => $publiclyQueryable,
             'supports' => $supports,
             'base_slug' => ($validated['base_slug'] ?? '') !== '' ? $validated['base_slug'] : $validated['post_type_key'],
             'url_mode' => $urlMode,
-            'is_active' => $request->boolean('is_active', true),
+            'is_active' => $request->boolean('is_active'),
         ];
     }
 

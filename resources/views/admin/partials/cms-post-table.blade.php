@@ -2,6 +2,9 @@
     $isTrashView = ($status ?? '') === 'trash';
     $hasTrendingCol = in_array($module, ['services', 'faqs', 'testimonials', 'blog'], true);
     $hasThumbnailCol = in_array($module, ['pages', 'services', 'banners', 'testimonials', 'blog'], true);
+    $hasCategoriesCol = ($module === 'services' && \App\Support\ContentPermalink::isServicesCategoryEnabled())
+        || ($module === 'blog' && \App\Support\ContentPermalink::isBlogCategoryEnabled());
+    $hasTagsCol = $module === 'blog' && \App\Support\ContentPermalink::isBlogTagEnabled();
     $canReorder = !$isTrashView && \App\Support\ContentPermalink::isReorderEnabled($module) && !request()->filled('sort');
 @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-bottom bg-light-subtle">
@@ -38,10 +41,10 @@
                 @if($module === 'pages')
                     <label class="d-inline-flex align-items-center gap-1 small"><input type="checkbox" class="form-check-input mt-0 cms-col-toggle" data-module="{{ $module }}" data-col="template" checked> Template</label>
                 @endif
-                @if(in_array($module, ['services', 'blog'], true))
+                @if($hasCategoriesCol)
                     <label class="d-inline-flex align-items-center gap-1 small"><input type="checkbox" class="form-check-input mt-0 cms-col-toggle" data-module="{{ $module }}" data-col="categories" checked> Categories</label>
                 @endif
-                @if($module === 'blog')
+                @if($hasTagsCol)
                     <label class="d-inline-flex align-items-center gap-1 small"><input type="checkbox" class="form-check-input mt-0 cms-col-toggle" data-module="{{ $module }}" data-col="tags" checked> Tags</label>
                 @endif
                 @if($hasTrendingCol)
@@ -91,8 +94,8 @@
                         </a>
                     </th>
                 @endif
-                @if(in_array($module, ['services', 'blog'], true))<th scope="col" data-cms-col="categories" class="cms-col-compact">Categories</th>@endif
-                @if($module === 'blog')<th scope="col" data-cms-col="tags" class="cms-col-compact">Tags</th>@endif
+                @if($hasCategoriesCol)<th scope="col" data-cms-col="categories" class="cms-col-compact">Categories</th>@endif
+                @if($hasTagsCol)<th scope="col" data-cms-col="tags" class="cms-col-compact">Tags</th>@endif
                 @if($hasTrendingCol)<th scope="col" data-cms-col="trending" class="text-center cms-col-compact">Trending</th>@endif
                 <th scope="col" data-cms-col="author" class="cms-col-compact">Author</th>
                 <th scope="col" data-cms-col="date" class="cms-col-compact">
@@ -196,7 +199,7 @@
                         @endunless
                     </td>
                     @if($module === 'pages')<td data-cms-col="template" class="cms-col-compact">{{ Str::headline($entry->template ?: 'Default') }}</td>@endif
-                    @if(in_array($module, ['services', 'blog'], true))
+                    @if($hasCategoriesCol)
                         <td data-cms-col="categories" class="cms-col-compact">
                             @php
                                 $catNames = $entry->categoryNames();
@@ -213,7 +216,7 @@
                             @endif
                         </td>
                     @endif
-                    @if($module === 'blog')
+                    @if($hasTagsCol)
                         <td data-cms-col="tags" class="cms-col-compact">
                             @if(!empty($entry->tags) && is_array($entry->tags))
                                 <div class="d-flex flex-wrap gap-1">

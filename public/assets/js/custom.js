@@ -105,22 +105,21 @@ $(function(){
 		});
     /* =================Sticky Header Ends=================*/
 /**
-* Disable double click contact form 7
+* Bootstrap validation & disable double submit
 */
-    
-$('.wpcf7-form').on('submit', function () {
-var $submitButton = $(this).find('input[type="submit"]');
-if ($submitButton.length) {
-$submitButton.prop('disabled', true);
-}
-});
-// Re-enable the button after response
-$(document).on('wpcf7mailsent wpcf7invalid wpcf7spam wpcf7mailfailed', function (event) {
-var $form = $(event.target);
-var $submitButton = $form.find('input[type="submit"]');
-if ($submitButton.length) {
-$submitButton.prop('disabled', false);
-}
+$(document).on('submit', '.needs-validation', function (event) {
+    var form = this;
+    if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        form.classList.add('was-validated');
+        return false;
+    }
+    form.classList.add('was-validated');
+    var submitBtn = form.querySelector('[type="submit"]');
+    if (submitBtn) {
+        submitBtn.disabled = true;
+    }
 });
 
 
@@ -260,7 +259,12 @@ $submitButton.prop('disabled', false);
 		$('.rj_popupForm').fadeOut('slow');
     $("html").removeClass("popupFormOpen");
 		event.stopPropagation();
-    $('.rj_popupForm form')[0].reset();
+    var $popupForm = $('.rj_popupForm form');
+    if ($popupForm.length) {
+      $popupForm[0].reset();
+      $popupForm.removeClass('was-validated');
+      $popupForm.find('.is-invalid').removeClass('is-invalid');
+    }
 	});
 	$(document).on("click",".popupFormClick",function(event) {
 		$('.rj_popupForm').fadeIn('slow');

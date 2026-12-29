@@ -68,7 +68,7 @@
             @endif
         </div>
 
-        <aside data-editor-sidebar="cpt_{{ $postType->post_type_key }}">
+        <aside data-editor-sidebar="cpt_{{ $postType->post_type_key }}" data-sticky-sidebar>
             <div class="apex-card mb-3" data-editor-panel="publish">
                 <div class="apex-card-header d-flex justify-content-between align-items-center">
                     <h2 class="h6 mb-0">Publish</h2>
@@ -107,6 +107,9 @@
                     <button type="submit" class="btn btn-brand w-100">
                         {{ ($entry->exists && $entry->status === 'published') ? 'Update' : 'Publish' }}
                     </button>
+                    @if($entry->exists)
+                        @include('admin.partials.publish-trash-action', ['formId' => 'trashCptEntryForm', 'label' => $postType->singular_label])
+                    @endif
                 </div>
             </div>
 
@@ -179,6 +182,13 @@
         </aside>
     </div>
 </form>
+
+@if($entry->exists)
+    <form method="POST" action="{{ route('admin.cpt.destroy', [$postType->post_type_key, $entry->id]) }}" id="trashCptEntryForm" class="d-none">
+        @csrf
+        @method('DELETE')
+    </form>
+@endif
 
 @include('admin.media.modal')
 <script>

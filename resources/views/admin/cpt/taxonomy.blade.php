@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="row g-4 taxonomy-sticky-layout">
-    <div class="col-lg-4">
+    <div class="col-lg-4" data-sticky-sidebar>
         <div class="apex-card">
             <div class="apex-card-header"><h6 class="fw-bold m-0">Add New {{ $taxonomy->singular_label }}</h6></div>
             <div class="apex-card-body p-4">

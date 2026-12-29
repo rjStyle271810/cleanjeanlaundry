@@ -8,8 +8,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-class BlogCategoryController extends Controller
+class BlogCategoryController extends Controller implements \Illuminate\Routing\Controllers\HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            function ($request, $next) {
+                abort_unless(\App\Support\ContentPermalink::isBlogCategoryEnabled(), 404);
+                return $next($request);
+            },
+        ];
+    }
     public static function defaultSuggestions(): array
     {
         return [

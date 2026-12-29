@@ -59,7 +59,7 @@
                                 </div>
                             </div>
 
-                            @if($hasCatToggle || $hasCatOnly || $hasTagToggle || $hasDupToggle || !empty($mod['has_reorder_toggle']) || !empty($mod['has_banner_title_toggle']) || !empty($mod['custom_taxonomies']))
+                            @if($hasCatToggle || $hasCatOnly || $hasTagToggle || $hasDupToggle || !empty($mod['has_reorder_toggle']) || !empty($mod['has_banner_content_toggle']) || !empty($mod['custom_taxonomies']))
                                 <div class="mt-3 pt-2 border-top d-flex flex-column gap-2">
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         @foreach(($mod['custom_taxonomies'] ?? []) as $ct)
@@ -106,12 +106,12 @@
                                             </label>
                                         @endif
 
-                                        @if(!empty($mod['has_banner_title_toggle']))
-                                            <label for="module_banner_title_{{ $modKey }}" class="d-inline-flex align-items-center gap-2 small fw-semibold mb-0 bg-white border rounded-2 px-2 py-1" style="cursor: pointer;">
+                                        @if(!empty($mod['has_banner_content_toggle']))
+                                            <label for="module_banner_content_{{ $modKey }}" class="d-inline-flex align-items-center gap-2 small fw-semibold mb-0 bg-white border rounded-2 px-2 py-1" style="cursor: pointer;">
                                                 <input class="form-check-input m-0 auto-save-module" type="checkbox"
-                                                       id="module_banner_title_{{ $modKey }}" name="module_banner_title_{{ $modKey }}" value="1"
-                                                       @checked(($settings['module_banner_title_' . $modKey] ?? '0') === '1')>
-                                                <span>Banner Title</span>
+                                                       id="module_banner_content_{{ $modKey }}" name="module_banner_content_{{ $modKey }}" value="1"
+                                                       @checked(($settings['module_banner_content_' . $modKey] ?? '0') === '1')>
+                                                <span>Banner Content</span>
                                             </label>
                                         @endif
                                     </div>

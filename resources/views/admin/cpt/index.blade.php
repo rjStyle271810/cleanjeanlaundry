@@ -104,7 +104,7 @@
                                 @else
                                     <a href="{{ route('admin.cpt.edit', [$postType->post_type_key, $entry->id]) }}" class="btn btn-sm btn-outline-brand">Edit</a>
                                     @if($postType->publicly_queryable && $entry->status === 'published' && !$entry->isScheduled())
-                                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('clean-jean.custom-entry', [$postType->post_type_key, $entry->slug]) }}" target="_blank" rel="noopener">View</a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="{{ \App\Support\ContentPermalink::customPostUrl($postType, $entry) }}" target="_blank" rel="noopener">View</a>
                                     @endif
                                     <form method="POST" action="{{ route('admin.cpt.destroy', [$postType->post_type_key, $entry->id]) }}">
                                         @csrf

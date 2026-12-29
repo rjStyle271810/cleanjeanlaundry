@@ -17,6 +17,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="admin-user-id" content="{{ auth()->id() }}">
     @if($account->display_mode === 'system')
         <script>
             const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -84,19 +85,28 @@
                         ? (\Illuminate\Support\Str::startsWith($adminBrandLogo, ['http://', 'https://']) ? $adminBrandLogo : asset($adminBrandLogo))
                         : null;
                 @endphp
-                <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center text-decoration-none gap-2">
+                <a href="{{ route('home') }}" target="_blank" rel="noopener" class="sidebar-brand-link d-flex flex-column align-items-start text-decoration-none gap-1" title="Visit Live Site">
                     @if($adminBrandLogoUrl)
                         <img class="admin-brand-logo brand-mark" src="{{ $adminBrandLogoUrl }}" alt="{{ $adminSiteTitle }}">
                     @else
                         <span class="brand-name">{{ $adminSiteTitle }}</span>
                     @endif
+                    <!-- <span class="sidebar-visit-pill">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>visit site</span>
+                    </span> -->
                 </a>
-                <span class="sidebar-collapse-pin d-none d-lg-flex" title="Sidebar Pin">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="8"/>
-                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                <button type="button" id="sidebarCollapseToggle" class="sidebar-collapse-pin d-none d-lg-flex" title="Collapse Sidebar" aria-label="Collapse Sidebar" aria-pressed="false">
+                    <svg data-collapse-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2"/>
+                        <path d="M9 3v18"/>
                     </svg>
-                </span>
+                    <svg data-expand-icon width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+                        <rect width="18" height="18" x="3" y="3" rx="2"/>
+                        <path d="M9 3v18"/>
+                        <path d="m14 9 3 3-3 3"/>
+                    </svg>
+                </button>
             </div>
 
             <div class="sidebar-scrollable" id="adminSidebarAccordion">
@@ -369,17 +379,9 @@
                         <h5 class="m-0 fw-bold">@yield('page-title', 'Overview')</h5>
                         @yield('page-title-actions')
                     </div>
-
-
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Live Website Link Button -->
-                    <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-light border d-none d-md-inline-flex align-items-center gap-1 text-secondary">
-                        <span class="small fw-semibold">Live Site</span>
-                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                    </a>
-
                     <button type="button" class="btn admin-toolbar-button" aria-label="Clear Laravel Cache" title="Clear Laravel Cache"
                             onclick="document.getElementById('adminCacheClearForm').submit();">
                         @include('admin.partials.toolbar-icon', ['icon' => 'refresh'])
@@ -575,24 +577,46 @@
             flyoutHideTimer = setTimeout(hideFlyout, 140);
         }
 
-        document.querySelectorAll('.sidebar-item.has-submenu').forEach(item => {
+        document.querySelectorAll('.sidebar-item').forEach(item => {
             item.addEventListener('mouseenter', () => {
-                if (window.innerWidth <= 992 || item.classList.contains('active') || item.classList.contains('expanded')) {
+                if (window.innerWidth <= 992) {
                     hideFlyout();
                     return;
                 }
-                const submenu = item.nextElementSibling;
+                const isCollapsed = document.body.classList.contains('sidebar-collapsed');
+                const hasSubmenu = item.classList.contains('has-submenu');
+                const submenu = hasSubmenu ? item.nextElementSibling : null;
                 const list = submenu?.querySelector('.sidebar-submenu-list');
-                if (!submenu || !submenu.classList.contains('sidebar-submenu') || !list) return;
+
+                if (!isCollapsed && (!hasSubmenu || item.classList.contains('active') || item.classList.contains('expanded') || !list)) {
+                    hideFlyout();
+                    return;
+                }
+
+                const labelText = item.querySelector(':scope > span')?.textContent?.trim() || item.getAttribute('aria-label') || '';
+                if (!labelText && !list) {
+                    hideFlyout();
+                    return;
+                }
 
                 clearTimeout(flyoutHideTimer);
                 clearTimeout(flyoutClearTimer);
                 sidebarFlyout.innerHTML = '';
-                sidebarFlyout.appendChild(list.cloneNode(true));
+
+                if (isCollapsed && labelText) {
+                    const header = document.createElement('div');
+                    header.className = 'px-3 py-1 fw-bold small text-dark' + (list ? ' border-bottom mb-1 pb-2' : '');
+                    header.textContent = labelText;
+                    sidebarFlyout.appendChild(header);
+                }
+
+                if (list) {
+                    sidebarFlyout.appendChild(list.cloneNode(true));
+                }
 
                 const sidebarRect = document.getElementById('adminSidebar').getBoundingClientRect();
                 const itemRect = item.getBoundingClientRect();
-                const flyoutHeight = sidebarFlyout.offsetHeight || 160;
+                const flyoutHeight = sidebarFlyout.offsetHeight || 44;
                 const topPos = Math.max(10, Math.min(itemRect.top, window.innerHeight - flyoutHeight - 12));
                 sidebarFlyout.style.left = `${sidebarRect.right + 6}px`;
                 sidebarFlyout.style.top = `${topPos}px`;
@@ -925,6 +949,31 @@
                 }
             });
         })();
+
+        (function () {
+            const COLLAPSE_KEY = 'admin_sidebar_collapsed';
+            const toggleBtn = document.getElementById('sidebarCollapseToggle');
+            const applyCollapsed = (collapsed) => {
+                document.body.classList.toggle('sidebar-collapsed', collapsed);
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
+                    toggleBtn.setAttribute('title', collapsed ? 'Expand Sidebar' : 'Collapse Sidebar');
+                    toggleBtn.setAttribute('aria-label', collapsed ? 'Expand Sidebar' : 'Collapse Sidebar');
+                    const collapseIcon = toggleBtn.querySelector('[data-collapse-icon]');
+                    const expandIcon = toggleBtn.querySelector('[data-expand-icon]');
+                    if (collapseIcon) collapseIcon.hidden = collapsed;
+                    if (expandIcon) expandIcon.hidden = !collapsed;
+                }
+            };
+            if (localStorage.getItem(COLLAPSE_KEY) === '1') {
+                applyCollapsed(true);
+            }
+            toggleBtn?.addEventListener('click', () => {
+                const next = !document.body.classList.contains('sidebar-collapsed');
+                applyCollapsed(next);
+                localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
+            });
+        })();
         window.addEventListener('pageshow', function (event) {
             if (event.persisted) { window.location.reload(); }
         });
@@ -975,7 +1024,31 @@
                         });
 
                         if (firstInvalid) {
-                            firstInvalid.focus({ preventScroll: false });
+                            // If the invalid field is inside a hidden Bootstrap tab-pane, activate that tab first
+                            let pane = firstInvalid.closest('.tab-pane');
+                            const panesToShow = [];
+                            while (pane) {
+                                if (!pane.classList.contains('active') || !pane.classList.contains('show')) {
+                                    panesToShow.unshift(pane);
+                                }
+                                pane = pane.parentElement?.closest('.tab-pane');
+                            }
+                            panesToShow.forEach(function (p) {
+                                if (!p.id) return;
+                                const trigger = document.querySelector(`[data-bs-toggle="tab"][data-bs-target="#${p.id}"], [data-bs-toggle="tab"][href="#${p.id}"]`);
+                                if (trigger && window.bootstrap?.Tab) {
+                                    window.bootstrap.Tab.getOrCreateInstance(trigger).show();
+                                }
+                            });
+
+                            if (typeof window.showAdminToast === 'function') {
+                                window.showAdminToast('Please fill in or fix the highlighted required field(s) before saving.', 'danger');
+                            }
+
+                            requestAnimationFrame(() => {
+                                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                firstInvalid.focus({ preventScroll: true });
+                            });
                         }
                     }
                 });

@@ -5,9 +5,9 @@ function safeEditorUrl(value, link = true) {
 }
 
 function cleanEditorHtml(html) {
-    const body = new DOMParser().parseFromString(html, 'text/html').body;
+    const body = new DOMParser().parseFromString(html || '', 'text/html').body;
     const allowed = new Set('p div br h1 h2 h3 h4 h5 h6 b strong i em u s blockquote ul ol li a img hr pre code table thead tbody tr th td'.split(' '));
-    body.querySelectorAll('script,style,iframe,object,svg,math,template').forEach(node => node.remove());
+    body.querySelectorAll('script,style,iframe,object,svg,math,template,meta,link').forEach(node => node.remove());
     body.querySelectorAll('*').forEach(node => {
         const tag = node.localName;
         if (!allowed.has(tag)) {
@@ -24,7 +24,96 @@ function cleanEditorHtml(html) {
             if (!safe) node.removeAttribute(name);
         });
     });
-    return body.innerHTML;
+
+    // Convert <div> blocks (without nested block children) to <p> like WordPress Classic Editor
+    body.querySelectorAll('div').forEach(div => {
+        if (div.querySelector('p, div, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, table, pre')) {
+            div.replaceWith(...div.childNodes);
+        } else {
+            const p = document.createElement('p');
+            while (div.firstChild) p.appendChild(div.firstChild);
+            div.replaceWith(p);
+        }
+    });
+
+    // Normalize top-level loose text / <br><br> into proper <p> blocks while keeping single <br>
+    const blockTags = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'pre', 'table', 'hr']);
+    const out = document.createElement('div');
+    let currentP = null;
+    const flushP = () => {
+        if (!currentP) return;
+        while (currentP.firstChild && currentP.firstChild.nodeName === 'BR') currentP.firstChild.remove();
+        while (currentP.lastChild && currentP.lastChild.nodeName === 'BR') currentP.lastChild.remove();
+        if (currentP.textContent.trim() !== '' || currentP.querySelector('img')) {
+            out.appendChild(currentP);
+        }
+        currentP = null;
+    };
+
+    const nodes = [...body.childNodes];
+    for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.nodeType === 1 && blockTags.has(n.localName)) {
+            flushP();
+            // Remove stray leading/trailing <br> inside blocks
+            while (n.firstChild && n.firstChild.nodeName === 'BR') n.firstChild.remove();
+            while (n.lastChild && n.lastChild.nodeName === 'BR') n.lastChild.remove();
+            if (n.localName === 'hr' || n.textContent.trim() !== '' || n.querySelector('img, hr')) {
+                out.appendChild(n);
+            }
+            continue;
+        }
+        if (n.nodeType === 1 && n.localName === 'br') {
+            // Double <br> -> paragraph break
+            let next = nodes[i + 1];
+            while (next && next.nodeType === 3 && next.textContent.trim() === '') {
+                i++;
+                next = nodes[i + 1];
+            }
+            if (next && next.nodeType === 1 && next.localName === 'br') {
+                flushP();
+                i++;
+                continue;
+            }
+            if (currentP) currentP.appendChild(n);
+            continue;
+        }
+        if (n.nodeType === 3 && n.textContent.trim() === '' && !currentP) {
+            continue;
+        }
+        if (!currentP) currentP = document.createElement('p');
+        currentP.appendChild(n);
+    }
+    flushP();
+
+    return out.innerHTML;
+}
+
+function formatEditorCode(html) {
+    let out = cleanEditorHtml(html);
+    out = out
+        .replace(/<\/(p|h[1-6]|blockquote|pre|table)>\s*/gi, '</$1>\n\n')
+        .replace(/<(ul|ol)([^>]*)>\s*/gi, '<$1$2>\n')
+        .replace(/\s*<\/(ul|ol)>\s*/gi, '\n</$1>\n\n')
+        .replace(/<li([^>]*)>/gi, '  <li$1>')
+        .replace(/<\/li>\s*/gi, '</li>\n')
+        .replace(/<hr\s*\/?>\s*/gi, '<hr>\n\n')
+        .replace(/<br\s*\/?>\s*/gi, '<br>\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    return out;
+}
+
+function wpAutop(text) {
+    const raw = String(text || '').replace(/\r\n?/g, '\n').trim();
+    if (!raw) return '';
+    if (/<(?:p|h[1-6]|ul|ol|blockquote|pre|table)\b/i.test(raw)) {
+        return raw;
+    }
+    return raw
+        .split(/\n{2,}/)
+        .map(block => '<p>' + block.trim().replace(/\n/g, '<br>') + '</p>')
+        .join('\n');
 }
 
 document.querySelectorAll('.classic-editor').forEach(editor => {
@@ -45,7 +134,8 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
     }
 
     function syncVisual() {
-        textarea.value = visual.textContent.trim() || visual.querySelector('img') ? cleanEditorHtml(visual.innerHTML) : '';
+        const hasContent = visual.textContent.trim() || visual.querySelector('img, hr');
+        textarea.value = hasContent ? formatEditorCode(visual.innerHTML) : '';
         textarea.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
@@ -54,7 +144,11 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
             if (next === 'code') {
                 syncVisual();
             } else {
-                visual.innerHTML = cleanEditorHtml(textarea.value);
+                const rawCode = textarea.value;
+                const htmlForVisual = /<(?:p|h[1-6]|ul|ol|blockquote|pre|table)\b/i.test(rawCode)
+                    ? cleanEditorHtml(rawCode)
+                    : cleanEditorHtml(wpAutop(rawCode));
+                visual.innerHTML = htmlForVisual;
                 range = null;
             }
             mode = next;
@@ -103,7 +197,20 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
     toolbar.hidden = false;
     status.hidden = false;
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
+    // Initialize Visual view cleanly with normalized <p> blocks
+    if (textarea.value.trim() !== '') {
+        visual.innerHTML = cleanEditorHtml(wpAutop(textarea.value));
+        syncVisual();
+    }
     setMode('visual', false);
+    const parentForm = editor.closest('form');
+    if (parentForm) {
+        parentForm.addEventListener('submit', () => {
+            if (mode === 'visual') {
+                syncVisual();
+            }
+        });
+    }
     document.addEventListener('selectionchange', () => {
         const selection = window.getSelection();
         if (selection.rangeCount && visual.contains(selection.anchorNode) && visual.contains(selection.focusNode)) {
@@ -127,7 +234,23 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
     visual.addEventListener('input', syncVisual);
     visual.addEventListener('paste', event => {
         event.preventDefault();
-        command('insertText', event.clipboardData.getData('text/plain'));
+        const htmlData = event.clipboardData?.getData('text/html') || '';
+        const textData = event.clipboardData?.getData('text/plain') || '';
+        if (htmlData.trim()) {
+            const cleaned = cleanEditorHtml(htmlData);
+            if (cleaned.trim()) {
+                command('insertHTML', cleaned);
+                return;
+            }
+        }
+        if (textData) {
+            const hasMultiLine = /\r?\n/.test(textData);
+            if (hasMultiLine) {
+                command('insertHTML', wpAutop(textData));
+            } else {
+                command('insertText', textData);
+            }
+        }
     });
     visual.addEventListener('drop', event => event.preventDefault());
     textarea.addEventListener('input', updateWords);
@@ -223,6 +346,7 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
     const fullscreen = editor.querySelector('[data-rich-fullscreen]');
     const toggleScreen = () => {
         const active = editor.classList.toggle('rich-editor-fullscreen');
+        document.body.classList.toggle('has-rich-editor-fullscreen', active);
         fullscreen.setAttribute('aria-pressed', String(active));
         const label = active ? 'Exit full screen' : 'Full screen';
         fullscreen.title = label;
@@ -255,9 +379,12 @@ document.querySelectorAll('.cms-editor-layout').forEach(layout => {
 document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(sidebar => {
     const panels = [...sidebar.querySelectorAll(':scope > [data-editor-panel]')];
     const isMain = sidebar.hasAttribute('data-editor-main');
-    const key = (isMain ? 'sayo.editor.main.' : 'sayo.editor.sidebar.') + (isMain ? sidebar.dataset.editorMain : sidebar.dataset.editorSidebar);
+    const scope = isMain ? sidebar.dataset.editorMain : sidebar.dataset.editorSidebar;
+    const userId = document.querySelector('meta[name="admin-user-id"]')?.content || '0';
+    const key = (isMain ? 'sayo.editor.main.' : 'sayo.editor.sidebar.') + scope + '.u' + userId;
+    const collapseKey = 'sayo.editor.collapsed.' + (isMain ? 'main.' : 'sidebar.') + scope + '.u' + userId;
     const movablePanels = panels.filter(panel => !panel.hasAttribute('data-editor-locked'));
-    if (movablePanels.length < 1 || (panels.length < 2 && !isMain)) return;
+    if (panels.length < 1) return;
 
     try {
         const savedOrder = JSON.parse(localStorage.getItem(key) || '[]');
@@ -278,6 +405,36 @@ document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(s
         } catch {
             // Ordering still works for this page when storage is unavailable.
         }
+    }
+
+    function saveCollapsed() {
+        try {
+            const collapsedIds = panels
+                .filter(p => p.classList.contains('is-panel-collapsed'))
+                .map(p => p.dataset.editorPanel)
+                .filter(Boolean);
+            localStorage.setItem(collapseKey, JSON.stringify(collapsedIds));
+        } catch {
+            // Collapse state still works for this page when storage is unavailable.
+        }
+    }
+
+    function applyCollapseState(panel, collapsed) {
+        panel.classList.toggle('is-panel-collapsed', collapsed);
+        const btn = panel.querySelector('.editor-panel-collapse');
+        const icon = btn?.querySelector('i');
+        if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
+        if (icon) {
+            icon.classList.toggle('fa-caret-up', !collapsed);
+            icon.classList.toggle('fa-caret-down', collapsed);
+        }
+    }
+
+    let savedCollapsedIds = [];
+    try {
+        savedCollapsedIds = JSON.parse(localStorage.getItem(collapseKey) || '[]');
+    } catch {
+        savedCollapsedIds = [];
     }
 
     panels.forEach(panel => {
@@ -314,14 +471,8 @@ document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(s
             controls.querySelector('.editor-panel-collapse').addEventListener('click', e => {
                 e.preventDefault();
                 e.stopPropagation();
-                const collapsed = panel.classList.toggle('is-panel-collapsed');
-                const btn = controls.querySelector('.editor-panel-collapse');
-                const icon = btn?.querySelector('i');
-                if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
-                if (icon) {
-                    icon.classList.toggle('fa-caret-up', !collapsed);
-                    icon.classList.toggle('fa-caret-down', collapsed);
-                }
+                applyCollapseState(panel, !panel.classList.contains('is-panel-collapsed'));
+                saveCollapsed();
             });
 
             controls.querySelector('.editor-panel-move-up').addEventListener('click', e => {
@@ -348,6 +499,10 @@ document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(s
         const bodyEl = [...panel.children].find(el => el !== header);
         if (bodyEl) {
             bodyEl.classList.add('editor-panel-body');
+        }
+
+        if (panel.dataset.editorPanel && savedCollapsedIds.includes(panel.dataset.editorPanel)) {
+            applyCollapseState(panel, true);
         }
 
         let pointer = null;
@@ -395,7 +550,8 @@ document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(s
             dragging = false;
 
             if (event.type === 'pointerup' && !wasDragging && !event.target.closest('button, a, input, select')) {
-                panel.classList.toggle('is-panel-collapsed');
+                applyCollapseState(panel, !panel.classList.contains('is-panel-collapsed'));
+                saveCollapsed();
                 return;
             }
 

@@ -30,15 +30,15 @@
 
                     <div class="p-4 flex-grow-1 flex-column" id="modalUploadsPane" hidden>
                         <div class="upload-dropzone media-upload-zone media-picker-upload p-5 flex-grow-1 d-flex flex-column align-items-center justify-content-center text-center" id="mediaPickerUpload">
-                            <input type="file" id="mediaPickerFile" accept=".jpg,.jpeg,.png,.webp,.svg,.pdf,.mp4,.webm,.mp3,.wav" hidden>
+                            <input type="file" id="mediaPickerFile" accept=".jpg,.jpeg,.png,.webp" hidden>
                             <div class="mb-2">
                                 <span class="rounded-circle bg-brand-subtle text-brand d-inline-flex p-3">
                                     <i class="fa-solid fa-cloud-arrow-up fa-lg"></i>
                                 </span>
                             </div>
                             <h6 class="fw-bold mb-1">Drag and drop a file to upload</h6>
-                            <p class="text-muted small mb-2">Images, PDFs, video, and audio. JPEG and PNG images are converted to WebP.</p>
-                            <p class="text-muted small mb-3" style="font-size: 0.75rem;">Max 50 MB per file</p>
+                            <p class="text-muted small mb-2" id="mediaPickerUploadHelp">JPEG, PNG, and WebP. JPEG and PNG images are converted to WebP.</p>
+                            <p class="text-muted small mb-3" style="font-size: 0.75rem;" id="mediaPickerUploadLimit">Max 5 MB per image</p>
                             <button type="button" class="btn btn-sm btn-outline-brand px-3" id="mediaPickerBrowse">Browse files</button>
                             <p class="small mt-2 mb-0" id="mediaPickerUploadStatus" role="status" hidden></p>
                         </div>
@@ -172,6 +172,7 @@
     let selectedItem = null;
     let pickerSession = 0;
     let multiMode = false;
+    let allowFiles = false;
     let multiSelected = new Map();
     let multiOnConfirm = null;
 
@@ -364,11 +365,25 @@
     let activeMediaInputTarget = null;
     let activeMediaPreviewTarget = null;
 
-    function openMediaPicker(inputId, previewId) {
+    function configurePicker(filesAllowed) {
+        allowFiles = filesAllowed;
+        document.getElementById('mediaPickerModalLabel').textContent = allowFiles ? 'Choose a file' : 'Choose an image';
+        document.getElementById('mediaPickerUploadHelp').textContent = allowFiles
+            ? 'Images, documents, ZIP archives, video, and audio.'
+            : 'JPEG, PNG, and WebP. JPEG and PNG images are converted to WebP.';
+        document.getElementById('mediaPickerUploadLimit').textContent = allowFiles ? 'Max 50 MB per file' : 'Max 5 MB per image';
+        uploadFile.accept = allowFiles
+            ? @json(App\Http\Controllers\Admin\MediaController::FILE_EXTENSIONS).split(',').map(extension => '.' + extension).join(',')
+            : '.jpg,.jpeg,.png,.webp';
+        syncTypeControls(allowFiles ? 'all' : 'images');
+    }
+
+    function openMediaPicker(inputId, previewId, { allowFiles: filesAllowed = false } = {}) {
+        configurePicker(filesAllowed);
         multiMode = false;
         multiSelected.clear();
         multiOnConfirm = null;
-        useImage.textContent = 'Use image';
+        useImage.textContent = allowFiles ? 'Use file' : 'Use image';
         mediaItems.forEach(item => item.classList.remove('is-multi-selected'));
         activeMediaInputTarget = typeof inputId === 'string' ? document.getElementById(inputId) : inputId;
         activeMediaPreviewTarget = typeof previewId === 'string' ? document.getElementById(previewId) : (previewId || null);
@@ -382,6 +397,7 @@
     }
 
     window.openMediaMultiPicker = function ({ selectedPaths = [], onConfirm = null } = {}) {
+        configurePicker(false);
         multiMode = true;
         multiSelected.clear();
         multiOnConfirm = onConfirm;
@@ -544,15 +560,15 @@
         uploadStatus.classList.toggle('text-danger', isError);
     }
 
-    async function uploadPickerImage(file) {
+    async function uploadPickerFile(file) {
         if (!file || uploading) return;
         const session = pickerSession;
         const data = new FormData();
         data.append('file', file);
-        data.append('image_picker', '1');
+        if (!allowFiles) data.append('image_picker', '1');
         uploading = true;
         browseButton.disabled = true;
-        showUploadStatus('Uploading image…');
+        showUploadStatus(allowFiles ? 'Uploading file...' : 'Uploading image...');
 
         try {
             const response = await fetch(@json(route('admin.media.store')), {
@@ -562,7 +578,7 @@
             });
             const result = await response.json().catch(() => ({}));
             if (!response.ok || !result.media) {
-                throw new Error(result.errors?.file?.[0] || 'Image upload failed. Try again.');
+                throw new Error(result.errors?.file?.[0] || 'Upload failed. Try again.');
             }
 
             const item = addUploadedImage(result.media);
@@ -589,7 +605,7 @@
         pickerShown = false;
     });
     browseButton.addEventListener('click', () => uploadFile.click());
-    uploadFile.addEventListener('change', () => uploadPickerImage(uploadFile.files[0]));
+    uploadFile.addEventListener('change', () => uploadPickerFile(uploadFile.files[0]));
     uploadArea.addEventListener('dragover', event => {
         event.preventDefault();
         uploadArea.classList.add('is-dragging');
@@ -601,10 +617,10 @@
         event.preventDefault();
         uploadArea.classList.remove('is-dragging');
         if (event.dataTransfer.files.length !== 1) {
-            showUploadStatus('Choose one image at a time.', true);
+            showUploadStatus(allowFiles ? 'Choose one file at a time.' : 'Choose one image at a time.', true);
             return;
         }
-        uploadPickerImage(event.dataTransfer.files[0]);
+        uploadPickerFile(event.dataTransfer.files[0]);
     });
 
     function setCmsImageFieldValue(field, path, url) {
@@ -698,7 +714,7 @@
         event.preventDefault();
         drop.classList.remove('is-dragging');
         openImageField(drop.closest('[data-cms-image-field]'));
-        if (event.dataTransfer.files.length === 1) uploadPickerImage(event.dataTransfer.files[0]);
+        if (event.dataTransfer.files.length === 1) uploadPickerFile(event.dataTransfer.files[0]);
         else showUploadStatus('Choose one image at a time.', true);
     });
 </script>

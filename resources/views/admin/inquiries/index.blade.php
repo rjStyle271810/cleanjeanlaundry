@@ -22,18 +22,85 @@
             'columns' => ['total' => 'Total Leads', 'new' => 'New / Unread', 'latest' => 'Last Submission'],
         ])
         <div class="apex-table-container">
-        <form action="{{ route('admin.inquiries.export') }}" method="GET" class="px-3 py-3 border-bottom">
-            <fieldset>
-                <legend class="fs-6">Download leads</legend>
-                <div class="d-flex flex-wrap gap-3 mb-3">
-                    <label><input type="checkbox" onchange="this.form.querySelectorAll('[name=&quot;forms[]&quot;]').forEach(box => box.checked = this.checked)"> Select all</label>
-                    @foreach($forms as $form)
-                        <label><input type="checkbox" name="forms[]" value="{{ $form['name'] }}"> {{ $form['name'] }}</label>
-                    @endforeach
+        <style>
+            .lead-export-bar {
+                background: #f8fafc;
+                border-bottom: 1px solid #e2e8f0;
+                padding: 16px 20px;
+            }
+            .lead-export-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 7px 14px;
+                background: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 999px;
+                font-size: 0.84rem;
+                font-weight: 500;
+                color: #334155;
+                cursor: pointer;
+                user-select: none;
+                transition: all 0.15s ease;
+                margin: 0;
+            }
+            .lead-export-chip:hover {
+                border-color: #8b3a8e;
+                color: #7c2d82;
+                background: #fdfaff;
+            }
+            .lead-export-chip:has(input:checked) {
+                background: rgba(139, 58, 142, 0.08);
+                border-color: #8b3a8e;
+                color: #7c2d82;
+                font-weight: 600;
+            }
+            .lead-export-chip input[type="checkbox"] {
+                accent-color: #8b3a8e;
+                width: 15px;
+                height: 15px;
+                cursor: pointer;
+                margin: 0;
+            }
+            .lead-export-chip--all {
+                background: #f1f5f9;
+                border-style: dashed;
+            }
+        </style>
+        <form action="{{ route('admin.inquiries.export') }}" method="GET" class="lead-export-bar" id="leadExportForm">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="fa-solid fa-cloud-arrow-down" style="color: #8b3a8e;"></i>
+                        <span class="fw-bold text-dark" style="font-size: 0.9rem;">Download Leads</span>
+                        <span class="text-muted small">· Select forms to export</span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <label class="lead-export-chip lead-export-chip--all">
+                            <input type="checkbox" id="leadSelectAll"
+                                   onchange="document.querySelectorAll('#leadExportForm [name=&quot;forms[]&quot;]').forEach(box => box.checked = this.checked)">
+                            <span>Select all</span>
+                        </label>
+                        @foreach($forms as $form)
+                            <label class="lead-export-chip">
+                                <input type="checkbox" name="forms[]" value="{{ $form['name'] }}"
+                                       onchange="const boxes = [...document.querySelectorAll('#leadExportForm [name=&quot;forms[]&quot;]')]; document.getElementById('leadSelectAll').checked = boxes.length > 0 && boxes.every(b => b.checked);">
+                                <span>{{ $form['name'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
                 </div>
-                <button name="format" value="csv" class="btn btn-sm btn-outline-secondary">Download CSV</button>
-                <button name="format" value="xlsx" class="btn btn-sm btn-outline-secondary">Download Excel</button>
-            </fieldset>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="submit" name="format" value="csv" class="btn btn-sm btn-light border px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold text-dark">
+                        <i class="fa-solid fa-file-csv text-primary"></i>
+                        <span>Download CSV</span>
+                    </button>
+                    <button type="submit" name="format" value="xlsx" class="btn btn-sm btn-brand px-3 py-2 d-inline-flex align-items-center gap-2 fw-semibold">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Download Excel</span>
+                    </button>
+                </div>
+            </div>
         </form>
             @if(($forms ?? collect())->isEmpty())
                 <div class="text-center py-5">

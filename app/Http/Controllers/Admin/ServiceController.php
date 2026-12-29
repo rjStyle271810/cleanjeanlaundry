@@ -8,8 +8,24 @@ use App\Models\AcfFieldGroup;
 use App\Models\Service;
 use Illuminate\Http\Request;
 
-class ServiceController extends Controller
+class ServiceController extends Controller implements \Illuminate\Routing\Controllers\HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            new \Illuminate\Routing\Controllers\Middleware(
+                function ($request, $next) {
+                    abort_unless(\App\Support\ContentPermalink::isServicesCategoryEnabled(), 404);
+                    return $next($request);
+                },
+                only: [
+                    'categories', 'storeCategory', 'editCategory', 'updateCategory',
+                    'destroyCategory', 'makeDefaultCategory', 'duplicateCategory',
+                    'restoreCategory', 'forceDeleteCategory',
+                ]
+            ),
+        ];
+    }
     public function index(Request $request)
     {
         $status = $request->query('status', 'all');

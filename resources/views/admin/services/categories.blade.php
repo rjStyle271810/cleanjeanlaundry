@@ -6,7 +6,7 @@
 @section('content')
 <div class="row g-4 taxonomy-sticky-layout">
     <!-- Left Column: Add Category Form (with 50-50 Banner/Thumbnail and 5 Suggestions) -->
-    <div class="col-lg-5">
+    <div class="col-lg-5" data-sticky-sidebar>
         <div class="apex-card mb-4">
             <div class="apex-card-header">
                 <h2 class="h6 mb-0 fw-bold">Add New Category</h2>

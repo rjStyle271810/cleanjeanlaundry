@@ -15,7 +15,7 @@
         <div data-editor-main="services">
             @include('admin.partials.cms-content-editor', ['record' => $service ?? null, 'isService' => true])
         </div>
-        <aside data-editor-sidebar="services">
+        <aside data-editor-sidebar="services" data-sticky-sidebar>
             <div class="apex-card mb-4 shadow-sm border-0" data-editor-panel="publish" style="border-radius: 12px; overflow: hidden;">
                 <div class="apex-card-header d-flex align-items-center justify-content-between py-3 px-4 bg-light border-bottom">
                     <div class="d-flex align-items-center gap-2">
@@ -60,7 +60,9 @@
                 </div>
             </div>
             @php($servicePt = \App\Models\AcfPostType::where('post_type_key', 'services')->first())
-            @include('admin.partials.cms-categories', ['record' => $service ?? null])
+            @if(\App\Support\ContentPermalink::isServicesCategoryEnabled())
+                @include('admin.partials.cms-categories', ['record' => $service ?? null])
+            @endif
             @if(!$servicePt || $servicePt->supportsFeature('featured_image'))
                 @include('admin.partials.cms-image', ['imageField' => 'image', 'imageValue' => $service?->image ?? null, 'imageLabel' => 'Featured image'])
             @endif

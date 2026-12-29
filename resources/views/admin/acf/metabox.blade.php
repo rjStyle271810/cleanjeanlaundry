@@ -171,13 +171,7 @@
             window.acfOpenFilePicker = function(fieldId) {
                 const hiddenInput = document.getElementById(fieldId);
                 if (typeof openMediaPicker === 'function') {
-                    openMediaPicker(hiddenInput, null);
-                } else {
-                    const url = prompt('Enter document URL or file path:');
-                    if (url) {
-                        hiddenInput.value = url;
-                        hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
+                    openMediaPicker(hiddenInput, null, { allowFiles: true });
                 }
             };
 
@@ -192,15 +186,6 @@
                 if (empty) empty.classList.remove('d-none');
                 input.dispatchEvent(new Event('change', { bubbles: true }));
                 input.dispatchEvent(new Event('input', { bubbles: true }));
-            };
-
-            window.acfManualFileInput = function(textInput, fieldId) {
-                const val = textInput.value.trim();
-                if (!val) return;
-                const input = document.getElementById(fieldId);
-                input.value = val;
-                acfUpdateFileDisplay(fieldId, val);
-                input.dispatchEvent(new Event('change', { bubbles: true }));
             };
 
             window.acfUpdateFileDisplay = function(fieldId, path) {
@@ -333,12 +318,12 @@
                     placeholder.remove();
                 }
 
-                const existingRows = tbody.querySelectorAll('tr[data-row]');
+                const existingRows = tbody.querySelectorAll(':scope > [data-row]');
                 const newIndex = existingRows.length;
                 const newNum = newIndex + 1;
 
                 let html = template.innerHTML.replaceAll('__INDEX__', newIndex).replaceAll('__NUM__', newNum);
-                const tempDiv = document.createElement('tbody');
+                const tempDiv = document.createElement(tbody.tagName === 'TBODY' ? 'tbody' : 'div');
                 tempDiv.innerHTML = html;
                 const newRow = tempDiv.firstElementChild;
                 tbody.appendChild(newRow);
@@ -349,13 +334,20 @@
             };
 
             function acfReindexRepeaterRows(tbody) {
-                const rows = tbody.querySelectorAll('tr[data-row]');
+                const rows = tbody.querySelectorAll(':scope > [data-row]');
                 if (rows.length === 0) {
-                    const colCount = tbody.closest('table').querySelectorAll('thead th').length;
-                    const tr = document.createElement('tr');
-                    tr.className = 'empty-placeholder';
-                    tr.innerHTML = `<td colspan="${colCount}" class="text-center text-muted small py-3 fst-italic">No rows added yet. Click "+ Add Row" below.</td>`;
-                    tbody.appendChild(tr);
+                    if (tbody.tagName === 'TBODY') {
+                        const colCount = tbody.closest('table').querySelectorAll('thead th').length;
+                        const tr = document.createElement('tr');
+                        tr.className = 'empty-placeholder';
+                        tr.innerHTML = `<td colspan="${colCount}" class="text-center text-muted small py-3 fst-italic">No rows added yet. Click "+ Add Row" below.</td>`;
+                        tbody.appendChild(tr);
+                    } else {
+                        const div = document.createElement('div');
+                        div.className = 'empty-placeholder border rounded-3 bg-white text-center text-muted small py-3 fst-italic';
+                        div.textContent = 'No rows added yet. Click "+ Add Row" below.';
+                        tbody.appendChild(div);
+                    }
                 } else {
                     rows.forEach((r, idx) => {
                         r.setAttribute('data-row', idx);
@@ -373,12 +365,12 @@
             window.acfInsertRepeaterRowBefore = function(fieldName, btn) {
                 const tbody = document.getElementById('repeater_tbody_' + fieldName);
                 const template = document.getElementById('tpl_' + fieldName);
-                const targetRow = btn.closest('tr');
+                const targetRow = btn.closest('[data-row]');
                 if (!tbody || !template || !targetRow) return;
 
-                const newIndex = tbody.querySelectorAll('tr[data-row]').length;
+                const newIndex = tbody.querySelectorAll(':scope > [data-row]').length;
                 const html = template.innerHTML.replaceAll('__INDEX__', newIndex).replaceAll('__NUM__', newIndex + 1);
-                const tempDiv = document.createElement('tbody');
+                const tempDiv = document.createElement(tbody.tagName === 'TBODY' ? 'tbody' : 'div');
                 tempDiv.innerHTML = html;
                 const newRow = tempDiv.firstElementChild;
                 tbody.insertBefore(newRow, targetRow);
@@ -390,8 +382,8 @@
             };
 
             window.acfForceRemoveRepeaterRow = function(btn) {
-                const row = btn.closest('tr');
-                const tbody = row?.closest('tbody');
+                const row = btn.closest('[data-row]');
+                const tbody = row?.parentElement;
                 if (!row || !tbody) return;
                 const wrapper = tbody.closest('.acf-repeater-wrapper');
                 row.remove();
@@ -539,11 +531,17 @@
             };
 
             // Conditional Logic Evaluator (supports && within group, || between groups)
-            window.acfGetFieldValueByName = function(fieldName) {
-                const col = document.querySelector(`.acf-field-column[data-acf-field-name="${fieldName}"]`);
+            window.acfGetFieldValueByName = function(fieldName, sourceCol = null) {
+                const groupScope = sourceCol ? sourceCol.closest('.acf-group-container') : null;
+                const col = (groupScope && groupScope.querySelector(`.acf-field-column[data-acf-field-name="${fieldName}"]`))
+                    || document.querySelector(`.acf-field-column[data-acf-field-name="${fieldName}"]`);
                 if (!col) return '';
-                const checked = col.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked');
-                if (col.querySelector('input[type="radio"], input[type="checkbox"]')) {
+                const checks = col.querySelectorAll('input[type="radio"], input[type="checkbox"]');
+                if (checks.length > 0) {
+                    const checked = col.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked');
+                    if (checks.length === 1 && checks[0].type === 'checkbox') {
+                        return checks[0].checked ? (checks[0].value || '1') : '0';
+                    }
                     if (checked.length === 0) return '';
                     if (checked.length === 1) return checked[0].value;
                     return Array.from(checked).map(c => c.value);
@@ -552,8 +550,8 @@
                 return inp ? inp.value : '';
             };
 
-            window.acfEvalConditionRule = function(rule) {
-                const val = acfGetFieldValueByName(rule.field);
+            window.acfEvalConditionRule = function(rule, sourceCol = null) {
+                const val = acfGetFieldValueByName(rule.field, sourceCol);
                 const strVal = Array.isArray(val) ? val.join(',') : String(val || '').trim();
                 const expected = String(rule.value || '').trim();
                 const op = rule.operator || '!=empty';
@@ -576,7 +574,7 @@
                     if (!Array.isArray(groups) || groups.length === 0) return;
 
                     // OR between groups, AND within group
-                    const visible = groups.some(grp => Array.isArray(grp) && grp.every(rule => acfEvalConditionRule(rule)));
+                    const visible = groups.some(grp => Array.isArray(grp) && grp.every(rule => acfEvalConditionRule(rule, col)));
                     col.style.display = visible ? '' : 'none';
                 });
             };

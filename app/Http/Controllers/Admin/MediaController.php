@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 class MediaController extends Controller
 {
+    public const FILE_EXTENSIONS = 'jpg,jpeg,png,gif,webp,avif,ico,pdf,txt,csv,doc,docx,xls,xlsx,ppt,pptx,zip,mp3,wav,mp4,webm';
+
     public function index(Request $request)
     {
         $initialTab = $request->query('view') === 'uploads' ? 'uploads' : 'library';
@@ -86,7 +88,7 @@ class MediaController extends Controller
         $request->validate([
             'file' => ($request->boolean('image_picker') || $request->boolean('profile_photo'))
                 ? 'required|image|mimes:jpg,jpeg,png,webp|extensions:jpg,jpeg,png,webp|max:5120'
-                : 'required|file|extensions:jpg,jpeg,png,gif,webp,avif,ico,pdf,txt,csv,doc,docx,xls,xlsx,ppt,pptx,zip,mp3,wav,mp4,webm|max:51200',
+                : 'required|file|extensions:' . self::FILE_EXTENSIONS . '|max:51200',
             'alt_text' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',
         ]);

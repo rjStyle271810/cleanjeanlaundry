@@ -72,7 +72,7 @@
                 </div>
             @endif
         </div>
-        <aside data-editor-sidebar="{{ $kind }}">
+        <aside data-editor-sidebar="{{ $kind }}" data-sticky-sidebar>
             <div class="apex-card mb-3" data-editor-panel="publish">
                 <div class="apex-card-header d-flex justify-content-between align-items-center">
                     <h2 class="h6 mb-0">Publish</h2>
@@ -97,10 +97,13 @@
 
                     @include('admin.partials.publish-dates', ['record' => $post, 'showTrending' => $kind !== 'banners'])
                     <button class="btn btn-brand w-100" type="submit">{{ ($post?->exists && $post->status === 'published') ? 'Update' : 'Publish' }}</button>
+                    @if($post?->exists)
+                        @include('admin.partials.publish-trash-action', ['formId' => 'trashSectionPostForm', 'label' => $singular])
+                    @endif
                 </div>
             </div>
 
-            @if($kind === 'blog')
+            @if($kind === 'blog' && \App\Support\ContentPermalink::isBlogCategoryEnabled())
                 {{-- Categories Card in Sidebar (rjStyle style matching Image 2) --}}
                 <div class="apex-card mb-3" data-editor-panel="categories">
                     <div class="apex-card-header d-flex justify-content-between align-items-center">
@@ -158,6 +161,11 @@
                     </div>
                 </div>
 
+                    </div>
+                </div>
+            @endif
+
+            @if($kind === 'blog' && \App\Support\ContentPermalink::isBlogTagEnabled())
                 {{-- Tags Card in Sidebar (rjStyle style matching Image 2) --}}
                 <div class="apex-card mb-3" data-editor-panel="tags">
                     <div class="apex-card-header d-flex justify-content-between align-items-center">
@@ -205,6 +213,12 @@
         </aside>
     </div>
 </form>
+@if($post?->exists)
+    <form method="POST" action="{{ route('admin.'.$kind.'.destroy', $post) }}" id="trashSectionPostForm" class="d-none">
+        @csrf
+        @method('DELETE')
+    </form>
+@endif
 @include('admin.media.modal')
 
 @if($kind === 'blog')

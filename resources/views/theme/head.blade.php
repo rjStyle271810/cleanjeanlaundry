@@ -1,3 +1,14 @@
+@php
+    $cjSearchConsole = option_field('search_console');
+    $cjHeadScript = option_field('head_script');
+    $cjCustomCss = option_field('custom_css');
+@endphp
+@if(is_string($cjSearchConsole) && trim($cjSearchConsole) !== '')
+{!! $cjSearchConsole !!}
+@endif
+@if(is_string($cjHeadScript) && trim($cjHeadScript) !== '')
+{!! $cjHeadScript !!}
+@endif
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @if(\App\Models\Setting::get('search_engine_visibility') !== '1' || !($pageIndex ?? true))
 <meta name="robots" content="noindex, nofollow">
@@ -30,12 +41,10 @@
     'assets/css/fancybox.min.css',
     'assets/css/style.css',
     'assets/css/responsive.css',
-    'assets/css/custom-color-overrides.css',
-    'assets/plugins/contact-form-7/includes/css/styles.css',
     'assets/plugins/newsletter/style.css',
     'assets/plugins/rj-whatsapp-chat/build/frontend/css/style.css',
 ] as $cssPath)
-<link rel="stylesheet" href="{{ asset($cssPath) }}">
+<link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ file_exists(public_path($cssPath)) ? filemtime(public_path($cssPath)) : 1 }}">
 @endforeach
 
 <style>
@@ -83,4 +92,7 @@ body:not(.responsive) .responsive_nav { pointer-events: none; visibility: hidden
 <script>
 (function(){try{var raw=localStorage.getItem('pojo-a11y');if(!raw)return;var d=JSON.parse(raw);if(!d||!d.variables||(d.variables.expires&&d.variables.expires<Date.now()))return;var apply=function(){if(!document.body)return false;var a=d.actions||{};for(var k in a){if(a[k]&&k!=='resize-plus'&&k!=='resize-minus')document.body.classList.add('pojo-a11y-'+k);}if(d.variables.currentFontSize>120)document.body.classList.add('pojo-a11y-resize-font-'+d.variables.currentFontSize);return true;};if(!apply()){var obs=new MutationObserver(function(){if(apply())obs.disconnect();});obs.observe(document.documentElement,{childList:true,subtree:true});}}catch(e){}})();
 </script>
+@endif
+@if(is_string($cjCustomCss) && trim($cjCustomCss) !== '')
+<style>{!! $cjCustomCss !!}</style>
 @endif

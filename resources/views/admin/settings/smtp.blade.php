@@ -44,9 +44,25 @@
                         @error('mail_username')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold" for="mail_password">SMTP Password / App Password *</label>
+                        <div class="d-flex align-items-center justify-content-between">
+                            <label class="form-label fw-semibold" for="mail_password">SMTP Password / App Password *</label>
+                            @if(!empty($smtp['mail_password']))
+                                <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">
+                                    <i class="fa-solid fa-lock me-1"></i>Saved
+                                </span>
+                            @endif
+                        </div>
                         <input type="password" class="form-control @error('mail_password') is-invalid @enderror" id="mail_password" name="mail_password"
-                               autocomplete="new-password" @required(empty($smtp['mail_password']))>
+                               autocomplete="new-password"
+                               value="{{ !empty($smtp['mail_password']) ? '__SAVED_SECRET__' : '' }}"
+                               data-saved-sentinel="{{ !empty($smtp['mail_password']) ? '1' : '0' }}"
+                               placeholder="Enter SMTP password or app password"
+                               @required(empty($smtp['mail_password']))>
+                        @if(!empty($smtp['mail_password']))
+                            <div class="form-text text-success">
+                                <i class="fa-solid fa-circle-check me-1"></i>Password saved. Leave blank to keep existing, or type a new one to replace it.
+                            </div>
+                        @endif
                         @error('mail_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-4">
@@ -78,6 +94,67 @@
                 </form>
             </div>
         </div>
+
+        <div class="apex-card mt-4">
+            <div class="apex-card-header">
+                <div>
+                    <h6 class="fw-bold m-0"><i class="fa-solid fa-shield-halved me-2"></i>Cloudflare Turnstile</h6>
+                    <small class="text-muted">Verify public website form submissions using Cloudflare Turnstile anti-bot protection.</small>
+                </div>
+            </div>
+            <div class="apex-card-body p-4">
+                <form method="POST" action="{{ route('admin.smtp.turnstile.update') }}" class="row g-3">
+                    @csrf
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="turnstile_enabled" name="turnstile_enabled" value="1"
+                                   @checked(old('turnstile_enabled', ($turnstile['turnstile_enabled'] ?? '0') === '1'))>
+                            <label class="form-check-label fw-semibold" for="turnstile_enabled">
+                                Enable Turnstile on public website forms
+                            </label>
+                        </div>
+                        <div class="form-text mt-1">
+                            Leave this unchecked while developing on localhost. To enable it on the live site, use the Site Key and Secret Key from the same Cloudflare widget.
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="turnstile_site_key">Site Key</label>
+                        <input type="text" class="form-control @error('turnstile_site_key') is-invalid @enderror"
+                               id="turnstile_site_key" name="turnstile_site_key"
+                               value="{{ old('turnstile_site_key', $turnstile['turnstile_site_key'] ?? '') }}"
+                               placeholder="0x4AAAAAAA...">
+                        @error('turnstile_site_key')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <label class="form-label fw-semibold" for="turnstile_secret_key">Secret Key</label>
+                            @if(!empty($turnstile['turnstile_secret_key']))
+                                <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">
+                                    <i class="fa-solid fa-lock me-1"></i>Saved
+                                </span>
+                            @endif
+                        </div>
+                        <input type="password" class="form-control @error('turnstile_secret_key') is-invalid @enderror"
+                               id="turnstile_secret_key" name="turnstile_secret_key"
+                               autocomplete="new-password"
+                               value="{{ !empty($turnstile['turnstile_secret_key']) ? '__SAVED_SECRET__' : '' }}"
+                               data-saved-sentinel="{{ !empty($turnstile['turnstile_secret_key']) ? '1' : '0' }}"
+                               placeholder="Enter Cloudflare Turnstile Secret Key">
+                        @if(!empty($turnstile['turnstile_secret_key']))
+                            <div class="form-text text-success">
+                                <i class="fa-solid fa-circle-check me-1"></i>Secret Key saved. Type a new key to replace it. Enter the matching Secret Key whenever you change the Site Key.
+                            </div>
+                        @endif
+                        @error('turnstile_secret_key')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn btn-brand px-4">
+                            <i class="fa-solid fa-shield-check me-1"></i> Save Turnstile Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
     <div class="col-lg-4">
         <div class="apex-card">
@@ -100,4 +177,34 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.querySelectorAll('input[data-saved-sentinel="1"]').forEach((input) => {
+    const sentinel = '__SAVED_SECRET__';
+    input.addEventListener('focus', () => {
+        if (input.dataset.savedSentinel === '1' && input.value === sentinel) {
+            input.select();
+        }
+    });
+    input.addEventListener('keydown', (e) => {
+        if (input.dataset.savedSentinel === '1' && input.value === sentinel && (e.key === 'Backspace' || e.key === 'Delete')) {
+            input.value = '';
+            input.dataset.savedSentinel = '0';
+            e.preventDefault();
+        }
+    });
+    input.addEventListener('input', () => {
+        if (input.dataset.savedSentinel === '1') {
+            if (input.value !== sentinel) {
+                if (sentinel.includes(input.value)) {
+                    input.value = '';
+                }
+                input.dataset.savedSentinel = '0';
+            }
+        }
+    });
+});
+</script>
+@endpush
 

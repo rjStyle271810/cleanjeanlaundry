@@ -155,7 +155,7 @@ class OptionsController extends Controller
             }
         }
 
-        return redirect()->route('admin.options.index', ($slug && $slug !== $firstSlug) ? ['slug' => $slug] : [])
+        return redirect()->route('admin.options.index', ['slug' => $activeSlug])
             ->with('success', 'Global options updated successfully.');
     }
 

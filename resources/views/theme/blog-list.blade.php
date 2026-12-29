@@ -2,23 +2,26 @@
 @foreach($posts as $post)
     <?php
         $image = $images->get($post->image);
-        $url = route('blog.show', $post->slug);
+        $url = \App\Support\ContentPermalink::blogUrl($post);
+        $shortDesc = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($post->excerpt ?: $post->content))));
+        $btnLabel = filled($label ?? null) ? $label : 'View Details';
     ?>
     <div class="col-lg-6">
         <div class="rj_box blogBox">
-            <div class="boxTop">
-                @if($image)
-                    <figure class="rj_img"><img src="{{ $image->url }}" alt="{{ $image->alt_text ?: $image->title }}"></figure>
-                @endif
-                <div class="rj_text">
-                    <div class="bloginfo d-flex align-items-center">
-                        @if($post->published_at)<div class="blogdate">{{ $post->published_at->format('j M, Y') }}</div>@endif
-                        <span class="author-name">{{ $byline }}</span>
-                    </div>
-                    <a href="{{ $url }}" class="subheading">{{ $post->title }}</a>
+            @if($image)
+                <figure class="rj_img"><img src="{{ $image->url }}" alt="{{ $image->alt_text ?: $image->title }}"></figure>
+            @endif
+            <div class="rj_text">
+                <div class="bloginfo d-flex align-items-center">
+                    @if($post->published_at)<div class="blogdate">{{ $post->published_at->format('j M, Y') }}</div>@endif
+                    <span class="author-name">{{ $byline }}</span>
                 </div>
+                <a href="{{ $url }}" class="subheading">{{ $post->title }}</a>
+                @if($shortDesc !== '')
+                    <p class="mt-2 mb-0">{{ \Illuminate\Support\Str::limit($shortDesc, 120) }}</p>
+                @endif
             </div>
-            @if($label)<a href="{{ $url }}" class="cj-btn-more">{{ $label }}</a>@endif
+            <a href="{{ $url }}" class="cj-btn-more">{{ $btnLabel }}</a>
         </div>
     </div>
 @endforeach
