@@ -16,7 +16,7 @@
         </ul>
     </div>
 @endif
-@foreach(['jquery.min.js','owl.carousel.min.js','owl.carousel2.thumbs.min.js','jquery-ui.min.js','fancybox.min.js','bootstrap.min.js','bootstrap-datetimepicker.min.js','jquery.validate.min.js','custom.js'] as $script)
+@foreach(['jquery.min.js','owl.carousel.min.js','owl.carousel2.thumbs.min.js','jquery-ui.min.js','fancybox.min.js','bootstrap.min.js','bootstrap-datetimepicker.min.js','custom.js'] as $script)
     @if($script === 'bootstrap-datetimepicker.min.js')
         <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.19.1/moment.min.js"></script>
     @endif

@@ -86,6 +86,13 @@
                                value="{{ old('mail_from_name', $smtp['mail_from_name'] ?? 'Sayo Bright Future Support') }}" required>
                         @error('mail_from_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold" for="admin_notification_email">Admin Notification Email</label>
+                        <input type="email" class="form-control @error('admin_notification_email') is-invalid @enderror" id="admin_notification_email" name="admin_notification_email"
+                               value="{{ old('admin_notification_email', $smtp['admin_notification_email'] ?? '') }}" placeholder="admin@example.com">
+                        <div class="form-text">Website form submissions (Pickup, Schedule, Newsletter, Comment) will be sent to this email. Leave blank to fall back to From Email Address.</div>
+                        @error('admin_notification_email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
                     <div class="col-12 pt-2">
                         <button type="submit" class="btn btn-brand px-4">
                             <i class="fa-solid fa-floppy-disk me-1"></i> Save SMTP Settings

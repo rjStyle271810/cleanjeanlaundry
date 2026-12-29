@@ -43,16 +43,16 @@
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; background-color:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(15,23,42,0.08); border:1px solid #e5e7eb;">
                     {{-- Header --}}
                     <tr>
-                        <td align="center" style="background-color:#0f172a; background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%); padding:28px 32px;">
-                            <a href="{{ url('/') }}" target="_blank" style="text-decoration:none; display:inline-block; color:#ffffff; font-size:22px; font-weight:800; line-height:1.3;">
+                        <td align="center" style="background-color:#ffffff; background:linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); padding:28px 32px; border-bottom:2px solid #e2e8f0;">
+                            <a href="{{ url('/') }}" target="_blank" style="text-decoration:none; display:inline-block; color:#0f172a; font-size:22px; font-weight:800; line-height:1.3;">
                                 @if($logoUrl !== '')
-                                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" style="max-height:56px; width:auto; display:block; margin:0 auto; border:0; color:#ffffff; font-size:22px; font-weight:800; line-height:1.3; text-decoration:none;">
+                                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" style="max-height:60px; width:auto; display:block; margin:0 auto; border:0; color:#0f172a; font-size:22px; font-weight:800; line-height:1.3; text-decoration:none;">
                                 @else
-                                    <span style="font-size:24px; font-weight:800; color:#ffffff; letter-spacing:-0.02em; display:inline-block;">{{ $siteName }}</span>
+                                    <span style="font-size:24px; font-weight:800; color:#0f172a; letter-spacing:-0.02em; display:inline-block;">{{ $siteName }}</span>
                                 @endif
                             </a>
                             @if($tagline !== '')
-                                <div style="margin-top:8px; font-size:13px; color:#e2e8f0; line-height:1.4;">{{ $tagline }}</div>
+                                <div style="margin-top:8px; font-size:13px; color:#475569; font-weight:500; line-height:1.4;">{{ $tagline }}</div>
                             @endif
                         </td>
                     </tr>

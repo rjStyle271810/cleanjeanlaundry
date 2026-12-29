@@ -514,6 +514,16 @@ textarea.wpcf7-form-control, .wpcf7-textarea, textarea.form-control{ height: 90p
 .cj-form { margin-top: 20px; }
 .cj-form .form-label { font-family: var(--primary-font); font-weight: 600; font-size: 16px; margin-bottom: 6px; }
 .cj-form .invalid-feedback { font-size: 13px; margin-top: 4px; }
+.cj-form.was-validated .form-control:valid {
+    border-color: #D3D3D3;
+    padding-right: 15px;
+    background-image: none;
+    box-shadow: none;
+}
+.cj-form.was-validated .form-control:valid:focus {
+    border-color: var(--secondary-color);
+    box-shadow: none;
+}
 .labelWrap>span { margin: 0 0 5px; }
 /* .form_wrap { padding: 40px 30px; background: var(--white-color); box-shadow: 0 0 5px #c1c1c1; border-radius: 10px; overflow: hidden; max-width: 830px; } */
 .formTitle { color: var(--secondary-color); font: 600 32px var(--primary-font); margin-bottom: 20px; }

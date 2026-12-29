@@ -28,13 +28,14 @@ class SmtpSettingsController extends Controller
             'mail_encryption' => 'required|in:tls,ssl,none',
             'mail_from_address' => 'required|email|max:255',
             'mail_from_name' => 'required|string|max:255',
+            'admin_notification_email' => 'nullable|email|max:255',
         ]);
 
         foreach ($validated as $key => $value) {
             if ($key === 'mail_password' && (!filled($value) || $value === '__SAVED_SECRET__')) {
                 continue;
             }
-            Setting::set($key, $key === 'mail_password' ? encrypt($value) : (string) $value, 'smtp');
+            Setting::set($key, $key === 'mail_password' ? encrypt($value) : trim((string) $value), 'smtp');
         }
 
         return back()->with('success', 'SMTP configuration saved successfully.');

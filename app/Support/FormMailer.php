@@ -29,9 +29,10 @@ class FormMailer
         $siteName = trim((string) Setting::get('site_name', config('app.name', 'Clean Jean Laundry')));
         $company = option_field('company_information');
         $adminEmail = trim((string) (
-            (is_array($company) ? ($company['email_address'] ?? null) : null)
+            Setting::get('admin_notification_email')
             ?: Setting::get('contact_email')
             ?: Setting::get('mail_from_address')
+            ?: (is_array($company) ? ($company['email_address'] ?? null) : null)
             ?: config('mail.from.address')
         ));
 
