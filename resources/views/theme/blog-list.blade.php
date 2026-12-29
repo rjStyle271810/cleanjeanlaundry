@@ -9,7 +9,11 @@
     <div class="col-lg-6">
         <div class="rj_box blogBox">
             @if($image)
-                <figure class="rj_img"><img src="{{ $image->url }}" alt="{{ $image->alt_text ?: $image->title }}"></figure>
+                <figure class="rj_img">
+                    <a href="{{ $url }}" class="d-block">
+                        <img src="{{ $image->url }}" alt="{{ $image->alt_text ?: $image->title }}">
+                    </a>
+                </figure>
             @endif
             <div class="rj_text">
                 <div class="bloginfo d-flex align-items-center">

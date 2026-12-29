@@ -93,6 +93,10 @@ class ContentPermalink
         $base = $postType->effectiveBaseSlug();
         $mode = $postType->url_mode ?: 'post_only';
 
+        if ($mode === 'slug_only') {
+            return url($entry->slug);
+        }
+
         if ($mode !== 'post_only' && is_array($entry->categories) && !empty($entry->categories)) {
             $firstTax = $postType->linkedTaxonomies()->first();
             $catSlugs = $firstTax ? (array) ($entry->categories[$firstTax->taxonomy_key] ?? []) : [];
@@ -111,6 +115,11 @@ class ContentPermalink
 
     public static function urlMode(string $module): string
     {
+        $mode = Setting::get("{$module}_url_mode", 'post_only');
+        if ($mode === 'slug_only') {
+            return 'slug_only';
+        }
+
         $catEnabled = match ($module) {
             'blog' => self::isBlogCategoryEnabled(),
             'services' => self::isServicesCategoryEnabled(),
@@ -121,7 +130,6 @@ class ContentPermalink
             return 'post_only';
         }
 
-        $mode = Setting::get("{$module}_url_mode", 'cat_subcat_post');
         return in_array($mode, ['cat_subcat_post', 'cat_post', 'post_only'], true) ? $mode : 'cat_subcat_post';
     }
 
@@ -172,6 +180,9 @@ class ContentPermalink
     {
         if ($record instanceof Service) {
             $mode = self::urlMode('services');
+            if ($mode === 'slug_only') {
+                return route('pages.show', $record->slug);
+            }
             if ($mode !== 'post_only') {
                 $catSlugs = array_filter(array_merge((array) ($record->categories ?? []), [$record->category]));
                 $term = !empty($catSlugs)
@@ -197,6 +208,9 @@ class ContentPermalink
     public static function blogUrl(SectionPost $article): string
     {
         $mode = self::urlMode('blog');
+        if ($mode === 'slug_only') {
+            return route('pages.show', $article->slug);
+        }
         if ($mode !== 'post_only') {
             $catSlugs = array_filter((array) ($article->categories ?? []));
             $term = !empty($catSlugs)

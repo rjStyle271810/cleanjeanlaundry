@@ -167,6 +167,19 @@ trait HasCustomFields
     }
 
     /**
+     * Retrieve all custom field values for this entity keyed by field_name.
+     */
+    public function getAllCustomFields(): array
+    {
+        return AcfFieldValue::where('entity_type', $this->acfEntityType())
+            ->where('entity_id', $this->id)
+            ->with('field')
+            ->get()
+            ->mapWithKeys(fn ($record) => [$record->field_name => $record->formatted_value])
+            ->all();
+    }
+
+    /**
      * Check if a custom field exists and is not empty.
      */
     public function has_field(string $name): bool

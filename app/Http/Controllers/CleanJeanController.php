@@ -24,7 +24,28 @@ class CleanJeanController extends Controller
             return view('theme.search', compact('pages', 'term'));
         }
 
-        return $this->renderContent(Page::published()->where('slug', $slug)->first() ?? SectionPost::published('blog')->where('slug', $slug)->firstOrFail());
+        if ($page = Page::published()->where('slug', $slug)->first()) {
+            return $this->renderContent($page);
+        }
+
+        if (\App\Support\ContentPermalink::isPostTypePublic('services')
+            && \App\Support\ContentPermalink::urlMode('services') === 'slug_only'
+            && ($service = Service::published()->where('slug', $slug)->first())) {
+            return $this->renderContent($service);
+        }
+
+        if (\App\Support\ContentPermalink::isPostTypePublic('blog')
+            && ($post = SectionPost::published('blog')->where('slug', $slug)->first())) {
+            return $this->renderContent($post);
+        }
+
+        foreach (AcfPostType::where('is_active', true)->where('publicly_queryable', true)->where('is_builtin', false)->where('url_mode', 'slug_only')->get() as $cpt) {
+            if ($entry = CustomPostEntry::queryForType($cpt)->published()->where('slug', $slug)->first()) {
+                return $this->renderContent($entry);
+            }
+        }
+
+        abort(404);
     }
 
     public function service(string $slug)
@@ -553,9 +574,32 @@ class CleanJeanController extends Controller
             ])->render();
         }
         if (str_contains($html, '%%CJ_HOME_PRICING%%')) {
-            $items = (array) ($resolved['home_pricing']['items'] ?? []);
-            $images = Media::whereIn('id', collect($items)->pluck('image')->filter(fn ($id) => ctype_digit((string) $id)))
-                ->get()->keyBy('id');
+            $pricingType = AcfPostType::where('post_type_key', 'pricing')->where('is_active', true)->first();
+            if ($pricingType) {
+                $pricingQuery = CustomPostEntry::queryForType($pricingType)->published();
+                \App\Support\ModuleOrdering::applyFrontendOrder($pricingQuery, 'cpt_pricing');
+                $pricingEntries = $pricingQuery->get();
+                $pricingIds = $pricingEntries->pluck('id')->all();
+                $priceValues = AcfFieldValue::where('entity_type', $pricingType->tableName())
+                    ->whereIn('entity_id', $pricingIds)
+                    ->where('field_name', 'price')
+                    ->pluck('value', 'entity_id');
+                $pricingMedia = Media::whereIn('path', $pricingEntries->pluck('image')->filter())->get()->keyBy('path');
+                $items = $pricingEntries->map(function ($entry) use ($priceValues, $pricingMedia) {
+                    $media = $entry->image ? $pricingMedia->get($entry->image) : null;
+                    return [
+                        'title' => $entry->title,
+                        'price' => (string) ($priceValues->get($entry->id) ?? ''),
+                        'image_url' => $media?->url ?? $this->resolveBannerImageUrl($entry->image),
+                        'image_alt' => $media?->alt_text ?: $entry->title,
+                    ];
+                });
+                $images = collect();
+            } else {
+                $items = (array) ($resolved['home_pricing']['items'] ?? []);
+                $images = Media::whereIn('id', collect($items)->pluck('image')->filter(fn ($id) => ctype_digit((string) $id)))
+                    ->get()->keyBy('id');
+            }
             $tokens['%%CJ_HOME_PRICING%%'] = view('theme.home-rows', [
                 'kind' => 'pricing', 'items' => $items, 'images' => $images, 'resolveLink' => $this->link(...),
             ])->render();

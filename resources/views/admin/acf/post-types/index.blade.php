@@ -99,7 +99,7 @@
                             <td>
                                 @if($pt->publicly_queryable)
                                     <span class="badge bg-success-subtle text-success border">Publicly Queryable</span>
-                                    <small class="text-muted d-block mt-1">/{{ $pt->effectiveBaseSlug() }} ({{ $pt->url_mode }})</small>
+                                    <small class="text-muted d-block mt-1">{{ $pt->url_mode === 'slug_only' ? '/post-name' : '/' . $pt->effectiveBaseSlug() }} ({{ $pt->url_mode }})</small>
                                 @else
                                     <span class="badge bg-secondary-subtle text-secondary border">Not Queryable (404)</span>
                                 @endif

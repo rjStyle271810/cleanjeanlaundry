@@ -234,6 +234,11 @@
                                        @checked($urlMode === 'post_only')>
                                 <span><strong>Post Only</strong> <code class="ms-1 text-danger" data-url-preview="post_only">/{{ $baseSlug ?: 'post' }}/post</code></span>
                             </label>
+                            <label class="form-check-label d-flex align-items-center gap-2">
+                                <input type="radio" class="form-check-input mt-0" name="url_mode" value="slug_only"
+                                       @checked($urlMode === 'slug_only')>
+                                <span><strong>Post Name (Root)</strong> <code class="ms-1 text-danger" data-url-preview="slug_only">/post-name</code></span>
+                            </label>
                         </div>
                     </div>
                 </div>

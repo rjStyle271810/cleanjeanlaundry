@@ -96,7 +96,7 @@
                 <li><a href="{{ route('admin.testimonials.create') }}" class="sidebar-subitem {{ request()->routeIs('admin.testimonials.create') ? 'active' : '' }}"><span class="subitem-bullet"></span><span>Add New {{ $pt->singular_label ?: 'Testimonial' }}</span></a></li>
             </ul>
         </div>
-    @elseif(!$pt->is_builtin && $pt->is_public)
+    @elseif(!$pt->is_builtin)
         @php
             $cptModKey = 'cpt_' . $pt->post_type_key;
             $cptEnabled = \App\Models\Setting::get("module_enabled_{$cptModKey}", '1') === '1';

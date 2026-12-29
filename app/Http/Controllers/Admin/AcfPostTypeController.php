@@ -194,7 +194,7 @@ class AcfPostTypeController extends Controller
             'supports' => 'nullable|array',
             'supports.*' => 'string|in:' . implode(',', array_keys(AcfPostType::AVAILABLE_SUPPORTS)),
             'base_slug' => 'nullable|string|max:120',
-            'url_mode' => 'nullable|in:cat_subcat_post,cat_post,post_only',
+            'url_mode' => 'nullable|in:cat_subcat_post,cat_post,post_only,slug_only',
         ]);
 
         $publiclyQueryable = $request->boolean('publicly_queryable');
@@ -215,7 +215,7 @@ class AcfPostTypeController extends Controller
         }
 
         $urlMode = $validated['url_mode'] ?? 'post_only';
-        if (empty($submittedTax)) {
+        if (empty($submittedTax) && in_array($urlMode, ['cat_subcat_post', 'cat_post'], true)) {
             $urlMode = 'post_only';
         }
 

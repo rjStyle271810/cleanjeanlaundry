@@ -31,9 +31,10 @@
             </div></div></div>
         </div>
     @elseif($kind === 'pricing')
+        <?php $pricingImgUrl = $item['image_url'] ?? ($image?->url ?? null); ?>
         <div class="col-lg-4 col-md-6">
             <div class="productbox">
-                @if($image)<figure class="productimage"><img src="{{ $image->url }}" alt="{{ $image->alt_text ?: $image->title }}"></figure>@endif
+                @if($pricingImgUrl)<figure class="productimage"><img src="{{ $pricingImgUrl }}" alt="{{ $item['image_alt'] ?? ($item['title'] ?? '') }}"></figure>@endif
                 <div class="content">
                     <div class="name">{{ $item['title'] ?? '' }}</div>
                     <div class="cost">{{ $item['price'] ?? '' }}</div>

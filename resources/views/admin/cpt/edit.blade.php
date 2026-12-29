@@ -28,7 +28,7 @@
                     @if($postType->publicly_queryable)
                         <div class="mb-3">
                             @include('admin.partials.permalink-field', [
-                                'prefix' => rtrim(url($postType->effectiveBaseSlug()), '/').'/',
+                                'prefix' => ($postType->url_mode === 'slug_only' ? rtrim(url('/'), '/') : rtrim(url($postType->effectiveBaseSlug()), '/')).'/',
                                 'slugValue' => old('slug', $entry->slug),
                                 'isSaved' => (bool) $entry->exists,
                             ])
