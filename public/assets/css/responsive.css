@@ -1,0 +1,851 @@
+/*RESPONSIVE MENU*/
+
+.responsive_btn {display: none; cursor: pointer; text-align: center; width: 40px; height: 40px; margin: -2px 0; float: right; position: relative; z-index: 20; -moz-transition: all 300ms ease-in-out 0s; -webkit-transition: all 300ms ease-in-out 0s; transition: all 300ms ease-in-out 0s; background: #fff; border-radius: 8px; margin-left: 40px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.responsive_btn span {display: block; height: 2px; width: 20px; position: relative; top: 50%; margin: -1px auto;}
+.responsive_btn span:before,.responsive_btn span:after {content: ""; display: inline-block; height: 100%; width: 100%; position: absolute; left: 0;}
+.responsive_btn span:before {top: -6px;}
+.responsive_btn span:after {bottom: -6px;}
+.responsive_btn span,.responsive_btn span:before,.responsive_btn span:after { background: var(--heading-color); -webkit-border-radius: 1px; border-radius: 1px; -moz-transition: all 300ms ease-in-out 0s; -webkit-transition: all 300ms ease-in-out 0s; transition: all 300ms ease-in-out 0s; }
+.responsive_btn:hover span, .responsive_btn:hover span:before, .responsive_btn:hover span:after {background: var(--primary-color);}
+
+.responsive_nav { display: block; position: fixed; left: -280px; top: 0; bottom: 0; width: 280px; min-height: 100%; z-index: 99999; background: #121212; -moz-transition: all 300ms ease-in-out 0s; -webkit-transition: all 300ms ease-in-out 0s; transition: all 300ms ease-in-out 0s; }
+.responsive_nav {margin: 0; padding: 0; text-align: left;}
+.responsive_nav li { border-top: 1px solid rgba(255, 255, 255, 0.2); list-style-type: none; margin: 0; padding: 0; position: relative; text-transform: capitalize; font-size: 15px; line-height: 20px; color: #fff; }
+.responsive_nav li:first-child {border-top: none;}
+.responsive_nav li:after{display: none;}
+.responsive_nav li > a {display: block; padding: 12px 10px 8px; color: var(--white-color); position: relative;}
+.responsive_nav li a:hover,.responsive_nav li a:focus,.responsive_nav li.current_page_item > a{color: var(--primary-color);}
+.responsive_nav ul {padding: 0 }
+.responsive_nav .sub-menu,.responsive_nav li a i {display: none;}
+.responsive_nav .subarrow {
+    display: flex; 
+    pointer-events: inherit; 
+    width: 30px; 
+    height: 40px; 
+    line-height: 40px; 
+    position: absolute; 
+    top: 0; 
+    right: 0;
+    align-items: center;
+    justify-content: center;
+}
+.responsive_nav .sub-menu .container {width: 100%; padding: 0;}
+.bodyOverlay { 
+    position: fixed; 
+    left: 0; 
+    top: 0;
+    right: 0; 
+    bottom: 0; 
+    z-index: 100; 
+    transform: none; 
+    background: rgba(0, 0, 0, 0.0); 
+    opacity: 0; 
+    visibility: hidden; 
+    -webkit-transition: all 500ms ease 0s; 
+    transition: all 500ms ease 0s; 
+}
+html.responsive,.responsive body {overflow-y: hidden;}
+.responsive .wrapper {-webkit-transform: translate(-280px, 0) !important; transform: translate(-280px, 0) !important;}
+.responsive .bodyOverlay {opacity: 1; visibility: visible;}
+.responsive .responsive_nav {left: 0;}
+.responsive .responsive_btn {pointer-events: none;}
+.responsive .responsive_btn span {-webkit-transform: rotate(45deg); transform: rotate(45deg);}
+.responsive .responsive_btn span:after {-webkit-transform: rotate(270deg); transform: rotate(270deg); top: 0;}
+.responsive .responsive_btn span:before {opacity: 0;}
+.responsive_nav .opened > .subarrow {-webkit-transform: rotate(180deg); transform: rotate(180deg);}
+.responsive_nav .mCSB_outside + .mCSB_scrollTools{right: 0;}
+.responsive .responsive_nav .mCSB_outside + .mCSB_scrollTools{right: -4px;}
+.responsive_nav li.menu-item-has-children{display: block;}
+.responsive_nav ul li .sub-menu{
+    padding-left: 0;
+    position: relative;
+    transition: none;
+    width: 100%;
+    border-radius: 0;
+    left: 0;
+    visibility: visible;
+    opacity: inherit;
+}
+/*MENU END*/
+
+@media only screen and (min-width: 1920px) and (max-width: 3000px)  {
+    .container{ max-width: 1440px;}
+}
+
+@media only screen and (min-width: 1401px) and (max-width: 1919px)  {
+       
+}
+
+/*1200px*/
+@media only screen and (max-width: 1400px) {
+    .navmenu {
+        margin-left: 180px;
+    }
+    [class*="cj-btn-"]{min-width: 140px; font-size: 16px; height: 40px; line-height: 40px; padding: 0 14px; font-weight: 700;} 
+    .logo figure{
+        width: 180px;
+        height: 160px;
+        background-size: contain;
+        padding-right: 20px;
+    }
+    .logo figure a{
+        max-width: 120px;
+    }
+    .logo figure img{
+        object-fit: contain;
+    }
+    .bannerheading{
+        font-size: 48px;
+        line-height: 58px;
+    }
+    .mainbanner, .banneritem {
+        height: 530px;
+    }
+    .title{
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+    .heading{
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+    .editor-text{
+        font-size: 15px;
+        font-weight: 500;
+    }
+    ul.quality li .title{
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 23px;
+        padding-left: 30px;
+    }
+    ul.quality li .title::before{top: 0;}
+    .quality p{
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+    .countergrid{
+        gap: 20px;
+    }
+    .countergrid .countitem{column-gap: 20px;}
+    .countitem .text{/*font-size: 16px; font-weight: 400;*/ line-height: 20px;}
+    .servicebox .title{font-size: 20px; font-weight: 800; line-height: 26px; margin-bottom: 10px;}
+    .workprocess .steps li .title{
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 28px;
+    }
+    .ft-grid{gap: 20px;}
+    .rj_popupForm-content .form_wrap{padding: 20px;}
+    .form_wrap .row{row-gap: 10px;}
+    .wpcf7-textarea.row4 {
+        height: 160px;
+    }
+    .posterImage figure{width: 45%;}
+    .service_details .listofservice li{font-size: 18px;}
+    .faq figure{padding: 40px;}
+    .sk_toggle .sk_ques .subheading{font-size: 18px;}
+    .pickup {
+        --size: 16px;
+    }
+    .discover{
+        padding: 25px 0;
+    }
+    .bannertext{
+        font-size: 14px;
+    }
+    .mainbanner .bannertext{
+        font-size: 22px;
+    }
+    .wpcf7-textarea.row3{
+        height: 110px;
+    }
+    .wpcf7-textarea.row4{
+        height: 140px;
+    }
+    .contactpage .contactlist{
+        margin: 10px;
+    }
+    .contactpage .contactlist li:not(:last-child) {
+        margin-bottom: 10px;
+    }
+    .smallbanner .content{
+        padding: 70px 20px 40px;
+    }
+}
+
+/*1170px*/
+@media only screen and (max-width: 1199px) {
+    .logo figure{
+        width: 133px;
+        height: 153px;
+    }
+    .logo figure{
+        left: 15px;
+    }
+    .leftpart{
+        width: 100%;
+    }
+    .heading{
+        font-size: 28px;
+    }
+    .whychoose_list .smbox{
+        padding: 20px;
+    }
+    .whychoose_list .smbox .title {
+        font: normal 700 20px var(--primary-font);
+    }
+    .bannerheading{
+        font-size: 40px;
+        line-height: 50px;
+    }
+    .mainbanner{
+        height: 475px;
+    }
+    .banneritem{
+        height: 475px;
+    }
+    .inner-banner{
+        height: 250px;
+    }
+    .contactpage .contactlist{
+        margin: 0;
+        padding-top: 15px;
+    }
+    aside .linkbox ul{
+        padding: 20px;
+    }
+    aside .linkbox ul li a{
+        padding: 15px 0;
+    }
+    aside .linkbox ul li::before{
+        top: 13px;
+    }
+    aside .linkbox ul li{
+        font-size: 17px;
+    }
+    .smallbanner .content{
+        padding: 30px 15px;
+    }
+    .service_details .listofservice{
+        gap: 15px 10px;
+        margin: 30px 0;
+    }
+    .newsletter{
+        padding: 15px 20px;
+    }
+}
+
+/*768px*/
+@media only screen and (max-width: 992px) {
+    .responsive_btn{
+        display: block;
+        position: absolute;
+        right: 0;
+    }
+	.nav_menu{
+        display: none;
+    }
+    .navmenu .menu{
+        display: none;
+    }
+    .sub-menu-toggle{
+        display: none;
+    }
+    #masthead .hbtn{
+        position: relative;
+        left: -55px;
+    }
+    .bannerheading{
+        font-size: 35px;
+        line-height: 45px;
+    }
+    .mainbanner .bannertext{
+        font-size: 18px;
+    }
+    .mainbanner{
+        height: 430px;
+    }
+    .banneritem{
+        height: 430px;
+    }
+    ul.quality{
+        grid-template-columns: repeat(1, 1fr);
+        margin-top: 20px;
+        gap: 15px;
+    }
+    .countergrid .countitem{
+        column-gap: 10px;
+    }
+    .countitem .num{
+        font: normal 800 35px var(--primary-font);
+        line-height: 48px;
+    }
+    .countergrid .countitem .icon{
+        flex-shrink: 0;
+    }
+    .discover{
+        padding: 50px 0;
+    }
+    .section{
+        margin: 60px 0;
+    }
+    .servicebox{
+        padding: 15px;
+    }
+    .servicebox .icon{
+        margin-bottom: 10px;
+    }
+    .discount .text-left{
+        max-width: 100%;
+    }
+    .workprocess_img_res img{
+        margin: 0 auto 30px;
+    }
+    .pickup_res{
+        padding-top: 75px;
+        padding-bottom: 75px;
+        background-attachment: fixed !important;
+        background-size: cover !important;
+    }
+    .main-footer .ftleft{
+        padding-bottom: 25px;
+    }
+    .newsletter{
+        margin-bottom: 30px;
+    }
+    .copyright .cpy{
+        flex-direction: column !important;
+        gap: 8px;
+    }
+    .aboutpage .aboutimage{
+        width: 100%;
+        float: none;
+        height: auto;
+    }
+    .aboutpage .aboutimage .one{
+        width: 100%;
+        height: auto;
+    } 
+    .pickup_res .form_wrap{
+        margin-top: 15px;
+    }
+    .sm_content{
+        margin-bottom: 40px;
+    }
+    .feature .feature-list{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px 0px;
+    }
+    .countergrid .countitem .icon img{
+        width: 35px;
+        height: 35px;
+    }
+    .feature .feature-list{
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px 0px;
+    }
+    .aboutpage .aboutimage .two img{
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .service_details .listofservice{
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+    }
+    .service_details .listofservice li{
+        max-width: 100%;
+    }
+    .sk_toggle .sk_ques{
+        padding: 15px 15px;
+    }
+    .smallbanner_contact_page_footer_top{
+        margin-top: 25px;
+    }
+    .blogPage .blogList .rowGap{
+        gap: 20px;
+    }
+    .blogPage .rjStickySidebar{
+        padding-right: 0;
+    }
+    .blogPage .rjSidebar .widget{
+        margin-top: 20px;
+    }
+    h2{
+        font-size: 35px;
+    }
+    .blog-details .comment-respond{
+        margin-top: 25px;
+    }
+    .discover .bannertext p{
+        font-size: 16px;
+    }
+    .bannertext p{
+        font-size: 20px;
+    }
+    .breadcrumb{
+        margin: 0;
+    }
+    .ftmenu .fttitle{
+        font: normal 700 20px var(--primary-font);
+    }
+    .support .phn a{
+        font: normal 700 25px var(--primary-font);
+    }
+    .main-footer .ft_content .logo{
+        font-size: 35px;
+        line-height: 42px;
+        margin-bottom: 15px;
+    }
+}
+	
+/*600px*/
+@media only screen and (max-width: 767px) {
+    .homeabout .leftpart{
+        margin-bottom: 25px;
+    }
+    .countergrid .countitem{
+        flex-direction: column;
+        text-align: center;
+    }
+    .pickup .pickuplist{
+        column-count: 1;
+    }
+    .whychoose_list{
+        gap: 15px;
+    }
+    .ft-grid{
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+    }
+    .main-footer .ftleft{
+        text-align: center;
+    }
+    .main-footer .support{
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .copyright .cpy{
+        text-align: center;
+    }
+    .feature .feature-list{
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .whychoose_list .smbox{
+        padding: 15px;
+    }
+    .whychoose_list .smbox .title{
+        font: normal 700 18px var(--primary-font);
+    }
+    .main-footer .ftleft .heading{
+        padding-bottom: 25px;
+        margin-bottom: 25px;
+    }
+    .main-footer .ft_content .logo{
+        font-size: 35px;
+    }
+    .section{
+        margin: 50px 0;
+    }
+    .inner-banner .bannertext .heading{
+        text-transform: uppercase;
+    }
+    .service_details .posterImage{
+        justify-content: center;
+    }
+    aside .linkbox .title{
+        font: normal 600 20px var(--primary-font);
+        line-height: 25px;
+        padding: 10px 25px;
+    }
+    aside .linkbox ul{
+        padding: 10px 20px;
+    }
+    .inner-banner{
+        height: 220px;
+    }
+    .smallbanner .content .heading{
+        margin-bottom: 15px;
+    }
+    .page_404 p{
+        font-size: 25px;
+        line-height: 32px;
+    }
+    .rj_popupForm-content .form_wrap{
+        max-width: 90%;
+        margin: auto;
+    }
+    .close-icon{
+        right: 20px;
+    }
+    .main-header .hbtn [class*="cj-btn-"]{
+        min-width: 195px;
+    }
+    .breadcrumb{
+        display: none;
+    }
+    [class*="cj-btn-"]{
+        height: 35px;
+        line-height: 35px;
+    }
+    .breadcrumb{
+        display: none;
+    }
+    .bannertext p{
+        font-size: 17px;
+        line-height: 26px;
+    }
+    .pickup{
+        background-size: cover !important;
+        padding: 45px 0;
+    }
+    .pickup::before{
+        content: '';
+        position: absolute;
+        background-color: #000;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0.8;
+        bottom: 0;
+    }
+    .support .phn a {
+        font: normal 700 20px var(--primary-font);
+    }
+    .rj_popupForm {
+        overflow: auto;
+    }
+    .form_wrap input.cj-btn-submit {
+        margin: 15px !important;
+    }
+    .input-group.date {
+        height: auto;
+    }
+}
+
+/*480px*/
+@media only screen and (max-width: 599px) {
+    .sticky.fixed .logo figure a{
+        max-width: 100px;
+    }
+    .sticky.fixed .main-header .menu-wrap{
+        padding: 0;
+    }
+    .responsive_btn{
+        right: 12px;
+    }
+    .logo figure{
+        width: 100px;
+        height: 120px;
+    }
+    body #pojo-a11y-toolbar{
+        top: 92px !important;
+    }
+    .bannerheading{
+        font-size: 30px;
+        line-height: 40px;
+    }
+    .banneritem{
+        height: 400px;
+    }
+    .countitem .num{
+        font: normal 800 32px var(--primary-font);
+        line-height: 45px;
+    }
+    .whychoose_list{
+        grid-template-columns: repeat(1, 1fr);
+    }
+    .map iframe{
+        height: 300px;
+    } 
+    .discover.blur.discount{
+        background-size: cover !important;
+    }
+}
+
+@media only screen and (max-width: 575px){
+    .rj_popupForm-content{
+        margin-top: 15px !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap{
+        padding: 10px !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap input{
+        height: 30px !important;
+        padding: 5px 10px !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap input.cj-btn-submit{
+        height: auto !important;
+        padding: 0 !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap .row{
+        row-gap: 2px !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap label{
+        font-size: 14px !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap textarea{
+        height: 70px !important;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap button{
+        margin-top: 8px;
+    }
+    .rj_popupForm .rj_popupForm-content .form_wrap {
+        padding-bottom: 20px !important;
+    }
+}
+
+/*360px*/
+@media only screen and (max-width: 479px) {
+    .bannerheading{
+        font-size: 25px;
+        line-height: 32px;
+        margin-bottom: 5px;
+    }
+    .mainbanner .bannertext{
+        font-size: 16px;
+    }
+    .mainbanner .bannertext p{
+        line-height: 22px;
+    }
+    .leftpart{
+        height: 280px;
+    }
+    .section{
+        margin: 40px 0;
+    }
+    .heading{
+        font-size: 25px;
+    }
+    .countergrid .countBox:last-child{
+        justify-self: auto;
+    }
+    .countergrid{
+        grid-template-columns: repeat(1, 1fr);
+    }
+    .discover{
+        padding: 30px 0;
+    }
+    .logo figure{
+        width: 90px;
+        height: 115px;
+        padding-right: 10px;
+    }
+    .main-header .hbtn [class*="cj-btn-"]{
+        min-width: 132px;
+        font-size: 12px;
+        padding: 0 2px
+    }
+    #masthead .hbtn{
+        left: -65px;
+    }
+    .rj_popupForm-content .form_wrap{
+        max-width: 94%;
+    }
+    .close-icon{
+        right: 4px;
+    }
+    .sticky .main-header .logo figure{
+        width: 90px;
+    }
+    .sticky #masthead .hbtn{
+        left: -155px;
+    }
+    .workprocess .steps li{
+        column-gap: 10px;
+    }
+    .workprocess .steps li .title{
+        font-size: 18px;
+        line-height: 24px;
+    }
+    .form_wrap{
+        padding: 15px;
+    }
+    .productbox .content{
+        padding: 15px;
+    }
+    .sk_toggle .sk_box{
+        margin-bottom: 10px;
+    }
+    .sk_toggle .sk_ques{
+        padding: 13px;
+    }
+    .main-footer .ft_content .logo{
+        font-size: 30px;
+        line-height: 40px;
+        margin-bottom: 10px;
+    }
+    .newsletter{
+        padding: 15px;
+    }
+    .main-footer .ftleft .heading{
+        padding-bottom: 20px;
+        margin-bottom: 15px;
+    }
+    .sk_toggle .sk_ques::after{
+        width: 30px;
+        height: 30px;
+        line-height: 30px;
+        font-size: 26px;
+    }
+    .aboutpage .aboutimage .two{
+        width: 155px;
+        height: 105px;
+    }
+    .feature .feature-list li{
+        font: normal 600 18px var(--primary-font)
+    }
+    aside .linkbox ul{
+        padding: 10px 15px;
+    }
+    aside .linkbox ul li a{
+        padding: 10px 0;
+    }
+    aside .linkbox ul li::before{
+        top: 7px;
+    }
+    aside .linkbox ul li{
+        font-size: 16px;
+        padding-left: 28px;
+    }
+    .inner-banner{
+        height: 170px;
+    }
+    .page_404{
+        padding: 30px;
+        position: relative;
+        min-height: auto;
+    }
+    .errorimg{
+        max-width: 50%;
+    }
+    .ftmenu ul li{
+        margin-bottom: 5px;
+    }
+}
+
+@media only screen and (max-width: 440px){
+    .sticky #masthead .hbtn {
+        left: -110px;
+    }
+}
+
+@media only screen and (max-width: 385px){
+    .sticky #masthead .hbtn {
+        left: -143px;
+    }
+}
+
+@media only screen and (max-width: 325px) {
+    .sticky #masthead .hbtn{
+        left: -155px;
+    }
+}
+
+/* Wedding Dress Cleaning */
+@media (max-width: 991px) {
+    .cjl-wedding__hero,
+    .cjl-wedding__care-section,
+    .cjl-wedding__process,
+    .cjl-wedding__usp,
+    .cjl-wedding__enquiry-section {
+        padding: 55px 0;
+    }
+    .cjl-wedding__counter {
+        padding: 45px 0;
+    }
+    .cjl-wedding__care {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+    .cjl-wedding__highlights {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 36px;
+    }
+    .cjl-wedding__process-img {
+        margin-bottom: 28px;
+    }
+    .cjl-wedding__process-img img {
+        aspect-ratio: 16 / 10;
+    }
+    .cjl-wedding__panel {
+        padding: 34px;
+    }
+}
+
+@media (max-width: 767px) {
+    .cjl-wedding__hero {
+        align-items: flex-end;
+        min-height: 470px;
+        padding: 42px 0;
+    }
+    .cjl-wedding__hero-bg {
+        object-position: 86% center;
+    }
+    /* .cjl-wedding__hero::before {
+        background: linear-gradient(0deg, rgba(15, 13, 10, .94), rgba(15, 13, 10, .72) 58%, rgba(15, 13, 10, .16));
+    } */
+    .cjl-wedding__counter .countergrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .cjl-wedding__counter .countergrid .countBox {
+        justify-self: stretch;
+    }
+    .cjl-wedding__counter .countitem {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: start;
+        gap: 14px;
+        padding: 12px;
+    }
+    .cjl-wedding__counter .countitem .icon {
+        width: 54px;
+        height: 54px;
+    }
+    .cjl-wedding__counter .countitem .num {
+        font-size: 32px;
+        line-height: 1.15;
+    }
+    .cjl-wedding__intro .heading {
+        font-size: clamp(30px, 6vw, 44px);
+    }
+    .cjl-wedding__highlights {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+    .cjl-wedding__panel {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+        padding: 28px 22px;
+    }
+}
+
+@media (max-width: 375px) {
+    .cjl-wedding__care-section,
+    .cjl-wedding__process,
+    .cjl-wedding__usp,
+    .cjl-wedding__enquiry-section {
+        padding-block: 32px;
+    }
+    .cjl-wedding__card,
+    .cjl-wedding__panel {
+        padding: 18px;
+    }
+    .cjl-wedding__usp .whychoose_list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .cjl-wedding .cj-btn-discover {
+        padding-inline: 14px;
+    }
+}

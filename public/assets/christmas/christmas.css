@@ -1,0 +1,246 @@
+#particles-js {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 9;
+	pointer-events: none;
+}
+
+/* Header Start */
+.logo .custom-logo {
+	position: relative;
+	z-index: 2;
+}
+.ch-elemet-hat {
+	position: absolute;
+	top: -50px;
+	left: -50px;
+	max-width: 250px;
+	z-index: 1;
+}
+.sticky .ch-elemet-hat {
+	max-width: 140px;
+	top: -40px;
+	left: -40px;
+}
+.wrapperElement{
+	position: absolute;
+	display: flex;
+	align-items: start;
+	justify-content: space-between;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: -1;
+}
+/* Body Start */
+.site-main, .home .pickup, .price-marquee{
+	position: relative;
+	z-index: 2;
+}
+.christmas_run_santa {
+	max-width: 440px;
+	transform: rotate(16deg) rotateY(-180deg);
+	position: relative;
+	z-index: 1;
+	margin-top: -100px;
+}
+.site-main::before, .site-main::after, .testimonial::before, .home .pickup::after, .price-marquee::after, .whychoose::before{
+	content: '';
+	display: block;
+	background: url(christmas_images/web-top-new.png) repeat-x center;
+	width: 100%;
+	height: 150px;
+	background-size: contain;
+}
+.site-main::after{
+	background-image: url(christmas_images/web-bottom.jpg);
+	margin-top: -200px;
+}
+.testimonial::before{
+	background-image: url(christmas_images/web-top.png);
+}
+.price-marquee img {
+	margin: -100px 0 -160px;
+}
+.home .pickup::after {
+	background-image: url(christmas_images/price-top.jpg);
+	position: absolute;
+	--calc: 60px;
+	top: calc(100% - var(--calc));
+	left: 0;
+	right: 0;
+}
+.price-marquee::after{
+	background-image: url(christmas_images/marquee-bootm.jpg);
+}
+.top-ch-elemt{top: 50px;}
+.price .top-ch-elemt{top: -90px;}
+.top-ch-elemt img{max-width: 220px; /*animation: hanging 5s ease-in-out 0s infinite forwards; */}
+.mainbanner{margin-bottom: 12px;}
+.banneritem .bannertext-wrap{margin-bottom: 100px;}
+/* Body Ends */
+
+.home :is(.service, .price) .pickup, .workprocess, .discount.discover, .home .faq, .testimonial{position: relative; z-index: 1;}
+.home .service::after, .home .service::before {
+	content: '';
+	position: absolute;
+	pointer-events: none;
+	z-index: -1;
+	background: url(christmas_images/left-frame.png) repeat-y top left;
+	background-size: contain;
+	width: 100px;
+	height: 99%;
+	top: -80px;
+}
+.home .service::before{ left: 0;}
+.home .service::after{
+	background-image: url(christmas_images/right-frame.png);
+	right: 0;
+}
+.home .price {
+	background: url(christmas_images/gift-2.png) no-repeat bottom left;
+	background-size: 300px;
+}
+.workprocess .santa-elem {
+	position: absolute;
+	right: 0;
+	max-width: 250px;
+	top: 50%;
+	transform: translateY(-50%);
+}
+.wrapperElement.pickup-ch-elemt {
+	z-index: 1;
+	pointer-events: none;
+}
+.discount .wrapperElement{margin-top: -72px;}
+.christmas-gift {
+	position: absolute;
+	bottom: -50px;
+	right: 0;
+}
+.whychoose {
+	background-image: url(christmas_images/cmas_board.png), url(christmas_images/gift-3.png);
+	background-repeat: no-repeat;
+	padding-bottom: 100px;
+	background-position: right 25%, left bottom;
+	background-size: 250px auto, 250px auto;
+	margin-bottom: -80px;
+}
+.whychoose::before{
+	background-image: url(christmas_images/why-choose-us.png);
+	margin-bottom: 20px;
+}
+/* Footer Start */
+.main-footer {
+	background-image: url(christmas_images/footer-shape.png), url(christmas_images/gift.png);
+	background-repeat: no-repeat;
+	background-size: 200px 200px, 150px 150px;
+	background-position: 0% 0%, 0% 90%;
+	position: relative;
+	z-index: 1;
+}
+.footerch-elem {
+	position: absolute;
+	bottom: 60px;
+	right: 0;
+	z-index: -1;
+	max-width: 320px;
+}
+/* Footer Ends */
+@keyframes hanging {
+    0% { -webkit-transform: rotateZ(0); } 
+    25% { -webkit-transform: rotateZ(-20deg);}
+    50% { -webkit-transform: rotateZ(10deg);}
+    75% { -webkit-transform: rotateZ(20deg); }
+    100% { -webkit-transform: rotateZ(0); }
+}
+
+/* 1200px */
+@media only screen and (max-width: 1600px){
+	.ch-elemet-hat { top: -30px; left: -30px; max-width: 160px; }
+	.webtop-ch-elemt img{max-width: 220px;}
+	.top-ch-elemt img{max-width: 180px;}
+	.workprocess .santa-elem{max-width: 160px;}
+	.pickup-ch-elemt img{max-width: 140px;}
+	.home .price{background-size: 220px;}
+	.whychoose{background-size: 180px;}
+	.christmas-gift{max-width: 200px;}
+	.home .service::after, .home .service::before{width: 85px;}
+	.main-footer{background-size: 150px 150px, 150px 150px;}
+	.site-main::before, .site-main::after, .testimonial::before {height: 120px; }
+}
+
+/* 1200px */
+@media only screen and (max-width: 1400px){
+	.webtop-ch-elemt img { max-width: 170px; }
+	.ch-elemet-hat { top: -20px; left: -20px; max-width: 130px; }
+	.site-main::before, .site-main::after, .testimonial::before { height: 100px; }
+	.top-ch-elemt img{max-width: 140px;}
+	.home .service::after, .home .service::before { width: 60px; }
+}
+
+/* 992px */
+@media only screen and (max-width: 1199px){
+	.site-main::before, .site-main::after, .testimonial::before, .home .pickup::after, .price-marquee::after, .whychoose::before{height: 120px;}
+	.home .pickup::after{--calc: 10px;}
+	.whychoose .sm_content{max-width: 70%;}
+}
+/* 768px */
+@media only screen and (max-width: 991px){
+	.site-main::before, .site-main::after, .testimonial::before, .home .pickup::after, .price-marquee::after, .whychoose::before{height: 100px;}
+	.discount .wrapperElement { margin-top: -50px; }
+	.pickup-ch-elemt img{max-width: 100px;}
+	.christmas_run_santa{max-width: 360px;}
+	.site-main::after {margin-top: -150px;}
+	.main-footer { background-size: 100px 110px, 100px 100px; }
+	.footerch-elem{max-width: 220px;}
+	.home .price { background-size: 150px; }
+	.home .service::after, .home .service::before {top: -60px;}
+	.newsletter{max-width: 80%; margin-inline: auto;}
+	.price-marquee img{margin: -70px 0 -140px;}
+	.whychoose .sm_content{max-width: 100%;}
+}
+
+/* 576px */
+@media only screen and (max-width: 991px){
+	.site-main::before, .site-main::after, .testimonial::before { height: 70px; }
+	.workprocess .santa-elem{max-width: 110px;}
+	.top-ch-elemt img{max-width: 90px;}
+	.christmas-gift{max-width: 150px;}
+	.footerch-elem { max-width: 180px; bottom: 110px; }
+	.whychoose{background-position: right 25px, left bottom;}
+}
+
+/* 576px */
+@media only screen and (max-width: 575px){
+	.newsletter { max-width: 100%; margin: 0 0 80px; }
+	.main-footer { background-size: 80px 90px, 90px 70px; background-position: 0% 0%, 0% 92%; }
+	.footerch-elem { max-width: 160px; bottom: 140px; }
+	.christmas_run_santa { max-width: 280px; margin-top: -50px; }
+	.site-main::before, .site-main::after, .testimonial::before { height: 50px; }
+	.top-ch-elemt{top: 0;}
+	.top-ch-elemt img{max-width: 70px;}
+	.home .service::after, .home .service::before { width: 32px; top: -40px; }
+	.workprocess .santa-elem{top: 32%; z-index: 2;}
+	.wrapperElement.pickup-ch-elemt{position: relative; top: -20px;}
+	.pickup-ch-elemt img{max-width: 80px;}
+	.home .price{padding-bottom: 70px; background-size: 120px;}
+	.whychoose{ background-size: 120px; }
+	.banneritem { height: 320px; }
+	.mainbanner{height: auto;}
+	.price-marquee img { margin: -40px 0 -100px; }
+	.home .price:has( + .whychoose){margin-bottom: 0;}
+	.home .price + .whychoose { margin-top: -30px; padding-top: 50px; background-position: right top, left bottom;}
+	.whychoose::before{height: 60px;}
+}
+/* 360px */
+@media only screen and (max-width: 479px){
+	.home .pickup::after {--calc: 0;}
+	.price-marquee img{margin-top: -60px;}
+	.whychoose {
+		margin-bottom: -30px;
+	}
+}
