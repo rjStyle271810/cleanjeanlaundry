@@ -52,13 +52,43 @@
             <textarea id="{{ $idPrefix }}-message" name="message" rows="4" maxlength="2000" class="form-control row3{{ $hasError('message') ? ' is-invalid' : '' }}" placeholder="Your Message">{{ $fieldValue('message') }}</textarea>
             <div class="invalid-feedback">{{ $errorMsg('message', 'Please enter a valid message.') }}</div>
         </div>
-        @if(\App\Support\Turnstile::isEnabled())
-            <div class="col-12 my-2 d-flex justify-content-center">
-                {!! \App\Support\Turnstile::widgetHtml() !!}
+        @php
+            $formError = $isCurrentForm ? $errors->first('cf-turnstile-response') : null;
+        @endphp
+        @if($action === 'schedule')
+            <div class="col-12 mt-2">
+                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-between gap-2 gap-sm-3">
+                    @if(\App\Support\Turnstile::isEnabled())
+                        <div class="cj-turnstile-inline">
+                            {!! \App\Support\Turnstile::widgetHtml() !!}
+                        </div>
+                    @endif
+                    <div class="{{ \App\Support\Turnstile::isEnabled() ? 'ms-sm-auto' : 'mx-auto' }}">
+                        <button type="submit" class="cj-btn-submit mt-0">Submit</button>
+                    </div>
+                </div>
+                <div class="cj-form-response{{ $formError ? ' cj-form-response--error' : '' }}" role="alert" aria-live="polite"{!! $formError ? '' : ' style="display:none;"' !!}>
+                    @if($formError)
+                        <i class="fa-solid fa-circle-exclamation cj-form-response__icon" aria-hidden="true"></i>
+                        <span class="cj-form-response__text">{{ $formError }}</span>
+                    @endif
+                </div>
+            </div>
+        @else
+            @if(\App\Support\Turnstile::isEnabled())
+                <div class="col-12 my-2 d-flex justify-content-center">
+                    {!! \App\Support\Turnstile::widgetHtml() !!}
+                </div>
+            @endif
+            <div class="col-sm-12 text-center">
+                <button type="submit" class="cj-btn-submit">Submit</button>
+                <div class="cj-form-response{{ $formError ? ' cj-form-response--error' : '' }}" role="alert" aria-live="polite"{!! $formError ? '' : ' style="display:none;"' !!}>
+                    @if($formError)
+                        <i class="fa-solid fa-circle-exclamation cj-form-response__icon" aria-hidden="true"></i>
+                        <span class="cj-form-response__text">{{ $formError }}</span>
+                    @endif
+                </div>
             </div>
         @endif
-        <div class="col-sm-12 text-center">
-            <button type="submit" class="cj-btn-submit">Submit</button>
-        </div>
     </div>
 </form>

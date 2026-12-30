@@ -954,9 +954,23 @@ class CleanJeanController extends Controller
     public function submit(Request $request, string $form)
     {
         abort_unless(isset(self::FORMS[$form]), 404);
+        $wantsJson = $request->expectsJson() || $request->ajax();
+
         if (\App\Support\Turnstile::isEnabled() && !\App\Support\Turnstile::verify($request->input('cf-turnstile-response'), $request->ip())) {
+            $turnstileMsg = 'Security verification failed. Please complete the Cloudflare Turnstile check and try again.';
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $turnstileMsg,
+                    'turnstile_error' => \App\Support\Turnstile::$lastError,
+                    'errors' => [
+                        'cf-turnstile-response' => [$turnstileMsg],
+                    ],
+                ], 422);
+            }
+
             return back()->withInput()->withErrors([
-                'cf-turnstile-response' => 'Security verification failed. Please complete the Cloudflare Turnstile check and try again.',
+                'cf-turnstile-response' => $turnstileMsg,
             ]);
         }
         $rules = match ($form) {
@@ -975,6 +989,14 @@ class CleanJeanController extends Controller
                 ->whereRaw('LOWER(email) = ?', [strtolower(trim((string) $data['ne']))])
                 ->exists();
             if ($alreadySubscribed) {
+                if ($wantsJson) {
+                    return response()->json([
+                        'success' => false,
+                        'type' => 'warning',
+                        'message' => 'You are already a newsletter member.',
+                    ], 422);
+                }
+
                 $backUrl = strtok((string) url()->previous(), '#') ?: url('/');
                 return redirect()->to($backUrl . '#newsletterwidget-2')
                     ->withInput()
@@ -1010,6 +1032,14 @@ class CleanJeanController extends Controller
             $details,
             $request->ip()
         );
+
+        if ($wantsJson) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Thank you. Your submission has been received.',
+                'redirect_url' => route('thank-you'),
+            ]);
+        }
 
         return redirect()->route('thank-you')->with('clean_jean_success', 'Thank you. Your submission has been received.');
     }

@@ -586,17 +586,20 @@ html.responsive,.responsive body {overflow-y: hidden;}
 
 @media only screen and (max-width: 575px){
     .rj_popupForm-content{
-        margin-top: 15px !important;
+        margin: 15px 12px !important;
+    }
+    .rj_popupForm-content form{
+        max-height: calc(100vh - 60px);
     }
     .rj_popupForm .rj_popupForm-content .form_wrap{
-        padding: 10px !important;
+        padding: 16px 14px 20px !important;
     }
     .rj_popupForm .rj_popupForm-content .form_wrap input{
-        height: 30px !important;
-        padding: 5px 10px !important;
+        height: 38px !important;
+        padding: 6px 12px !important;
     }
     .rj_popupForm .rj_popupForm-content .form_wrap .input-group .input-group-addon{
-        height: 30px;
+        height: 38px;
     }
     .rj_popupForm .rj_popupForm-content .form_wrap input.cj-btn-submit,
     .rj_popupForm .rj_popupForm-content .form_wrap button.cj-btn-submit{
@@ -604,19 +607,17 @@ html.responsive,.responsive body {overflow-y: hidden;}
         padding: 0 24px !important;
     }
     .rj_popupForm .rj_popupForm-content .form_wrap .row{
-        row-gap: 2px !important;
+        row-gap: 12px !important;
     }
     .rj_popupForm .rj_popupForm-content .form_wrap label{
         font-size: 14px !important;
+        margin-bottom: 5px !important;
     }
     .rj_popupForm .rj_popupForm-content .form_wrap textarea{
-        height: 70px !important;
+        height: 75px !important;
     }
-    .rj_popupForm .rj_popupForm-content .form_wrap button{
-        margin-top: 8px;
-    }
-    .rj_popupForm .rj_popupForm-content .form_wrap {
-        padding-bottom: 20px !important;
+    .rj_popupForm .rj_popupForm-content .form_wrap button.cj-btn-submit{
+        margin-top: 0 !important;
     }
 }
 

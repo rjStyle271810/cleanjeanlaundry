@@ -3,9 +3,39 @@
     $logoPath = \App\Models\Setting::get('website_logo');
     $logoUrl = '';
     if (!empty($logoPath)) {
-        $logoUrl = \Illuminate\Support\Str::startsWith($logoPath, ['http://', 'https://'])
-            ? $logoPath
-            : url($logoPath);
+        if (\Illuminate\Support\Str::endsWith(strtolower($logoPath), '.webp') && !\Illuminate\Support\Str::startsWith($logoPath, ['http://', 'https://'])) {
+            $srcFile = public_path(ltrim($logoPath, '/'));
+            $cachedPng = public_path('assets/images/email-logo.png');
+            if (is_file($srcFile) && function_exists('imagecreatefromwebp')) {
+                if (!is_file($cachedPng) || filemtime($srcFile) > filemtime($cachedPng)) {
+                    $webpImg = @imagecreatefromwebp($srcFile);
+                    if ($webpImg) {
+                        $w = imagesx($webpImg);
+                        $h = imagesy($webpImg);
+                        $canvas = imagecreatetruecolor($w, $h);
+                        $whiteBg = imagecolorallocate($canvas, 255, 255, 255);
+                        imagefill($canvas, 0, 0, $whiteBg);
+                        imagealphablending($canvas, true);
+                        imagecopy($canvas, $webpImg, 0, 0, 0, 0, $w, $h);
+                        @imagepng($canvas, $cachedPng, 9);
+                        imagedestroy($canvas);
+                        imagedestroy($webpImg);
+                    }
+                }
+            }
+            if (is_file($cachedPng)) {
+                $logoUrl = url('assets/images/email-logo.png');
+            } elseif (is_file(public_path('assets/images/logo.png'))) {
+                $logoUrl = url('assets/images/logo.png');
+            }
+        }
+        if ($logoUrl === '') {
+            $logoUrl = \Illuminate\Support\Str::startsWith($logoPath, ['http://', 'https://'])
+                ? $logoPath
+                : url($logoPath);
+        }
+    } elseif (is_file(public_path('assets/images/logo.png'))) {
+        $logoUrl = url('assets/images/logo.png');
     }
 
     $companyInfo = (array) (option_field('company_information') ?? []);
@@ -46,7 +76,7 @@
                         <td align="center" style="background-color:#ffffff; background:linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%); padding:28px 32px; border-bottom:2px solid #e2e8f0;">
                             <a href="{{ url('/') }}" target="_blank" style="text-decoration:none; display:inline-block; color:#0f172a; font-size:22px; font-weight:800; line-height:1.3;">
                                 @if($logoUrl !== '')
-                                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" style="max-height:60px; width:auto; display:block; margin:0 auto; border:0; color:#0f172a; font-size:22px; font-weight:800; line-height:1.3; text-decoration:none;">
+                                    <img src="{{ $logoUrl }}" alt="{{ $siteName }}" style="max-height:60px; width:auto; display:block; margin:0 auto; border:0; background-color:#ffffff; padding:6px 12px; border-radius:8px; color:#0f172a; font-size:22px; font-weight:800; line-height:1.3; text-decoration:none;">
                                 @else
                                     <span style="font-size:24px; font-weight:800; color:#0f172a; letter-spacing:-0.02em; display:inline-block;">{{ $siteName }}</span>
                                 @endif
@@ -121,8 +151,17 @@
                                             $meta = $socialMeta[$socKey] ?? [
                                                 'label' => ucfirst($socKey ?: 'Link'),
                                                 'bg' => 'background-color:#334155;',
-                                                'svg' => '<path fill="#ffffff" d="M10.59 13.41c.41.39.41 1.03 0 1.42-.39.39-1.03.39-1.42 0a5.003 5.003 0 0 1 0-7.07l3.54-3.54a5.003 5.003 0 0 1 7.07 0 5.003 5.003 0 0 1 0 7.07l-1.49 1.49c.01-.82-.12-1.64-.4-2.42l.47-.48a2.982 2.982 0 0 0 0-4.24 2.982 2.982 0 0 0-4.24 0l-3.53 3.53a2.982 2.982 0 0 0 0 4.24Zm2.82-4.24c.39-.39 1.03-.39 1.42 0a5.003 5.003 0 0 1 0 7.07l-3.54 3.54a5.003 5.003 0 0 1-7.07 0 5.003 5.003 0 0 1 0-7.07l1.49-1.49c-.01.82.12 1.64.4 2.43l-.47.47a2.982 2.982 0 0 0 0 4.24 2.982 2.982 0 0 0 4.24 0l3.53-3.53a2.982 2.982 0 0 0 0-4.24.973.973 0 0 1 0-1.42Z"/>',
                                             ];
+                                            $iconMap = [
+                                                'facebook' => 'facebook.png',
+                                                'instagram' => 'instagram.png',
+                                                'youtube' => 'youtube.png',
+                                                'x_twitter' => 'x_twitter.png',
+                                                'twitter' => 'x_twitter.png',
+                                                'linkedin' => 'linkedin.png',
+                                                'whatsapp' => 'whatsapp.png',
+                                            ];
+                                            $iconFile = $iconMap[$socKey] ?? 'link.png';
                                         @endphp
                                         @if($socUrl !== '')
                                             <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="display:inline-table; vertical-align:middle; margin:4px;">
@@ -130,7 +169,7 @@
                                                     <td align="center" valign="middle" width="36" height="36" style="width:36px; min-width:36px; height:36px; min-height:36px; padding:0; line-height:0; font-size:0; border-radius:50%; {{ $meta['bg'] }}">
                                                         <a href="{{ $socUrl }}" target="_blank" title="{{ $meta['label'] }}" aria-label="{{ $meta['label'] }}"
                                                            style="display:block; width:36px; height:36px; padding:10px; box-sizing:border-box; line-height:0; text-decoration:none;">
-                                                            <svg width="16" height="16" viewBox="0 0 24 24" style="display:block; margin:0 auto;" aria-hidden="true">{!! $meta['svg'] !!}</svg>
+                                                            <img src="{{ url('assets/images/email-social/' . $iconFile) }}" alt="{{ $meta['label'] }}" width="16" height="16" style="display:block; width:16px; height:16px; border:0; margin:0 auto;">
                                                         </a>
                                                     </td>
                                                 </tr>

@@ -7,7 +7,7 @@
                 @if(filled($item['title'] ?? null))<div class="bannerheading">{{ $item['title'] }}</div>@endif
                 @if(filled($item['subtitle'] ?? null) || filled($item['content'] ?? null) || filled($item['note'] ?? null))
                     <div class="bannertext">
-                        @if(filled($item['subtitle'] ?? null))<p><strong>{{ $item['subtitle'] }}</strong></p>@endif
+                        @if(filled($item['subtitle'] ?? null))<p class="mb-0"><strong>{{ $item['subtitle'] }}</strong></p>@endif
                         @if(filled($item['content'] ?? null)){!! \App\Support\RichText::render(html_entity_decode((string) $item['content'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) !!}@endif
                         @if(filled($item['note'] ?? null))<p>{{ $item['note'] }}</p>@endif
                     </div>

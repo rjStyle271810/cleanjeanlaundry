@@ -8,7 +8,7 @@
     $footErrors = $errors ?? new \Illuminate\Support\ViewErrorBag;
     $toastErrors = $footErrors->all();
     if (in_array(old('_form_type'), ['pickup', 'schedule', 'newsletter'], true)) {
-        $toastErrors = $footErrors->get('cf-turnstile-response');
+        $toastErrors = [];
     }
 @endphp
 @if(!empty($toastErrors))
@@ -120,13 +120,7 @@
 </script>
 @endif
 @include('theme.whatsapp')
-@if(\App\Models\Setting::get('accessibility_tools_enabled', '1') === '1')
-@include('theme.accessibility')
-<script>
-    window.PojoA11yOptions = {focusable: '', remove_link_target: '', add_role_links: '', enable_save: '1', save_expiration: '24'};
-</script>
-<script src="{{ asset('assets/plugins/pojo-accessibility/modules/legacy/assets/js/app.min.js') }}" defer></script>
-@endif
+@includeWhen(\App\Models\Setting::get('accessibility_tools_enabled', '1') === '1', 'theme.accessibility')
 @php
     $cjCustomJs = option_field('custom_javascript');
 @endphp

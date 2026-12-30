@@ -2817,3 +2817,7 @@ font-size: 20px;
 }
 @media (prefers-reduced-motion:reduce){.cj-area-card-photo img{transition:none}}
 
+
+.mainbanner{opacity:1 !important}
+.screen-reader-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body:not(.responsive) .responsive_nav{pointer-events:none;visibility:hidden}

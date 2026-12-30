@@ -1,0 +1,101 @@
+.cj-notice {
+    position: fixed;
+    z-index: 999999;
+    inset: 1rem 1rem auto auto;
+    max-width: min(90vw, 30rem);
+    padding: 1rem 1.5rem;
+    background: #16563f;
+    color: #ffffff;
+    border-radius: 0.5rem;
+}
+
+.cj-notice--error {
+    background: #892628;
+}
+
+.cj-notice--warning {
+    background: #b45309;
+}
+
+.cj-form-response {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 0.875rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.925rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    border: 1px solid transparent;
+}
+
+.cj-form-response__icon {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.cj-form-response--success {
+    background: #e8f5e9;
+    border-color: #c8e6c9;
+    color: #2e5d34;
+}
+
+.cj-form-response--success .cj-form-response__icon {
+    color: #4caf50;
+}
+
+.cj-form-response--error {
+    background: #fdecea;
+    border-color: #f5c2c7;
+    color: #842029;
+}
+
+.cj-form-response--error .cj-form-response__icon {
+    color: #dc3545;
+}
+
+.cj-form-response--warning {
+    background: #fff8e1;
+    border-color: #ffe082;
+    color: #7a5200;
+}
+
+.cj-form-response--warning .cj-form-response__icon {
+    color: #d97706;
+}
+
+.cf-turnstile {
+    max-width: 100%;
+    min-height: 65px;
+    overflow: visible !important;
+}
+
+.cf-turnstile > div,
+.cf-turnstile iframe {
+    max-width: 100% !important;
+}
+
+@media (max-width: 420px) {
+    .cf-turnstile {
+        transform: scale(0.88);
+        transform-origin: top center;
+        margin-bottom: -8px;
+    }
+}
+
+/* Clean field-level validation feedback inside Newsletter form */
+.cj-newsletter-form .cj-nl-feedback {
+    text-align: left !important;
+    background: rgba(253, 236, 234, 0.96);
+    border: 1px solid #f5c2c7;
+    border-left: 3px solid #dc3545;
+    color: #9e1c28;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    padding: 5px 10px;
+    border-radius: 6px;
+    margin-top: 6px;
+}

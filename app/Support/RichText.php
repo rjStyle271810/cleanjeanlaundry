@@ -13,7 +13,7 @@ class RichText
     {
         $text ??= '';
         if ($text !== '' && !preg_match('/<\/?(?:p|div|br|h[1-6]|strong|b|em|i|u|s|blockquote|ul|ol|li|a|img|hr|pre|code|table|thead|tbody|tr|th|td)\b/i', $text)) {
-            $text = Str::markdown($text, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+            $text = nl2br(e(str_replace(["\r\n", "\r"], "\n", $text)), false);
         }
 
         $document = new DOMDocument();

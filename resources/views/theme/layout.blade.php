@@ -14,9 +14,6 @@
 @if(is_string($cjBodyScript = option_field('body_script')) && trim($cjBodyScript) !== '')
     {!! $cjBodyScript !!}
 @endif
-@if($turnstileErr = session('errors')?->first('cf-turnstile-response'))
-    <div class="alert alert-danger text-center m-0 rounded-0" role="alert">{{ $turnstileErr }}</div>
-@endif
 <div class="bodyOverlay"></div>
 <div class="responsive_nav"></div>
 <div id="page" class="site">

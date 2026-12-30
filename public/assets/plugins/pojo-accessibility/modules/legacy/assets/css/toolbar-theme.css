@@ -1,0 +1,198 @@
+/* Keep fixed elements (toolbar, scrollup, WhatsApp) viewport-fixed during grayscale */
+body.pojo-a11y-grayscale {
+    filter: none !important;
+    -webkit-filter: none !important;
+}
+
+body.pojo-a11y-grayscale #page > *:not(.scrollup),
+body.pojo-a11y-grayscale .rj_popupForm,
+body.pojo-a11y-grayscale .scrollup,
+body.pojo-a11y-grayscale .cj-whatsapp-float,
+body.pojo-a11y-grayscale #pojo-a11y-toolbar {
+    filter: grayscale(100%) !important;
+    -webkit-filter: grayscale(100%) !important;
+}
+
+#pojo-a11y-toolbar,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar {
+    position: fixed !important;
+    top: 100px !important;
+    z-index: 100001 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+}
+
+#pojo-a11y-toolbar *,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar * {
+    font-family: inherit !important;
+    box-sizing: border-box !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-toggle a,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-toggle a {
+    background-color: #4054b2 !important;
+    color: #ffffff !important;
+    font-size: 32px !important;
+    line-height: 0 !important;
+    border: 0 !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay,
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items.pojo-a11y-links,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items.pojo-a11y-links {
+    border-color: #4054b2 !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay {
+    background-color: #ffffff !important;
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay p.pojo-a11y-toolbar-title,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay p.pojo-a11y-toolbar-title {
+    background-color: #ffffff !important;
+    color: #333333 !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 2 !important;
+    padding: 10px 15px 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items {
+    background-color: #ffffff !important;
+    padding: 10px 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    list-style: none !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item {
+    background-color: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a:not(.active) {
+    display: block !important;
+    background-color: #ffffff !important;
+    color: #333333 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.25 !important;
+    padding: 10px 15px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a span,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a span {
+    display: inline-block !important;
+    vertical-align: middle !important;
+    background-color: transparent !important;
+    color: inherit !important;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    text-decoration: none !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a .pojo-a11y-toolbar-icon,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a .pojo-a11y-toolbar-icon {
+    width: 20px !important;
+    padding-right: 6px !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a svg,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a svg {
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a.active,
+body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a.active {
+    display: block !important;
+    background-color: #4054b2 !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    padding: 10px 15px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+@media (max-width: 767px) {
+    #pojo-a11y-toolbar,
+    body[class*="pojo-a11y-"] #pojo-a11y-toolbar {
+        top: 50px !important;
+    }
+
+    #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay p.pojo-a11y-toolbar-title,
+    body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay p.pojo-a11y-toolbar-title {
+        padding: 7px 12px 0 !important;
+    }
+
+    #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items,
+    body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items {
+        padding: 7px 0 !important;
+    }
+
+    #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a,
+    body[class*="pojo-a11y-"] #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a {
+        padding: 7px 12px !important;
+    }
+}
+
+/* Dynamic 5% step font scaling (80% - 200%) */
+body[class*="pojo-a11y-resize-font-"],
+body[class*="pojo-a11y-resize-font-"] p:not(.pojo-a11y-toolbar-title),
+body[class*="pojo-a11y-resize-font-"] li:not(.pojo-a11y-toolbar-item),
+body[class*="pojo-a11y-resize-font-"] label,
+body[class*="pojo-a11y-resize-font-"] input,
+body[class*="pojo-a11y-resize-font-"] select,
+body[class*="pojo-a11y-resize-font-"] textarea,
+body[class*="pojo-a11y-resize-font-"] legend,
+body[class*="pojo-a11y-resize-font-"] code,
+body[class*="pojo-a11y-resize-font-"] pre,
+body[class*="pojo-a11y-resize-font-"] dd,
+body[class*="pojo-a11y-resize-font-"] dt,
+body[class*="pojo-a11y-resize-font-"] span:not(.pojo-a11y-toolbar-icon):not(.pojo-a11y-toolbar-text):not(.pojo-sr-only),
+body[class*="pojo-a11y-resize-font-"] blockquote {
+    font-size: var(--cj-a11y-scale) !important;
+}
+
+body[class*="pojo-a11y-resize-font-"] h1,
+body[class*="pojo-a11y-resize-font-"] h2,
+body[class*="pojo-a11y-resize-font-"] h3,
+body[class*="pojo-a11y-resize-font-"] h4,
+body[class*="pojo-a11y-resize-font-"] h5,
+body[class*="pojo-a11y-resize-font-"] h6,
+body[class*="pojo-a11y-resize-font-"] h1 span,
+body[class*="pojo-a11y-resize-font-"] h2 span,
+body[class*="pojo-a11y-resize-font-"] h3 span,
+body[class*="pojo-a11y-resize-font-"] h4 span,
+body[class*="pojo-a11y-resize-font-"] h5 span,
+body[class*="pojo-a11y-resize-font-"] h6 span {
+    font-size: var(--cj-a11y-heading-scale) !important;
+}

@@ -115,3 +115,8 @@
                 </div>
             </div>
         </nav>
+<script>
+    window.PojoA11yOptions = {focusable: '', remove_link_target: '', add_role_links: '', enable_save: '1', save_expiration: '24'};
+</script>
+@php($a11yJsVer = file_exists(public_path('assets/plugins/pojo-accessibility/modules/legacy/assets/js/app.min.js')) ? filemtime(public_path('assets/plugins/pojo-accessibility/modules/legacy/assets/js/app.min.js')) : 1)
+<script src="{{ asset('assets/plugins/pojo-accessibility/modules/legacy/assets/js/app.min.js') }}?v={{ $a11yJsVer }}" defer></script>

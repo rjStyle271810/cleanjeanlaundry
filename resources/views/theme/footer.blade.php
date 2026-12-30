@@ -101,11 +101,11 @@
                                 <input type="hidden" name="_form_type" value="newsletter">
                                 <div class="tnp-field tnp-field-firstname">
                                     <input class="tnp-name form-control{{ $isNlForm && $nlErrors->has('nn') ? ' is-invalid' : '' }}" type="text" name="nn" id="tnp-1" value="{{ $isNlForm ? old('nn', '') : '' }}" placeholder="Your Name" required>
-                                    <div class="invalid-feedback text-start bg-white rounded px-2 py-1 mt-1">{{ ($isNlForm && $nlErrors->has('nn')) ? $nlErrors->first('nn') : 'Please enter your name.' }}</div>
+                                    <div class="invalid-feedback cj-nl-feedback">{{ ($isNlForm && $nlErrors->has('nn')) ? $nlErrors->first('nn') : 'Please enter your name.' }}</div>
                                 </div>
                                 <div class="tnp-field tnp-field-email">
                                     <input class="tnp-email form-control{{ $isNlForm && $nlErrors->has('ne') ? ' is-invalid' : '' }}" type="email" name="ne" id="tnp-2" value="{{ $isNlForm ? old('ne', '') : '' }}" placeholder="Your Email" required>
-                                    <div class="invalid-feedback text-start bg-white rounded px-2 py-1 mt-1">{{ ($isNlForm && $nlErrors->has('ne')) ? $nlErrors->first('ne') : 'Please enter a valid email address.' }}</div>
+                                    <div class="invalid-feedback cj-nl-feedback">{{ ($isNlForm && $nlErrors->has('ne')) ? $nlErrors->first('ne') : 'Please enter a valid email address.' }}</div>
                                 </div>
                                 @if(\App\Support\Turnstile::isEnabled())
                                     <div class="tnp-field my-2">
@@ -115,12 +115,21 @@
                                 <div class="tnp-field tnp-field-button" style="text-align: left">
                                     <input class="tnp-submit" type="submit" value="{{ $nlBtnLabel }}">
                                 </div>
-                                @if(session('newsletter_warning'))
-                                    <div class="alert alert-warning mt-3 mb-0 py-2 px-3 text-start small fw-semibold" role="alert">
-                                        <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
-                                        {{ session('newsletter_warning') }}
-                                    </div>
-                                @endif
+                                @php
+                                    $nlFormErr = $isNlForm ? $nlErrors->first('cf-turnstile-response') : null;
+                                    $nlWarn = session('newsletter_warning');
+                                    $nlRespClass = $nlFormErr ? ' cj-form-response--error' : ($nlWarn ? ' cj-form-response--warning' : '');
+                                    $nlRespMsg = $nlFormErr ?: $nlWarn;
+                                @endphp
+                                <div class="cj-form-response{{ $nlRespClass }}" role="alert" aria-live="polite"{!! $nlRespMsg ? '' : ' style="display:none;"' !!}>
+                                    @if($nlFormErr)
+                                        <i class="fa-solid fa-circle-exclamation cj-form-response__icon" aria-hidden="true"></i>
+                                        <span class="cj-form-response__text">{{ $nlFormErr }}</span>
+                                    @elseif($nlWarn)
+                                        <i class="fa-solid fa-triangle-exclamation cj-form-response__icon" aria-hidden="true"></i>
+                                        <span class="cj-form-response__text">{{ $nlWarn }}</span>
+                                    @endif
+                                </div>
                             </form>
                         </div>
                     </section>

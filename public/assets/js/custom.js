@@ -91,7 +91,8 @@ $(function(){
   });
   //RESPONSIVE_MENU_ENDS//
 
-  $('.tnp-submit, .search-submit').replaceWith("<button class='cj-btn-discover' aria-label='button'>" + $('input').html() + 'Subscribe' + "</button>");
+  $('.tnp-submit').replaceWith("<button type='submit' class='cj-btn-discover' aria-label='button'>Subscribe</button>");
+  $('.search-submit').replaceWith("<button type='submit' class='cj-btn-discover' aria-label='button'>Search</button>");
   /* =================Sticky Header Start=================*/
 		var previousScroll = 0;
 
@@ -118,9 +119,154 @@ $(function(){
 		});
     /* =================Sticky Header Ends=================*/
 /**
-* Bootstrap validation & disable double submit
+* AJAX form submission with inline response below submit button
 */
-$(document).on('submit', '.needs-validation', function (event) {
+function cjShowFormResponse(form, type, message) {
+    var box = form.querySelector('.cj-form-response');
+    if (!box) return;
+    var iconClass = type === 'success'
+        ? 'fa-solid fa-circle-check'
+        : (type === 'warning' ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-exclamation');
+    box.className = 'cj-form-response cj-form-response--' + type;
+    box.innerHTML = '';
+    var icon = document.createElement('i');
+    icon.className = iconClass + ' cj-form-response__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.className = 'cj-form-response__text';
+    text.textContent = message;
+    box.appendChild(icon);
+    box.appendChild(text);
+    box.style.display = 'flex';
+}
+
+function cjHideFormResponse(form) {
+    var box = form.querySelector('.cj-form-response');
+    if (!box) return;
+    box.style.display = 'none';
+    box.className = 'cj-form-response';
+    box.innerHTML = '';
+}
+
+function cjResetTurnstile(form) {
+    var widget = form.querySelector('.cf-turnstile');
+    if (widget && window.turnstile && typeof window.turnstile.reset === 'function') {
+        try {
+            window.turnstile.reset(widget);
+        } catch (e) {}
+    }
+}
+
+$(document).on('submit', '.cj-form, .cj-newsletter-form', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    var form = this;
+    cjHideFormResponse(form);
+    form.querySelectorAll('.is-invalid').forEach(function (el) {
+        el.classList.remove('is-invalid');
+    });
+
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        cjShowFormResponse(form, 'error', 'Please fill in all required fields correctly.');
+        var firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid && typeof firstInvalid.focus === 'function') {
+            firstInvalid.focus();
+        }
+        return false;
+    }
+
+    form.classList.add('was-validated');
+    var submitBtn = form.querySelector('[type="submit"]');
+    var origHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1" aria-hidden="true"></i> Submitting...';
+    }
+
+    var formData = new FormData(form);
+    var turnstileInput = form.querySelector('input[name="cf-turnstile-response"]');
+    if (turnstileInput && turnstileInput.value && !formData.get('cf-turnstile-response')) {
+        formData.set('cf-turnstile-response', turnstileInput.value);
+    }
+
+    fetch(form.getAttribute('action'), {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+    })
+    .then(function (response) {
+        return response.json().catch(function () { return null; }).then(function (data) {
+            return { response: response, data: data };
+        });
+    })
+    .then(function (res) {
+        var response = res.response;
+        var data = res.data;
+
+        if (response.ok && data && data.success) {
+            cjShowFormResponse(form, 'success', data.message || 'Thank you for your message. It has been sent.');
+            window.location.href = data.redirect_url || '/thank-you';
+            return;
+        }
+
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+        }
+        cjResetTurnstile(form);
+
+        if (data && data.errors) {
+            var firstErrorMsg = '';
+            Object.keys(data.errors).forEach(function (field) {
+                var msgs = data.errors[field];
+                var msg = Array.isArray(msgs) ? msgs[0] : msgs;
+                if (!firstErrorMsg && msg) {
+                    firstErrorMsg = msg;
+                }
+                var input = form.querySelector('[name="' + field + '"]');
+                if (input) {
+                    input.classList.add('is-invalid');
+                    var feedback = input.parentElement ? input.parentElement.querySelector('.invalid-feedback') : null;
+                    if (feedback && msg) {
+                        feedback.textContent = msg;
+                    }
+                }
+            });
+            var turnstileErr = data.errors['cf-turnstile-response'];
+            var displayMsg = (Array.isArray(turnstileErr) ? turnstileErr[0] : turnstileErr)
+                || firstErrorMsg
+                || data.message
+                || 'Please check the form and try again.';
+            cjShowFormResponse(form, 'error', displayMsg);
+        } else if (data && data.message) {
+            cjShowFormResponse(form, data.type === 'warning' ? 'warning' : 'error', data.message);
+        } else if (response.status === 419) {
+            cjShowFormResponse(form, 'error', 'Your session has expired. Please refresh the page and try again.');
+        } else if (response.status === 429) {
+            cjShowFormResponse(form, 'error', 'Too many requests. Please wait a moment and try again.');
+        } else {
+            cjShowFormResponse(form, 'error', 'Something went wrong while submitting the form. Please try again.');
+        }
+    })
+    .catch(function () {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+        }
+        cjResetTurnstile(form);
+        cjShowFormResponse(form, 'error', 'Network error. Please check your connection and try again.');
+    });
+
+    return false;
+});
+
+$(document).on('submit', '.needs-validation:not(.cj-form):not(.cj-newsletter-form)', function (event) {
     var form = this;
     if (!form.checkValidity()) {
         event.preventDefault();
@@ -277,6 +423,8 @@ $(document).on('submit', '.needs-validation', function (event) {
       $popupForm[0].reset();
       $popupForm.removeClass('was-validated');
       $popupForm.find('.is-invalid').removeClass('is-invalid');
+      cjHideFormResponse($popupForm[0]);
+      cjResetTurnstile($popupForm[0]);
     }
 	});
 	$(document).on("click",".popupFormClick",function(event) {
