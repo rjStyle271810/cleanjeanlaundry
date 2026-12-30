@@ -187,26 +187,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // 1. Explicit sticky sidebars
+    // Explicit sticky sidebars
     document.querySelectorAll('[data-sticky-sidebar]').forEach((el) => {
         attachSticky(el, el.closest('[data-sticky-container]') || el.parentElement);
-    });
-
-    // 2. All 2-column .split sections (image + content)
-    document.querySelectorAll('.split').forEach((splitEl) => {
-        const children = Array.from(splitEl.children).filter(el => el.offsetParent !== null);
-        if (children.length !== 2) return;
-        if (children.some(el => el.hasAttribute('data-sticky-sidebar'))) return;
-
-        const [colA, colB] = children;
-        // Stick the shorter column alongside the taller column (defaulting to media/figure if equal)
-        const aIsMedia = colA.matches('figure, .collage, .media-frame');
-        const bIsMedia = colB.matches('figure, .collage, .media-frame');
-        let target = colA.offsetHeight <= colB.offsetHeight ? colA : colB;
-        if (Math.abs(colA.offsetHeight - colB.offsetHeight) < 40) {
-            target = bIsMedia && !aIsMedia ? colB : colA;
-        }
-        attachSticky(target, splitEl);
     });
 
     if (stickyInstances.length) {

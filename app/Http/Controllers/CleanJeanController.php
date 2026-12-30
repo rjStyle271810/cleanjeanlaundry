@@ -396,17 +396,36 @@ class CleanJeanController extends Controller
             $aboutBtn = (array) ($about['button'] ?? []);
             $aboutBtn['url'] = $this->link($aboutBtn['url'] ?? null);
             $posterUrl = $this->resolveBannerImageUrl($about['image'] ?? null);
-            $videoSrc = ($about['video_type'] ?? 'file') === 'link'
-                ? trim((string) ($about['video_link'] ?? ''))
-                : $this->resolveBannerImageUrl($about['video_file'] ?? null);
+            $videoType = strtolower(trim((string) ($about['video_type'] ?? 'file')));
             $usps = is_array($about['usp'] ?? null) ? $about['usp'] : [];
             $aboutHtml = '<section class="homeabout section"><div class="container"><div class="row">';
             $aboutHtml .= '<div class="col-md-6 stickypart"><div class="leftpart stickycontent">';
-            if ($videoSrc) {
-                $aboutHtml .= '<video controls playsinline width="100%" height="100%" fetchpriority="high" preload="none" src="' . e($videoSrc) . '" poster="' . e($posterUrl) . '"></video>';
-                $aboutHtml .= '<span class="playIcon"><img src="' . e(asset('assets/images/play.png')) . '" alt="Icon"></span>';
-            } elseif ($posterUrl) {
-                $aboutHtml .= '<img class="img-fluid" src="' . e($posterUrl) . '" alt="' . e($about['title'] ?? 'About') . '">';
+            if (in_array($videoType, ['youtube', 'link'], true)) {
+                $videoLink = trim((string) ($about['video_link'] ?? ''));
+                $embedUrl = $this->youtubeEmbedUrl($videoLink);
+                if ($embedUrl) {
+                    if ($posterUrl) {
+                        $aboutHtml .= '<div class="cj-yt-player" data-yt-embed="' . e($embedUrl) . '" data-yt-title="' . e($about['title'] ?? 'Video') . '" style="width:100%;height:100%;position:relative;cursor:pointer;">';
+                        $aboutHtml .= '<figure class="poster mb-0" style="z-index:1;cursor:pointer;"><img src="' . e($posterUrl) . '" alt="' . e($about['title'] ?? 'Video') . '" style="width:100%;height:100%;object-fit:cover;"></figure>';
+                        $aboutHtml .= '<span class="playIcon" style="z-index:2;"><img src="' . e(asset('assets/images/play.png')) . '" alt="Icon"></span>';
+                        $aboutHtml .= '</div>';
+                    } else {
+                        $aboutHtml .= '<iframe src="' . e($embedUrl) . '" title="' . e($about['title'] ?? 'Video') . '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>';
+                    }
+                } elseif ($videoLink !== '' && preg_match('~^https?://.+\.(?:mp4|webm|ogg)(?:\?.*)?$~i', $videoLink)) {
+                    $aboutHtml .= '<video controls playsinline width="100%" height="100%" fetchpriority="high" preload="none" src="' . e($videoLink) . '" poster="' . e($posterUrl) . '"></video>';
+                    $aboutHtml .= '<span class="playIcon"><img src="' . e(asset('assets/images/play.png')) . '" alt="Icon"></span>';
+                } elseif ($posterUrl) {
+                    $aboutHtml .= '<img class="img-fluid" src="' . e($posterUrl) . '" alt="' . e($about['title'] ?? 'About') . '">';
+                }
+            } else {
+                $videoSrc = $this->resolveBannerImageUrl($about['video_file'] ?? null);
+                if ($videoSrc) {
+                    $aboutHtml .= '<video controls playsinline width="100%" height="100%" fetchpriority="high" preload="none" src="' . e($videoSrc) . '" poster="' . e($posterUrl) . '"></video>';
+                    $aboutHtml .= '<span class="playIcon"><img src="' . e(asset('assets/images/play.png')) . '" alt="Icon"></span>';
+                } elseif ($posterUrl) {
+                    $aboutHtml .= '<img class="img-fluid" src="' . e($posterUrl) . '" alt="' . e($about['title'] ?? 'About') . '">';
+                }
             }
             $aboutHtml .= '</div></div><div class="col-md-6"><div class="rightpart">';
             if (filled($about['eyebrow'] ?? null)) $aboutHtml .= '<div class="title">' . e($about['eyebrow']) . '</div>';
@@ -1052,6 +1071,19 @@ class CleanJeanController extends Controller
     private function link(?string $link): string
     {
         return \App\Support\ThemeChrome::resolveLink($link);
+    }
+
+    private function youtubeEmbedUrl(string $url): ?string
+    {
+        if ($url === '') {
+            return null;
+        }
+
+        if (preg_match('~(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([a-zA-Z0-9_-]{6,})~i', $url, $m)) {
+            return 'https://www.youtube.com/embed/' . $m[1] . '?rel=0';
+        }
+
+        return null;
     }
 }
 

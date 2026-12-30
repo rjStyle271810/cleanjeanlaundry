@@ -1757,9 +1757,14 @@ aside .linkbox ul li:hover:before{
 .smallbanner .content .btn-wrap{
     margin-top: 30px;
 }
-.stickycontent,
-.stickyContent{
+.stickycontent{
+    position: sticky;
+    top: 0;
+}
+.stickycontent[data-sticky-sidebar],
+.stickyContent[data-sticky-sidebar]{
     position: relative;
+    top: auto;
     width: 100%;
     will-change: min-height;
 }

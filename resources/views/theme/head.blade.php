@@ -10,6 +10,31 @@
 {!! $cjHeadScript !!}
 @endif
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="cj-version" content="{{ \App\Support\PageCache::versionToken() }}">
+<script type="speculationrules">
+{
+  "prerender": [{
+    "where": {
+      "and": [
+        { "href_matches": "/*" },
+        { "not": { "href_matches": "/admin*" } },
+        { "not": { "href_matches": "*\\?*" } }
+      ]
+    },
+    "eagerness": "moderate"
+  }],
+  "prefetch": [{
+    "where": {
+      "and": [
+        { "href_matches": "/*" },
+        { "not": { "href_matches": "/admin*" } },
+        { "not": { "href_matches": "*\\?*" } }
+      ]
+    },
+    "eagerness": "conservative"
+  }]
+}
+</script>
 @if(\App\Models\Setting::get('search_engine_visibility') !== '1' || !($pageIndex ?? true))
 <meta name="robots" content="noindex, nofollow">
 @else
@@ -58,7 +83,7 @@
     'assets/css/forms.css',
     'assets/css/responsive.css',
 ] as $cssPath)
-<link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ file_exists(public_path($cssPath)) ? filemtime(public_path($cssPath)) : 1 }}">
+<link rel="stylesheet" href="{{ \App\Support\PageCache::assetUrl($cssPath) }}">
 @endforeach
 
 {{-- Non-Critical Plugin Stylesheets (Deferred to avoid render-blocking) --}}
@@ -70,9 +95,9 @@
     'assets/plugins/newsletter/style.css',
     'assets/plugins/rj-whatsapp-chat/build/frontend/css/style.css',
 ] as $cssPath)
-@php($cssVer = file_exists(public_path($cssPath)) ? filemtime(public_path($cssPath)) : 1)
-<link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ $cssVer }}" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ $cssVer }}"></noscript>
+@php($cssVerUrl = \App\Support\PageCache::assetUrl($cssPath))
+<link rel="stylesheet" href="{{ $cssVerUrl }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ $cssVerUrl }}"></noscript>
 @endforeach
 
 @include('theme.components.accessibility-head')

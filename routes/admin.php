@@ -38,6 +38,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         \Illuminate\Support\Facades\Artisan::call('view:clear');
         \Illuminate\Support\Facades\Artisan::call('event:clear');
         \Illuminate\Support\Facades\Cache::flush();
+        \App\Support\PageCache::clearAll();
         if (function_exists('opcache_reset')) {
             @opcache_reset();
         }

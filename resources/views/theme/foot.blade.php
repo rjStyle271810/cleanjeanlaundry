@@ -25,10 +25,11 @@
         <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.19.1/moment.min.js" defer></script>
     @endif
     @if($script === 'custom.js')
-        <script src="{{ asset('assets/admin/js/sticky-sidebar.min.js') }}?v={{ file_exists(public_path('assets/admin/js/sticky-sidebar.min.js')) ? filemtime(public_path('assets/admin/js/sticky-sidebar.min.js')) : 1 }}" defer></script>
+        <script src="{{ \App\Support\PageCache::assetUrl('assets/admin/js/sticky-sidebar.min.js') }}" defer></script>
     @endif
-    <script src="{{ asset('assets/js/'.$script) }}?v={{ file_exists(public_path('assets/js/'.$script)) ? filemtime(public_path('assets/js/'.$script)) : 1 }}" defer></script>
+    <script src="{{ \App\Support\PageCache::assetUrl('assets/js/'.$script) }}" defer></script>
 @endforeach
+<script src="{{ \App\Support\PageCache::assetUrl('assets/js/cj-instant.js') }}" defer></script>
 @if(session('newsletter_warning') || (old('_form_type') === 'newsletter' && $errors->any()))
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -38,7 +39,7 @@
 </script>
 @endif
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    window.cjInitStickySidebars = function () {
         if (typeof window.StickySidebar !== 'function') return;
 
         const stickyInstances = [];
@@ -107,7 +108,8 @@
             document.addEventListener('hidden.bs.collapse', () => setTimeout(refreshAll, 50));
             window.addEventListener('load', refreshAll);
         }
-    });
+    };
+    document.addEventListener('DOMContentLoaded', window.cjInitStickySidebars);
 </script>
 @if(old('_form_type') === 'schedule' && isset($errors) && $errors->any())
 <script>

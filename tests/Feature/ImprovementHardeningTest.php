@@ -189,4 +189,35 @@ class ImprovementHardeningTest extends TestCase
         $this->assertStringContainsString('application/ld+json', $html);
         $this->assertStringContainsString('LaundryService', $html);
     }
+
+    public function test_frontend_page_cache_hits_and_invalidates_on_content_or_asset_clear(): void
+    {
+        $page = Page::create([
+            'title' => 'Speed Test Page',
+            'slug' => 'speed-test-page',
+            'status' => 'published',
+            'content' => '<p>Initial content</p>',
+        ]);
+
+        $first = $this->get('/speed-test-page');
+        $first->assertOk();
+        $first->assertHeader('X-CJ-Cache', 'MISS');
+
+        $second = $this->get('/speed-test-page');
+        $second->assertOk();
+        $second->assertHeader('X-CJ-Cache', 'HIT');
+
+        // Updating page content bumps contentVersion automatically
+        $page->update(['content' => '<p>Updated content</p>']);
+        $third = $this->get('/speed-test-page');
+        $third->assertOk();
+        $third->assertHeader('X-CJ-Cache', 'MISS');
+        $third->assertSee('Updated content', false);
+
+        // Clearing all cache bumps assetVersion too
+        $prevAsset = \App\Support\PageCache::assetVersion();
+        usleep(2000);
+        \App\Support\PageCache::clearAll();
+        $this->assertNotSame($prevAsset, \App\Support\PageCache::assetVersion());
+    }
 }

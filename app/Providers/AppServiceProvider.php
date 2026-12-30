@@ -65,6 +65,34 @@ class AppServiceProvider extends ServiceProvider
             $view->with('site_options', $options);
         });
 
+        // Invalidate frontend page cache automatically when admin content/settings change
+        $invalidateCache = static function (): void {
+            \App\Support\PageCache::bumpContentVersion();
+        };
+        foreach ([
+            \App\Models\Page::class,
+            \App\Models\Service::class,
+            \App\Models\SectionPost::class,
+            \App\Models\CustomPostEntry::class,
+            \App\Models\Menu::class,
+            \App\Models\MenuItem::class,
+            \App\Models\Setting::class,
+            \App\Models\AcfFieldValue::class,
+            \App\Models\AcfPostType::class,
+            \App\Models\AcfFieldGroup::class,
+            \App\Models\AcfField::class,
+            \App\Models\Term::class,
+            \App\Models\BlogCategory::class,
+            \App\Models\BlogTag::class,
+            \App\Models\Media::class,
+            \App\Models\Redirect::class,
+        ] as $modelClass) {
+            if (class_exists($modelClass)) {
+                $modelClass::saved($invalidateCache);
+                $modelClass::deleted($invalidateCache);
+            }
+        }
+
         // Share active navigation menus with all frontend views
         View::composer('frontend.layout', function ($view) {
             try {
