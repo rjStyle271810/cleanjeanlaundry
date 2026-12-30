@@ -84,27 +84,42 @@ class CleanJeanController extends Controller
         $type = match (true) {
             $page instanceof Service => 'services',
             $page instanceof SectionPost => 'blog',
-            $page instanceof CustomPostEntry => 'custom', 
+            $page instanceof CustomPostEntry => 'custom',
             default => 'pages',
         };
-        $path = storage_path('app/clean-jean/' . $type . '-' . $page->id . '.html');
-        if (!File::exists($path)) {
-            if ($type === 'blog' && File::exists(storage_path('app/clean-jean/blog-3.html'))) {
-                $path = storage_path('app/clean-jean/blog-3.html');
-            } else {
-                return $this->renderShell($page);
-            }
+        $viewName = match (true) {
+            $page instanceof Service => 'theme.pages.service-single',
+            $page instanceof SectionPost => 'theme.pages.blog-single',
+            $page instanceof Page => match ($page->slug) {
+                'home' => 'theme.pages.home',
+                'about-us' => 'theme.pages.about',
+                'services' => 'theme.pages.services',
+                'faq' => 'theme.pages.faq',
+                'blog' => 'theme.pages.blog',
+                'contact-us' => 'theme.pages.contact',
+                'privacy-policy' => 'theme.pages.privacy',
+                default => null,
+            },
+            default => null,
+        };
+        if ($viewName === null) {
+            return $this->renderShell($page);
         }
 
-        $html = File::get($path);
-        preg_match_all('/%%CJ_FIELD_(\w+)%%/', $html, $matches);
-        $keys = array_map(fn ($key) => explode('__', $key, 2)[0], $matches[1]);
-        $keys = array_unique(array_merge($keys, ['default_seo', 'inner_banner', 'faq_section', 'header_section', 'company_information', 'social_section', 'newsletter_section']));
+        $html = implode(' ', [
+            '%%CJ_HOME_HERO_SLIDES%%', '%%CJ_HOME_ABOUT%%', '%%CJ_HOME_SERVICES%%',
+            '%%CJ_HOME_PRICING%%', '%%CJ_HOME_TESTIMONIALS%%', '%%CJ_HOME_FAQ%%',
+            '%%CJ_HOME_DISCOUNT%%', '%%CJ_SECTION_COUNTER%%', '%%CJ_SECTION_CTA%%',
+            '%%CJ_SECTION_HOW_IT_WORKS%%', '%%CJ_SECTION_WHY_CHOOSE_US%%', '%%CJ_SECTION_PARTNERS%%',
+            '%%CJ_ABOUT_INTRO%%', '%%CJ_ABOUT_VALUES%%', '%%CJ_ABOUT_FEATURES%%',
+            '%%CJ_SERVICES_PAGE_HEADER%%', '%%CJ_SERVICE_ARCHIVE%%',
+            '%%CJ_FAQ_PAGE_HEADER%%', '%%CJ_FAQ_LIST%%',
+            '%%CJ_BLOG_PAGE_HEADING%%', '%%CJ_BLOG_ARCHIVE%%',
+            '%%CJ_CONTACT_FORM_HEADER%%', '%%CJ_CONTACT_SIDEBAR%%', '%%CJ_PRIVACY_CONTENT%%',
+            'class="inner-banner"',
+        ]);
+
         $options = AcfFieldValue::where('entity_type', 'option')->where('entity_id', 0)
-            ->where(function ($query) use ($keys) {
-                $query->whereIn('field_name', $keys)
-                    ->orWhereHas('field.subFields', fn ($children) => $children->whereIn('name', $keys));
-            })
             ->with('field.subFields')->get()->keyBy('field_name');
         $values = $page->customFieldValues()->with('field.subFields')->get()->keyBy('field_name');
         $fields = $values->union($options);
@@ -172,9 +187,12 @@ class CleanJeanController extends Controller
             $key = $match[1];
             return e(array_key_exists($key, $imageIds) ? $media->get($value($key))?->url : $value($key));
         }, $html);
-        if (str_contains($html, 'class="inner-banner"')) {
+        $bannerStyle = '';
+        $bannerInner = '';
+        if ($viewName !== 'theme.pages.home') {
             $headerSec = (array) ($options->get('header_section')?->formatted_value ?? []);
             $pageBanner = $this->resolveBannerImageUrl($page->banner_image ?? null)
+                ?? ($page instanceof SectionPost ? $this->resolveBannerImageUrl($page->image ?? null) : null)
                 ?? $this->resolveBannerImageUrl($headerSec['common_banner'] ?? null);
             $bannerStyle = $pageBanner
                 ? 'background: url(' . e($pageBanner) . ') no-repeat center !important; background-size: cover;'
@@ -183,7 +201,6 @@ class CleanJeanController extends Controller
             $moduleKey = $page instanceof CustomPostEntry ? 'cpt_' . $page->post_type : $type;
             $showBannerContent = Setting::get("module_banner_content_{$moduleKey}", '0') === '1';
 
-            $bannerInner = '';
             if ($showBannerContent) {
                 $ib = (array) ($resolved['inner_banner'] ?? []);
                 $customBannerTitle = trim((string) ($ib['title'] ?? ''));
@@ -212,13 +229,6 @@ class CleanJeanController extends Controller
                     $bannerInner .= '</div>';
                 }
             }
-
-            $html = preg_replace_callback(
-                '~<div class="inner-banner"[^>]*>(.*?)<div class="bannertext">.*?</div>(\s*</div>\s*</div>\s*</div>)~is',
-                fn ($m) => '<div class="inner-banner" style="' . $bannerStyle . '">' . $m[1] . '<div class="bannertext">' . $bannerInner . '</div>' . $m[2],
-                $html,
-                1
-            );
         }
         $logoPath = Setting::get('website_logo');
         $logo = $logoPath ? Media::where('path', $logoPath)->first() : null;
@@ -617,54 +627,18 @@ class CleanJeanController extends Controller
                 'kind' => 'testimonials', 'items' => $items, 'images' => collect(), 'resolveLink' => $this->link(...),
             ])->render();
         }
-        if (Setting::get('accessibility_tools_enabled', '1') !== '1') {
-            $html = preg_replace('~<nav\b[^>]*\bid=["\x27]pojo-a11y-toolbar["\x27][^>]*>.*?</nav>~is', '', $html);
-            $html = preg_replace('~<a\b[^>]*\bid=["\x27]pojo-a11y-skip-content["\x27][^>]*>.*?</a>~is', '', $html);
-        }
-
         if ($page instanceof SectionPost) {
             $tokens['%%CJ_POST_CONTENT%%'] = (string) ($page->content ?? '');
             $postImg = $page->image ? Media::where('path', $page->image)->first() : null;
             $tokens['%%CJ_POST_IMAGE%%'] = $postImg
                 ? '<figure class="full-img"><img src="' . e($postImg->url) . '" alt="' . e($postImg->alt_text ?: $page->title) . '"></figure>'
                 : '';
-            $bannerPath = $page->banner_image ?: $page->image;
-            $tokens['%%CJ_POST_BANNER_URL%%'] = $bannerPath ? asset($bannerPath) : '';
         }
 
-        $output = strtr($html, $tokens);
-
-        $servicesBase = \App\Support\ContentPermalink::baseSlug('services');
-        $output = preg_replace(
-            '~(href=["\'](?:https?://[^"\']+)?(?:/cleanjeanlaundry_laravel)?)/service(?=/|["\'])~i',
-            '$1/' . $servicesBase,
-            $output
-        );
-
-        if (str_contains($output, 'class="breadcrumb"')) {
-            $crumbs = '<li><a href="' . e(route('home')) . '">Home</a></li>';
-            if ($page instanceof Service) {
-                $ptLabel = AcfPostType::where('post_type_key', 'services')->value('plural_label') ?: 'Services';
-                $crumbs .= '<li><a href="' . e(route('services.index')) . '">' . e($ptLabel) . '</a></li>';
-            } elseif ($page instanceof SectionPost) {
-                $ptLabel = AcfPostType::where('post_type_key', 'blog')->value('plural_label') ?: 'Blog';
-                $crumbs .= '<li><a href="' . e(route('blog.index')) . '">' . e($ptLabel) . '</a></li>';
-            } elseif ($page instanceof CustomPostEntry) {
-                $pt = AcfPostType::where('post_type_key', $page->post_type_key)->first();
-                if ($pt) {
-                    $crumbs .= '<li><a href="' . e(url($pt->effectiveBaseSlug())) . '">' . e($pt->plural_label) . '</a></li>';
-                }
-            }
-            $crumbs .= '<li class="current">' . e($page->title) . '</li>';
-            $output = preg_replace(
-                '~<div class="breadcrumb">\s*<div class="container">\s*<ul>.*?</ul>\s*</div>\s*</div>~is',
-                '<div class="breadcrumb"><div class="container"><ul>' . $crumbs . '</ul></div></div>',
-                $output,
-                1
-            );
-        }
-
-        if ($page instanceof Service && str_contains($output, 'class="smallbanner"')) {
+        $serviceCtaHtml = '';
+        $relatedServices = collect();
+        if ($page instanceof Service) {
+            $relatedServices = Service::published()->where('id', '!=', $page->id)->orderBy('sort_order')->get();
             $sCta = (array) ($resolved['service_cta'] ?? []);
             $sCtaBg = $this->resolveBannerImageUrl($sCta['background_image'] ?? null);
             $sCtaTitle = trim((string) ($sCta['title'] ?? ''));
@@ -676,68 +650,50 @@ class CleanJeanController extends Controller
             $sCtaBtnTarget = ($sCtaBtn['target'] ?? '_self') === '_blank' ? ' target="_blank" rel="noopener"' : '';
             $isPopupBtn = $sCtaBtnRawUrl === '#schedule-popup' || $sCtaBtnRawUrl === '#';
 
-            $ctaHtml = '';
             if ($sCtaTitle !== '' || $sCtaContent !== '' || $sCtaBg) {
                 $ctaStyle = $sCtaBg ? ' style="background: url(' . e($sCtaBg) . ') no-repeat center; background-size: cover;"' : '';
-                $ctaHtml = '<div class="smallbanner"' . $ctaStyle . '><div class="content">';
+                $serviceCtaHtml = '<div class="smallbanner"' . $ctaStyle . '><div class="content">';
                 if ($sCtaTitle !== '') {
-                    $ctaHtml .= '<div class="heading">' . e($sCtaTitle) . '</div>';
+                    $serviceCtaHtml .= '<div class="heading">' . e($sCtaTitle) . '</div>';
                 }
                 if ($sCtaContent !== '') {
-                    $ctaHtml .= '<div class="bannertext">' . (preg_match('/<(?:p|br)\b/i', $sCtaContent) ? $sCtaContent : e($sCtaContent)) . '</div>';
+                    $serviceCtaHtml .= '<div class="bannertext">' . (preg_match('/<(?:p|br)\b/i', $sCtaContent) ? $sCtaContent : e($sCtaContent)) . '</div>';
                 }
                 if ($sCtaBtnTitle !== '' && ($sCtaBtnUrl !== '' || $isPopupBtn)) {
                     $href = $isPopupBtn ? 'javascript:void(0)' : e($sCtaBtnUrl);
                     $btnClass = 'cj-btn-start' . ($isPopupBtn ? ' popupFormClick' : '');
-                    $ctaHtml .= '<div class="btn-wrap left"><a href="' . $href . '" class="' . $btnClass . '"' . $sCtaBtnTarget . '>' . e($sCtaBtnTitle) . '</a></div>';
+                    $serviceCtaHtml .= '<div class="btn-wrap left"><a href="' . $href . '" class="' . $btnClass . '"' . $sCtaBtnTarget . '>' . e($sCtaBtnTitle) . '</a></div>';
                 }
-                $ctaHtml .= '</div></div>';
-            }
-
-            $output = preg_replace(
-                '~<div class="smallbanner"[^>]*>.*?</div>\s*</div>\s*</div>~is',
-                $ctaHtml,
-                $output,
-                1
-            );
-        }
-
-        $bodyScript = option_field('body_script');
-        if (is_string($bodyScript) && trim($bodyScript) !== '') {
-            $output = preg_replace('~(<body\b[^>]*>)~i', '$1' . "\n" . $bodyScript, $output, 1);
-        }
-
-        if (\App\Support\Turnstile::isEnabled()) {
-            $widget = \App\Support\Turnstile::widgetHtml();
-            $output = preg_replace_callback(
-                '~<form\b[^>]*method=["\']post["\'][^>]*>.*?</form>~is',
-                function ($match) use ($widget) {
-                    $formHtml = $match[0];
-                    if (str_contains($formHtml, 'cf-turnstile')) {
-                        return $formHtml;
-                    }
-                    $wrapped = '<div class="col-12 my-2 d-flex justify-content-center">' . $widget . '</div>';
-                    if (preg_match('~<div\b[^>]*class=["\'][^"\']*col-sm-12\s+text-center[^"\']*["\'][^>]*>~i', $formHtml)) {
-                        return preg_replace('~(<div\b[^>]*class=["\'][^"\']*col-sm-12\s+text-center[^"\']*["\'][^>]*>)~i', $wrapped . '$1', $formHtml, 1);
-                    }
-                    if (preg_match('~<(?:input|button)\b[^>]*type=["\']submit["\'][^>]*>~i', $formHtml)) {
-                        return preg_replace('~(<(?:input|button)\b[^>]*type=["\']submit["\'][^>]*>)~i', $wrapped . '$1', $formHtml, 1);
-                    }
-                    return str_ireplace('</form>', $wrapped . '</form>', $formHtml);
-                },
-                $output
-            );
-            if (str_contains($output, 'cf-turnstile')) {
-                $output = str_ireplace('</body>', \App\Support\Turnstile::scriptTag() . "\n</body>", $output);
+                $serviceCtaHtml .= '</div></div>';
             }
         }
 
-        if ($turnstileErr = session('errors')?->first('cf-turnstile-response')) {
-            $banner = '<div class="alert alert-danger text-center m-0 rounded-0" role="alert">' . e($turnstileErr) . '</div>';
-            $output = preg_replace('~(<body\b[^>]*>)~i', '$1' . $banner, $output, 1);
-        }
+        $servicesLabel = AcfPostType::where('post_type_key', 'services')->value('plural_label') ?: 'Services';
+        $blogLabel = AcfPostType::where('post_type_key', 'blog')->value('plural_label') ?: 'Blog';
+        $bodyClass = $viewName === 'theme.pages.home'
+            ? 'home rj-home rj-custom-logo rj-theme-clean_jean'
+            : 'rj-singular rj-custom-logo rj-theme-clean_jean';
 
-        return response($output);
+        return view($viewName, [
+            'page' => $page,
+            'metaTitle' => $metaTitle,
+            'metaDescription' => $metaDescription,
+            'headHtml' => $tokens['%%CJ_HEAD%%'],
+            'footHtml' => $tokens['%%CJ_FOOT%%'],
+            'headerHtml' => $chrome['header'],
+            'footerHtml' => $chrome['footer'],
+            'bodyClass' => $bodyClass,
+            'bannerStyle' => $bannerStyle,
+            'bannerInner' => $bannerInner,
+            'tokens' => $tokens,
+            'resolved' => $resolved,
+            'resolveLink' => $this->link(...),
+            'resolveBannerImageUrl' => $this->resolveBannerImageUrl(...),
+            'serviceCtaHtml' => $serviceCtaHtml,
+            'relatedServices' => $relatedServices,
+            'servicesLabel' => $servicesLabel,
+            'blogLabel' => $blogLabel,
+        ]);
     }
 
     public function category(string $kind, string $slug)

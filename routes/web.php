@@ -19,8 +19,8 @@ Route::get('/contact', [\App\Http\Controllers\CleanJeanController::class, 'show'
 Route::get('/privacy', [\App\Http\Controllers\CleanJeanController::class, 'show'])->defaults('slug', 'privacy-policy')->name('privacy');
 Route::get('/thank-you', [\App\Http\Controllers\CleanJeanController::class, 'thankYou'])->name('thank-you');
 
-Route::post('/contact', [FrontendController::class, 'submitEnquiry'])->name('enquiries.submit');
-Route::post('/api/enquiries', [FrontendController::class, 'submitEnquiry'])->name('api.enquiries.submit');
+Route::post('/contact', [FrontendController::class, 'submitEnquiry'])->middleware('throttle:8,1')->name('enquiries.submit');
+Route::post('/api/enquiries', [FrontendController::class, 'submitEnquiry'])->middleware('throttle:8,1')->name('api.enquiries.submit');
 
 /*
 |--------------------------------------------------------------------------

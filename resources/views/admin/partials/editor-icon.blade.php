@@ -13,6 +13,7 @@
         'justifyLeft' => 'M4 5h16M4 10h11M4 15h16M4 20h11',
         'justifyCenter' => 'M4 5h16M7 10h10M4 15h16M7 20h10',
         'justifyRight' => 'M4 5h16m-11 5h11M4 15h16m-11 5h11',
+        'justifyFull' => 'M4 5h16M4 10h16M4 15h16M4 20h16',
         'removeFormat' => 'M4 5h14m-7 0-5 14m-3 0h6m5-5 6 6m0-6-6 6',
         'link' => 'm10 13 4-4m-1-2 2-2a4 4 0 0 1 6 6l-2 2m-8 4-2 2a4 4 0 1 1-6-6l2-2',
         'fullscreen' => 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',

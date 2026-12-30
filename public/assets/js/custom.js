@@ -23,11 +23,23 @@ $(function(){
 
   var firstOpen = true;
   var time;
+  var dtIcons = {
+      time: 'fa-regular fa-clock',
+      date: 'fa-regular fa-calendar',
+      up: 'fa-solid fa-angle-up',
+      down: 'fa-solid fa-angle-down',
+      previous: 'fa-solid fa-angle-left',
+      next: 'fa-solid fa-angle-right',
+      today: 'fa-solid fa-circle-dot',
+      clear: 'fa-solid fa-trash',
+      close: 'fa-solid fa-xmark'
+  };
   $('#time_picker').datetimepicker({
       useCurrent: false,
       format: "hh:mm A",
       enabledHours: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
-      stepping: 30
+      stepping: 30,
+      icons: dtIcons
   }).on('dp.show', function() {
     time = "08:00 AM";
       /*if(firstOpen) {
@@ -43,7 +55,8 @@ $(function(){
     useCurrent: false,
     format: "hh:mm A",
     enabledHours: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22],
-    stepping: 30
+    stepping: 30,
+    icons: dtIcons
 }).on('dp.show', function() {
   time = "08:00 AM";
     /*if(firstOpen) {
@@ -67,7 +80,7 @@ $(function(){
       $('html').removeClass('responsive');
   });
 
-  $('.responsive_nav .menu-item-has-children').append('<span class="fa fa-angle-down subarrow">');
+  $('.responsive_nav .menu-item-has-children').append('<span class="fa-solid fa-angle-down subarrow">');
 
   $(document).on('click', '.subarrow', function () {
   $(this).parent().siblings().find('.sub-menu').slideUp();
@@ -79,7 +92,7 @@ $(function(){
   //RESPONSIVE_MENU_ENDS//
 
   $('.tnp-submit, .search-submit').replaceWith("<button class='cj-btn-discover' aria-label='button'>" + $('input').html() + 'Subscribe' + "</button>");
-    /* =================Sticky Header Start=================*/
+  /* =================Sticky Header Start=================*/
 		var previousScroll = 0;
 
 		$(window).scroll(function () {

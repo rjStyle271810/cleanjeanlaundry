@@ -29,22 +29,28 @@
 @if(filled($social['image'] ?? null))<meta property="og:image" content="{{ $social['image'] }}">@endif
 @if(in_array($social['card'] ?? null, ['summary', 'summary_large_image'], true))<meta name="twitter:card" content="{{ $social['card'] }}">@endif
 
-{{-- Global Theme & Plugin Stylesheets --}}
+{{-- Critical Layout & Icon Stylesheets --}}
 @foreach([
     'assets/css/bootstrap.min.css',
+    'assets/css/fontawesome.min.css',
+    'assets/css/style.css',
+    'assets/css/responsive.css',
+] as $cssPath)
+<link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ file_exists(public_path($cssPath)) ? filemtime(public_path($cssPath)) : 1 }}">
+@endforeach
+
+{{-- Non-Critical Plugin Stylesheets (Deferred to avoid render-blocking) --}}
+@foreach([
     'assets/css/owl.carousel.min.css',
     'assets/css/bootstrap-datetimepicker.min.css',
     'assets/css/jquery-ui.min.css',
-    'assets/css/fontawesome.min.css',
-    'assets/css/font-awesome.min.css',
-    'assets/css/boxicons.min.css',
     'assets/css/fancybox.min.css',
-    'assets/css/style.css',
-    'assets/css/responsive.css',
     'assets/plugins/newsletter/style.css',
     'assets/plugins/rj-whatsapp-chat/build/frontend/css/style.css',
 ] as $cssPath)
-<link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ file_exists(public_path($cssPath)) ? filemtime(public_path($cssPath)) : 1 }}">
+@php($cssVer = file_exists(public_path($cssPath)) ? filemtime(public_path($cssPath)) : 1)
+<link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ $cssVer }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ asset($cssPath) }}?v={{ $cssVer }}"></noscript>
 @endforeach
 
 <style>
@@ -55,7 +61,8 @@
 </style>
 
 @if(\App\Models\Setting::get('accessibility_tools_enabled', '1') === '1')
-<link rel="stylesheet" href="{{ asset('assets/plugins/pojo-accessibility/modules/legacy/assets/css/style.min.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/plugins/pojo-accessibility/modules/legacy/assets/css/style.min.css') }}" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="{{ asset('assets/plugins/pojo-accessibility/modules/legacy/assets/css/style.min.css') }}"></noscript>
 <style>
 #pojo-a11y-toolbar { top: 100px !important; z-index: 100001 !important; }
 #pojo-a11y-toolbar .pojo-a11y-toolbar-toggle a,

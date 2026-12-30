@@ -37,7 +37,7 @@
                             @if(!empty($phones))
                                 <div class="support">
                                     <span class="icon">
-                                        <i class="bx bx-support"></i>
+                                        <i class="fa-solid fa-headset" aria-hidden="true"></i>
                                     </span>
                                     <div class="phn">
                                         <p>Support center 24/7</p>
@@ -52,7 +52,7 @@
                             @if(filter_var($email, FILTER_VALIDATE_EMAIL))
                                 <div class="support">
                                     <span class="icon">
-                                        <i class="bx bxs-envelope"></i>
+                                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
                                     </span>
                                     <div class="phn email">
                                         <p>Email</p>
@@ -62,13 +62,13 @@
                             @endif
                         </div>
                         <div class="ftmenu">
-                            <div class="fttitle">Quick Links</div>
+                            <div class="fttitle">{{ \App\Models\Menu::byLocation('footer_quick')?->name ?: 'Quick Links' }}</div>
                             <nav class="fnav">
                                 {!! $footerQuickHtml !!}
                             </nav>
                         </div>
                         <div class="ftmenu">
-                            <div class="fttitle">Our Services</div>
+                            <div class="fttitle">{{ \App\Models\Menu::byLocation('footer_services')?->name ?: 'Our Services' }}</div>
                             <nav class="fnav">
                                 {!! $footerServicesHtml !!}
                             </nav>

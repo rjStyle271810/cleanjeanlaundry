@@ -28,7 +28,7 @@
                 @endfor
                 <option value="blockquote">Quote</option>
             </select>
-            @foreach(['bold' => 'Bold', 'italic' => 'Italic', 'underline' => 'Underline', 'insertUnorderedList' => 'Bullets', 'insertOrderedList' => 'Numbered list', 'justifyLeft' => 'Align left', 'justifyCenter' => 'Center', 'justifyRight' => 'Align right', 'removeFormat' => 'Clear format'] as $command => $label)
+            @foreach(['bold' => 'Bold', 'italic' => 'Italic', 'underline' => 'Underline', 'insertUnorderedList' => 'Bullets', 'insertOrderedList' => 'Numbered list', 'justifyLeft' => 'Align left', 'justifyCenter' => 'Center', 'justifyRight' => 'Align right', 'justifyFull' => 'Justify', 'removeFormat' => 'Clear format'] as $command => $label)
                 <button type="button" class="btn btn-sm btn-outline-secondary rich-editor-icon-button" data-rich-command="{{ $command }}" title="{{ $label }}" aria-label="{{ $label }}">@include('admin.partials.editor-icon', ['icon' => $command])</button>
             @endforeach
             <button type="button" class="btn btn-sm btn-outline-secondary rich-editor-icon-button" data-rich-link title="Insert link" aria-label="Insert link">@include('admin.partials.editor-icon', ['icon' => 'link'])</button>

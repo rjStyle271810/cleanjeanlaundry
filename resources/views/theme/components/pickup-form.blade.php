@@ -32,7 +32,7 @@
             <div class="input-group date has-validation" id="{{ $timePickerId }}">
                 <input type="text" id="{{ $timeInputId }}" name="date-time" class="form-control{{ $hasError('date-time') ? ' is-invalid' : '' }}" placeholder="Time" value="{{ $fieldValue('date-time') }}" autocomplete="off" required>
                 <span class="input-group-addon">
-                    <i class="fa fa-clock-o" aria-hidden="true"></i>
+                    <i class="fa-regular fa-clock" aria-hidden="true"></i>
                 </span>
                 <div class="invalid-feedback">{{ $errorMsg('date-time', 'Please select a pickup time.') }}</div>
             </div>
@@ -52,6 +52,11 @@
             <textarea id="{{ $idPrefix }}-message" name="message" rows="4" maxlength="2000" class="form-control row3{{ $hasError('message') ? ' is-invalid' : '' }}" placeholder="Your Message">{{ $fieldValue('message') }}</textarea>
             <div class="invalid-feedback">{{ $errorMsg('message', 'Please enter a valid message.') }}</div>
         </div>
+        @if(\App\Support\Turnstile::isEnabled())
+            <div class="col-12 my-2 d-flex justify-content-center">
+                {!! \App\Support\Turnstile::widgetHtml() !!}
+            </div>
+        @endif
         <div class="col-sm-12 text-center">
             <button type="submit" class="cj-btn-submit">Submit</button>
         </div>
