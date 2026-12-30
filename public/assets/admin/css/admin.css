@@ -2635,8 +2635,17 @@ button:focus-visible,
 .rich-editor-visual h5,
 .rich-editor-visual h6 {
     margin: 1.2em 0 0.5em 0;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.3;
+}
+
+.rich-editor-visual h1 strong, .rich-editor-visual h1 b,
+.rich-editor-visual h2 strong, .rich-editor-visual h2 b,
+.rich-editor-visual h3 strong, .rich-editor-visual h3 b,
+.rich-editor-visual h4 strong, .rich-editor-visual h4 b,
+.rich-editor-visual h5 strong, .rich-editor-visual h5 b,
+.rich-editor-visual h6 strong, .rich-editor-visual h6 b {
+    font-weight: 900;
 }
 
 .rich-editor-visual ul,

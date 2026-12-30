@@ -43,7 +43,7 @@
                 ])
             @else
                 @include('admin.partials.permalink-field', [
-                    'prefix' => rtrim(url($isService ? \App\Support\ContentPermalink::baseSlug('services') : '/'), '/').'/',
+                    'prefix' => ($isService && \App\Support\ContentPermalink::urlMode('services') !== 'slug_only' ? rtrim(url(\App\Support\ContentPermalink::baseSlug('services')), '/') : rtrim(url('/'), '/')).'/',
                     'slugValue' => old('slug'),
                     'isSaved' => false,
                 ])

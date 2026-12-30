@@ -45,6 +45,8 @@ class RichText
             self::cleanAttributes($element);
         }
 
+        self::unwrapInlineAroundBlocks($document, $body);
+
         $html = '';
         foreach ($body->childNodes as $child) {
             $html .= $document->saveHTML($child);
@@ -135,6 +137,55 @@ class RichText
             $result .= $doc->saveHTML($child);
         }
         return $result;
+    }
+
+    private static function unwrapInlineAroundBlocks(DOMDocument $doc, DOMElement $body): void
+    {
+        $inlineTags = ['b', 'strong', 'i', 'em', 'u', 's'];
+        $blockTags = ['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'pre', 'table'];
+
+        $xpath = new DOMXPath($doc);
+        $inlineNodes = $xpath->query('.//b|.//strong|.//i|.//em|.//u|.//s', $body);
+        if (!$inlineNodes) {
+            return;
+        }
+
+        foreach (array_reverse(iterator_to_array($inlineNodes)) as $inlineNode) {
+            if (!$inlineNode instanceof DOMElement || !$inlineNode->parentNode) {
+                continue;
+            }
+            $hasBlock = false;
+            foreach ($inlineNode->childNodes as $child) {
+                if ($child instanceof DOMElement && in_array(strtolower($child->tagName), $blockTags, true)) {
+                    $hasBlock = true;
+                    break;
+                }
+            }
+            if (!$hasBlock) {
+                continue;
+            }
+
+            $tagName = strtolower($inlineNode->tagName);
+            $parent = $inlineNode->parentNode;
+            foreach (iterator_to_array($inlineNode->childNodes) as $child) {
+                if ($child instanceof DOMElement && in_array(strtolower($child->tagName), $blockTags, true)) {
+                    $wrapper = $doc->createElement($tagName);
+                    while ($child->firstChild) {
+                        $wrapper->appendChild($child->firstChild);
+                    }
+                    $child->appendChild($wrapper);
+                    $parent->insertBefore($child, $inlineNode);
+                } elseif (($child->nodeType === XML_TEXT_NODE && trim($child->textContent) === '')
+                    || ($child instanceof DOMElement && in_array(strtolower($child->tagName), $inlineTags, true))) {
+                    $parent->insertBefore($child, $inlineNode);
+                } else {
+                    $wrapper = $doc->createElement($tagName);
+                    $wrapper->appendChild($child);
+                    $parent->insertBefore($wrapper, $inlineNode);
+                }
+            }
+            $parent->removeChild($inlineNode);
+        }
     }
 
     private static function cleanAttributes(DOMElement $element): void

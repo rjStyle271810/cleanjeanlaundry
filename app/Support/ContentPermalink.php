@@ -234,7 +234,11 @@ class ContentPermalink
 
     public static function prefix(Page|Service $record): string
     {
-        return rtrim(url($record instanceof Service ? 'services' : '/'), '/').'/';
+        if ($record instanceof Service && self::urlMode('services') !== 'slug_only') {
+            return rtrim(url(self::baseSlug('services')), '/').'/';
+        }
+
+        return rtrim(url('/'), '/').'/';
     }
 
     public static function editableSlug(Page|Service $record): ?string

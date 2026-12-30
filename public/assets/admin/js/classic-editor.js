@@ -25,6 +25,32 @@ function cleanEditorHtml(html) {
         });
     });
 
+    // Unwrap inline formatting tags that wrap block elements so block tags always stay outer (e.g. <h2><strong>...</strong></h2>)
+    const blockSelector = 'p, div, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, table, pre';
+    const inlineWrapTags = new Set(['b', 'strong', 'i', 'em', 'u', 's']);
+    body.querySelectorAll('b, strong, i, em, u, s').forEach(inlineNode => {
+        if (!inlineNode.querySelector(blockSelector)) return;
+        const tagName = inlineNode.localName;
+        const fragment = document.createDocumentFragment();
+        [...inlineNode.childNodes].forEach(child => {
+            if (child.nodeType === 1 && child.matches(blockSelector)) {
+                const wrapper = document.createElement(tagName);
+                while (child.firstChild) wrapper.appendChild(child.firstChild);
+                child.appendChild(wrapper);
+                fragment.appendChild(child);
+            } else if (child.nodeType === 3 && child.textContent.trim() === '') {
+                fragment.appendChild(child);
+            } else if (inlineWrapTags.has(child.localName)) {
+                fragment.appendChild(child);
+            } else {
+                const wrapper = document.createElement(tagName);
+                wrapper.appendChild(child);
+                fragment.appendChild(wrapper);
+            }
+        });
+        inlineNode.replaceWith(fragment);
+    });
+
     // Convert <div> blocks (without nested block children) to <p> like WordPress Classic Editor
     body.querySelectorAll('div').forEach(div => {
         if (div.querySelector('p, div, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, table, pre')) {
@@ -165,8 +191,13 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
     }
 
     function restoreSelection() {
-        visual.focus();
+        if (document.activeElement !== visual) {
+            visual.focus();
+        }
         const selection = window.getSelection();
+        if (selection && selection.rangeCount && visual.contains(selection.anchorNode)) {
+            return;
+        }
         if (range && visual.contains(range.commonAncestorContainer)) {
             selection.removeAllRanges();
             selection.addRange(range);
@@ -187,8 +218,67 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
         }
     }
 
+    function toggleBoldInHeading() {
+        const selection = window.getSelection();
+        if (!selection || !selection.rangeCount) return false;
+        const selRange = selection.getRangeAt(0);
+        if (!visual.contains(selRange.commonAncestorContainer)) return false;
+
+        const startEl = selRange.startContainer.nodeType === 1 ? selRange.startContainer : selRange.startContainer.parentElement;
+        const heading = startEl?.closest('h1, h2, h3, h4, h5, h6');
+        if (!heading || !visual.contains(heading)) return false;
+
+        const endEl = selRange.endContainer.nodeType === 1 ? selRange.endContainer : selRange.endContainer.parentElement;
+        if (endEl?.closest('h1, h2, h3, h4, h5, h6') !== heading) return false;
+
+        const existingBold = startEl.closest('strong, b');
+        if (existingBold && heading.contains(existingBold)) {
+            const nodes = [...existingBold.childNodes];
+            existingBold.replaceWith(...nodes);
+            if (nodes.length) {
+                const newRange = document.createRange();
+                newRange.setStartBefore(nodes[0]);
+                newRange.setEndAfter(nodes[nodes.length - 1]);
+                selection.removeAllRanges();
+                selection.addRange(newRange);
+                range = newRange.cloneRange();
+            }
+            return true;
+        }
+
+        if (selRange.collapsed) {
+            const strong = document.createElement('strong');
+            while (heading.firstChild) strong.appendChild(heading.firstChild);
+            heading.appendChild(strong);
+            const newRange = document.createRange();
+            newRange.selectNodeContents(strong);
+            selection.removeAllRanges();
+            selection.addRange(newRange);
+            range = newRange.cloneRange();
+            return true;
+        }
+
+        const strong = document.createElement('strong');
+        const fragment = selRange.extractContents();
+        fragment.querySelectorAll('strong, b').forEach(el => el.replaceWith(...el.childNodes));
+        strong.appendChild(fragment);
+        selRange.insertNode(strong);
+
+        const newRange = document.createRange();
+        newRange.selectNodeContents(strong);
+        selection.removeAllRanges();
+        selection.addRange(newRange);
+        range = newRange.cloneRange();
+        return true;
+    }
+
     function command(name, value = null) {
         restoreSelection();
+        if (name === 'bold' && toggleBoldInHeading()) {
+            syncVisual();
+            syncBlockFormat();
+            return;
+        }
         document.execCommand(name, false, value);
         syncVisual();
         syncBlockFormat();
@@ -229,6 +319,36 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
     });
     blockSelect.addEventListener('change', event => {
         command('formatBlock', event.target.value);
+    });
+
+    visual.addEventListener('keydown', event => {
+        const mod = event.ctrlKey || event.metaKey;
+        if (!mod || event.altKey) return;
+
+        const key = event.key.toLowerCase();
+        if (key === 'b' && !event.shiftKey) {
+            event.preventDefault();
+            command('bold');
+        } else if (key === 'i' && !event.shiftKey) {
+            event.preventDefault();
+            command('italic');
+        } else if (key === 'u' && !event.shiftKey) {
+            event.preventDefault();
+            command('underline');
+        } else if (key === 'k' && !event.shiftKey) {
+            event.preventDefault();
+            event.stopPropagation();
+            editor.querySelector('[data-rich-link]')?.click();
+        } else if (event.shiftKey && key === '7') {
+            event.preventDefault();
+            command('insertOrderedList');
+        } else if (event.shiftKey && key === '8') {
+            event.preventDefault();
+            command('insertUnorderedList');
+        } else if (event.shiftKey && key === 'x') {
+            event.preventDefault();
+            command('removeFormat');
+        }
     });
 
     visual.addEventListener('input', syncVisual);

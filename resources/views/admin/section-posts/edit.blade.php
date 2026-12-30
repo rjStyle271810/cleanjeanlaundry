@@ -41,7 +41,7 @@
                     @if($kind === 'blog')
                         <div class="mb-3">
                             @include('admin.partials.permalink-field', [
-                                'prefix' => rtrim(url(\App\Support\ContentPermalink::baseSlug('blog')), '/').'/',
+                                'prefix' => (\App\Support\ContentPermalink::urlMode('blog') === 'slug_only' ? rtrim(url('/'), '/') : rtrim(url(\App\Support\ContentPermalink::baseSlug('blog')), '/')).'/',
                                 'slugValue' => old('slug', $post?->slug),
                                 'isSaved' => (bool) $post?->exists,
                             ])
