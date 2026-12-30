@@ -15,14 +15,14 @@ class EnsureAdminAccess
     public function handle(Request $request, Closure $next): Response
     {
         if (!Auth::check()) {
-            return redirect()->route('login');
+            abort(404);
         }
 
         $user = Auth::user();
 
         if (!$user->canAccessAdmin()) {
             Auth::logout();
-            return redirect()->route('login')->withErrors(['email' => 'Access denied: You do not have administrative privileges.']);
+            abort(404);
         }
 
         $routeName = (string) $request->route()?->getName();

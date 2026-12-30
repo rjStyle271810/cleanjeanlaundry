@@ -50,4 +50,54 @@ class SecurityHardeningTest extends TestCase
         $response = $this->actingAs($editor)->post(route('admin.cache.clear'));
         $response->assertForbidden();
     }
+
+    public function test_admin_login_url_setting_is_visible_and_editable_only_by_superadmin(): void
+    {
+        \App\Models\Setting::set('admin_login_path', 'secret-door');
+
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+        $superadmin = User::factory()->create([
+            'role' => 'superadmin',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertDontSee('name="admin_login_path"', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.settings.update'), [
+                'site_name' => 'Clean Jean Laundry',
+                'admin_login_path' => 'hacked-path',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('secret-door', \App\Models\Setting::get('admin_login_path'));
+
+        $this->actingAs($superadmin)
+            ->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertSee('name="admin_login_path"', false);
+
+        $this->actingAs($superadmin)
+            ->post(route('admin.settings.update'), [
+                'site_name' => 'Clean Jean Laundry',
+                'admin_login_path' => 'portal/entry',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('portal/entry', \App\Models\Setting::get('admin_login_path'));
+    }
+
+    public function test_wrong_admin_and_login_links_return_404_instead_of_redirect(): void
+    {
+        $this->get('/admin')->assertNotFound();
+        $this->get('/admin/settings')->assertNotFound();
+        $this->get('/admin/login')->assertNotFound();
+        $this->get('/login')->assertNotFound();
+    }
 }

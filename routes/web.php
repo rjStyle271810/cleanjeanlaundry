@@ -40,11 +40,7 @@ try {
 }
 
 $adminAuthBase = $adminLoginPath === 'admin/login' ? 'admin' : $adminLoginPath;
-if ($adminLoginPath === 'admin/login') {
-    Route::get('/login', fn () => redirect()->route('login'));
-    Route::get('/register', fn () => redirect()->route('register'));
-    Route::get('/forgot-password', fn () => redirect()->route('password.request'));
-} else {
+if ($adminLoginPath !== 'admin/login') {
     Route::any('/admin/login', fn () => abort(404));
 }
 

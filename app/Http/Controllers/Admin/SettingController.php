@@ -60,11 +60,18 @@ class SettingController extends Controller
         $rules['site_name'] = 'required|string|max:255';
         $rules['site_intro'] = 'nullable|string|max:10000';
         $rules['contact_email'] = 'nullable|email|max:255';
-        $rules['admin_login_path'] = ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/'];
+        $isSuperAdmin = $request->user()?->isSuperAdmin() ?? false;
+        if ($isSuperAdmin) {
+            $rules['admin_login_path'] = ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/'];
+        }
         $validated = $request->validate($rules);
         $validated['search_engine_visibility'] = $request->boolean('search_engine_visibility') ? '1' : '0';
         $validated['accessibility_tools_enabled'] = $request->boolean('accessibility_tools_enabled') ? '1' : '0';
-        $validated['admin_login_path'] = trim((string) ($validated['admin_login_path'] ?? ''), '/') ?: 'manage';
+        if ($isSuperAdmin) {
+            $validated['admin_login_path'] = trim((string) ($validated['admin_login_path'] ?? ''), '/') ?: 'manage';
+        } else {
+            unset($validated['admin_login_path']);
+        }
 
         foreach ($validated as $key => $value) {
             Setting::updateOrCreate(['key' => $key], ['value' => $value ?? '']);

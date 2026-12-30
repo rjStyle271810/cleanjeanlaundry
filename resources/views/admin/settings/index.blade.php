@@ -151,7 +151,8 @@
                 </div>
             </div>
 
-            {{-- Admin Login URL --}}
+            {{-- Admin Login URL (Superadmin Only) --}}
+            @if(auth()->user()?->isSuperAdmin())
             <div class="row g-3 align-items-start">
                 <div class="col-md-3 pt-md-2">
                     <label for="admin_login_path" class="form-label fw-semibold mb-0">Admin Login URL</label>
@@ -165,6 +166,7 @@
                     <div class="form-text">Customize the admin login path (lowercase letters, numbers, hyphens, and <code>/</code>). Default: <code>manage</code>.</div>
                 </div>
             </div>
+            @endif
 
             <div class="pt-3 border-top d-flex justify-content-end">
                 <button type="submit" class="btn btn-brand px-4">Save Changes</button>
