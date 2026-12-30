@@ -429,9 +429,13 @@
                                     <h6 class="m-0 fw-bold">Notification</h6>
                                     <span class="badge bg-danger-subtle text-danger rounded-pill fw-semibold" style="font-size: 0.72rem;">{{ $unreadNotificationsCount }} New</span>
                                 </div>
-                                <a href="{{ route('admin.inquiries.index') }}" class="text-muted small text-decoration-none" title="All inquiries">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                </a>
+                                <form method="POST" action="{{ route('admin.inquiries.mark-all-read') }}" class="m-0" onclick="event.stopPropagation();">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-link p-0 text-primary text-decoration-none fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;" title="Mark all as read" @disabled($unreadNotificationsCount === 0)>
+                                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                        <span>Mark all read</span>
+                                    </button>
+                                </form>
                             </div>
                             <div class="notification-list" style="max-height: 290px; overflow-y: auto;">
                                 @forelse($notificationInquiries as $inq)

@@ -44,14 +44,16 @@
                             <span class="text-muted fw-normal" style="font-size: 0.72rem;">Layout</span>
                         </label>
                         <select name="template" id="template" class="form-select" style="border-radius: 8px;">
-                            <option value="default" selected>Default Page Template</option>
+                            <option value="default" selected>Default Template</option>
                             <option value="home">Home Page Template</option>
                             <option value="about">About Us Template</option>
-                            <option value="service">Service Detail Template</option>
-                            <option value="approach">Our Approach Template</option>
+                            <option value="services">Services Archive Template</option>
                             <option value="faqs">FAQs Template</option>
-                            <option value="contact">Contact Form Template</option>
-                            <option value="privacy">Legal / Privacy Policy</option>
+                            <option value="blog">Blog Archive Template</option>
+                            <option value="contact">Contact Page Template</option>
+                            <option value="wedding">Wedding Dress Cleaning Template</option>
+                            <option value="thank_you">Thank You Template</option>
+                            <option value="areas">Areas Template</option>
                         </select>
                     </div>
 

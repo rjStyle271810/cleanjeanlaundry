@@ -12,6 +12,14 @@
                 <small class="text-muted">Click any form below to view its submitted leads.</small>
             </div>
             <div class="d-flex align-items-center gap-2">
+                @if(($counts['new'] ?? 0) > 0)
+                    <form method="POST" action="{{ route('admin.inquiries.mark-all-read') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-success">
+                            <i class="fa-solid fa-check-double me-1"></i> Mark All as Read ({{ $counts['new'] }})
+                        </button>
+                    </form>
+                @endif
                 @include('admin.partials.screen-options', ['screenId' => 'inquiries_forms', 'mode' => 'button'])
                 <a href="{{ route('admin.inquiries.index', ['form' => 'all']) }}" class="btn btn-sm btn-outline-brand">View All Leads ({{ $counts['all'] ?? 0 }})</a>
             </div>
@@ -218,9 +226,24 @@
                 <p class="text-muted m-0">No inquiries found matching your filters.</p>
             </div>
         @else
+            <form method="POST" action="{{ route('admin.inquiries.bulk-action') }}" id="leadsBulkForm" class="d-none align-items-center justify-content-between px-3 py-2 bg-light border-bottom">
+                @csrf
+                <input type="hidden" name="action" id="leadsBulkActionInput" value="">
+                <div id="leadsBulkIdsContainer"></div>
+                <span class="small fw-semibold text-secondary"><span id="leadsBulkCount">0</span> selected</span>
+                <div class="d-flex gap-2">
+                    @if(($status ?? '') === 'trash')
+                        <button type="button" class="btn btn-sm btn-outline-success" data-bulk-lead-action="restore">Restore Selected</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bulk-lead-action="force_delete">Delete Permanently</button>
+                    @else
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bulk-lead-action="trash">Move Selected to Trash</button>
+                    @endif
+                </div>
+            </form>
             <table class="table apex-table" data-screen-table="inquiries">
                 <thead>
                     <tr>
+                        <th style="width: 38px;"><input type="checkbox" id="leadsSelectAll" class="form-check-input" aria-label="Select all leads"></th>
                         <th data-screen-col="id">ID</th>
                         <th>Client Details</th>
                         <th data-screen-col="phone">Phone</th>
@@ -233,6 +256,7 @@
                 <tbody>
                     @foreach($inquiries as $inquiry)
                         <tr>
+                            <td><input type="checkbox" class="form-check-input lead-row-check" value="{{ $inquiry->id }}" aria-label="Select lead #{{ $inquiry->id }}"></td>
                             <td data-screen-col="id">#{{ $inquiry->id }}</td>
                             <td>
                                 <div class="fw-bold">{{ $inquiry->name }}</div>
@@ -299,6 +323,63 @@
         @endif
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var selectAll = document.getElementById('leadsSelectAll');
+    var bulkForm = document.getElementById('leadsBulkForm');
+    var bulkCount = document.getElementById('leadsBulkCount');
+    var actionInput = document.getElementById('leadsBulkActionInput');
+    var idsContainer = document.getElementById('leadsBulkIdsContainer');
+    var checks = function () { return Array.from(document.querySelectorAll('.lead-row-check')); };
+
+    function syncBulkBar() {
+        if (!bulkForm) return;
+        var selected = checks().filter(function (c) { return c.checked; });
+        bulkCount.textContent = selected.length;
+        bulkForm.classList.toggle('d-none', selected.length === 0);
+        bulkForm.classList.toggle('d-flex', selected.length > 0);
+        if (selectAll) {
+            var all = checks();
+            selectAll.checked = all.length > 0 && selected.length === all.length;
+            selectAll.indeterminate = selected.length > 0 && selected.length < all.length;
+        }
+    }
+
+    selectAll?.addEventListener('change', function () {
+        checks().forEach(function (c) { c.checked = selectAll.checked; });
+        syncBulkBar();
+    });
+    document.addEventListener('change', function (e) {
+        if (e.target.classList.contains('lead-row-check')) syncBulkBar();
+    });
+    document.querySelectorAll('[data-bulk-lead-action]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var selected = checks().filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+            if (!selected.length) return;
+            var act = btn.getAttribute('data-bulk-lead-action');
+            var submitBulk = function () {
+                actionInput.value = act;
+                idsContainer.innerHTML = '';
+                selected.forEach(function (id) {
+                    var inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = 'ids[]';
+                    inp.value = id;
+                    idsContainer.appendChild(inp);
+                });
+                bulkForm.submit();
+            };
+            if (act === 'force_delete') {
+                showCustomConfirm('Delete Permanently', 'Permanently delete ' + selected.length + ' selected lead(s)?', submitBulk);
+            } else if (act === 'trash') {
+                showCustomConfirm('Move to Trash', 'Move ' + selected.length + ' selected lead(s) to Trash?', submitBulk);
+            } else {
+                submitBulk();
+            }
+        });
+    });
+});
+</script>
 @endif
 @endsection
 

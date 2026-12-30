@@ -1,10 +1,14 @@
 @if(session('clean_jean_success'))
     <div class="cj-notice" role="status">{{ session('clean_jean_success') }}</div>
 @endif
+@if(session('clean_jean_warning'))
+    <div class="cj-notice cj-notice--warning" role="alert">{{ session('clean_jean_warning') }}</div>
+@endif
 @php
-    $toastErrors = $errors->all();
-    if (in_array(old('_form_type'), ['pickup', 'schedule'], true)) {
-        $toastErrors = $errors->get('cf-turnstile-response');
+    $footErrors = $errors ?? new \Illuminate\Support\ViewErrorBag;
+    $toastErrors = $footErrors->all();
+    if (in_array(old('_form_type'), ['pickup', 'schedule', 'newsletter'], true)) {
+        $toastErrors = $footErrors->get('cf-turnstile-response');
     }
 @endphp
 @if(!empty($toastErrors))
@@ -25,6 +29,14 @@
     @endif
     <script src="{{ asset('assets/js/'.$script) }}?v={{ file_exists(public_path('assets/js/'.$script)) ? filemtime(public_path('assets/js/'.$script)) : 1 }}" defer></script>
 @endforeach
+@if(session('newsletter_warning') || (old('_form_type') === 'newsletter' && $errors->any()))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('newsletterwidget-2');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+</script>
+@endif
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         if (typeof window.StickySidebar !== 'function') return;
@@ -97,7 +109,7 @@
         }
     });
 </script>
-@if(old('_form_type') === 'schedule' && $errors->any())
+@if(old('_form_type') === 'schedule' && isset($errors) && $errors->any())
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         if (window.jQuery) {

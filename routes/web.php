@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [\App\Http\Controllers\CleanJeanController::class, 'show'])->name('home');
+Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/about', [\App\Http\Controllers\CleanJeanController::class, 'show'])->defaults('slug', 'about-us')->name('about');
 Route::get('/services/accommodation-support', [FrontendController::class, 'accommodation'])->name('services.accommodation');
 Route::get('/services/cleaning', [FrontendController::class, 'cleaning'])->name('services.cleaning');
@@ -38,15 +40,12 @@ try {
 }
 
 $adminAuthBase = $adminLoginPath === 'admin/login' ? 'admin' : $adminLoginPath;
-Route::get('/admin/forgott-password', fn () => redirect()->route('password.request'));
-Route::get('/login', fn () => redirect()->route('login'));
-Route::get('/register', fn () => redirect()->route('register'));
-Route::get('/forgot-password', fn () => redirect()->route('password.request'));
-if ($adminLoginPath !== 'admin/login') {
-    Route::get('/admin/login', fn () => redirect()->route('login'));
-    Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:8,1');
-    if ($adminAuthBase !== 'admin') Route::get('/admin/register', fn () => redirect()->route('register'));
-    if ($adminAuthBase !== 'admin') Route::get('/admin/forgot-password', fn () => redirect()->route('password.request'));
+if ($adminLoginPath === 'admin/login') {
+    Route::get('/login', fn () => redirect()->route('login'));
+    Route::get('/register', fn () => redirect()->route('register'));
+    Route::get('/forgot-password', fn () => redirect()->route('password.request'));
+} else {
+    Route::any('/admin/login', fn () => abort(404));
 }
 
 Route::get("/{$adminLoginPath}", [AuthController::class, 'showLogin'])->name('login');

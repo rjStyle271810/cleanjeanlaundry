@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', ($entry->exists ? $entry->title : 'Add New ' . $postType->singular_label) . ' | ' . $postType->plural_label)
+@section('title', $entry->exists ? $entry->title : 'Add New ' . $postType->singular_label)
 @section('page-title', $entry->exists ? $entry->title : 'Add New ' . $postType->singular_label)
-@if($entry->exists)
-    @section('page-title-actions')
-        <a href="{{ route('admin.cpt.create', $postType->post_type_key) }}" class="btn btn-sm btn-outline-brand">+ Add New {{ $postType->singular_label }}</a>
-    @endsection
-@endif
 
 @section('content')
+@php
+    $publicUrl = ($entry->exists && $postType->publicly_queryable && $entry->status === 'published' && !$entry->isScheduled())
+        ? \App\Support\ContentPermalink::customPostUrl($postType, $entry)
+        : null;
+@endphp
 <form method="POST" action="{{ $entry->exists ? route('admin.cpt.update', [$postType->post_type_key, $entry->id]) : route('admin.cpt.store', $postType->post_type_key) }}">
     @csrf
     @if($entry->exists) @method('PUT') @endif
@@ -16,6 +16,15 @@
     <div class="cms-editor-layout">
         <div data-editor-main="cpt_{{ $postType->post_type_key }}">
             <div class="apex-card mb-3" data-editor-panel="main-content" data-editor-locked="top">
+                @if($publicUrl)
+                    <div class="apex-card-header">
+                        <h2 class="h6 mb-0">Content</h2>
+                        <a class="btn btn-sm btn-outline-brand d-inline-flex align-items-center gap-2" href="{{ $publicUrl }}" target="_blank" rel="noopener">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"/></svg>
+                            View
+                        </a>
+                    </div>
+                @endif
                 <div class="apex-card-body">
                     @if($postType->supportsFeature('title'))
                         <label class="form-label fw-semibold" for="title">Title</label>
@@ -57,11 +66,12 @@
             @endif
 
             @if(($postType->is_public ?? true) && ($postType->publicly_queryable ?? true))
-                <div class="apex-card mt-4">
-                    <div class="apex-card-header">
-                        <h2 class="h6 mb-0 fw-bold">SEO &amp; Social</h2>
+                <div class="apex-card mb-3" data-editor-panel="seo">
+                    <div class="apex-card-header d-flex align-items-center justify-content-between">
+                        <h2 class="h6 mb-0">SEO &amp; Social</h2>
+                        <span class="badge bg-light text-secondary border small">Search &amp; Sharing</span>
                     </div>
-                    <div class="apex-card-body p-4">
+                    <div class="apex-card-body">
                         @include('admin.partials.seo-editor', ['record' => $entry, 'isService' => false, 'slugInMainEditor' => true])
                     </div>
                 </div>
@@ -69,22 +79,34 @@
         </div>
 
         <aside data-editor-sidebar="cpt_{{ $postType->post_type_key }}" data-sticky-sidebar>
-            <div class="apex-card mb-3" data-editor-panel="publish">
-                <div class="apex-card-header d-flex justify-content-between align-items-center">
-                    <h2 class="h6 mb-0">Publish</h2>
+            <div class="apex-card mb-4 shadow-sm border-0" data-editor-panel="publish" style="border-radius: 12px; overflow: hidden;">
+                <div class="apex-card-header d-flex align-items-center justify-content-between py-3 px-4 bg-light border-bottom">
+                    <div class="d-flex align-items-center gap-2">
+                        @if($entry->exists)
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        @else
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        @endif
+                        <h6 class="fw-bold m-0 text-dark">Publish</h6>
+                    </div>
+                    <span class="badge {{ $entry->exists ? ($entry->status === 'published' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning') : 'bg-success-subtle text-success' }} rounded-pill px-2.5 py-1 small fw-bold text-capitalize">
+                        ● {{ $entry->exists ? ($entry->isScheduled() ? 'Scheduled' : $entry->status) : 'Draft' }}
+                    </span>
                 </div>
-                <div class="apex-card-body p-3 d-grid gap-3">
-                    <div>
-                        <label for="status" class="form-label small fw-semibold text-secondary mb-1">Status</label>
-                        <select id="status" name="status" class="form-select form-select-sm">
-                            @foreach(['published' => 'Published', 'draft' => 'Draft'] as $value => $label)
-                                <option value="{{ $value }}" @selected(old('status', $entry->exists ? $entry->status : 'published') === $value)>{{ $label }}</option>
-                            @endforeach
+                <div class="apex-card-body p-4">
+                    <div class="mb-3">
+                        <label for="status" class="form-label small fw-bold text-uppercase text-secondary d-flex align-items-center justify-content-between">
+                            <span>Status</span>
+                            <span class="text-muted fw-normal" style="font-size: 0.72rem;">Visibility</span>
+                        </label>
+                        <select id="status" name="status" class="form-select" style="border-radius: 8px;">
+                            <option value="published" @selected(old('status', $entry->exists ? $entry->status : 'published') === 'published')>{{ $entry->exists ? 'Published' : 'Published (Active)' }}</option>
+                            <option value="draft" @selected(old('status', $entry->exists ? $entry->status : 'published') === 'draft')>Draft</option>
                         </select>
                     </div>
 
                     @if($postType->hierarchical)
-                        <div>
+                        <div class="mb-3">
                             <label for="parent_id" class="form-label small fw-semibold text-secondary mb-1">Parent</label>
                             <select id="parent_id" name="parent_id" class="form-select form-select-sm">
                                 <option value="">None (Top level)</option>
@@ -96,7 +118,7 @@
                     @endif
 
                     @if($postType->supportsFeature('page_attributes'))
-                        <div>
+                        <div class="mb-3">
                             <label for="sort_order" class="form-label small fw-semibold text-secondary mb-1">Display order</label>
                             <input id="sort_order" name="sort_order" type="number" min="0" max="99999" class="form-control form-control-sm" value="{{ old('sort_order', $entry->sort_order ?? 0) }}">
                         </div>
@@ -104,11 +126,23 @@
 
                     @include('admin.partials.publish-dates', ['record' => $entry])
 
-                    <button type="submit" class="btn btn-brand w-100">
-                        {{ ($entry->exists && $entry->status === 'published') ? 'Update' : 'Publish' }}
-                    </button>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-brand py-2.5 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 8px;">
+                            @if($entry->exists)
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span>{{ $entry->status === 'published' ? 'Update' : 'Publish' }}</span>
+                            @else
+                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Publish</span>
+                            @endif
+                        </button>
+                    </div>
                     @if($entry->exists)
-                        @include('admin.partials.publish-trash-action', ['formId' => 'trashCptEntryForm', 'label' => $postType->singular_label])
+                        <div class="border-top pt-3 mt-3 text-center">
+                            @include('admin.partials.publish-trash-action', ['formId' => 'trashCptEntryForm', 'label' => $postType->singular_label])
+                        </div>
+                    @else
+                        <hr class="my-3 border-secondary-subtle">
                     @endif
                 </div>
             </div>

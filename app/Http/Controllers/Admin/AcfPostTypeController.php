@@ -235,7 +235,9 @@ class AcfPostTypeController extends Controller
             'hierarchical' => $request->boolean('hierarchical'),
             'publicly_queryable' => $publiclyQueryable,
             'supports' => $supports,
-            'base_slug' => ($validated['base_slug'] ?? '') !== '' ? $validated['base_slug'] : $validated['post_type_key'],
+            'base_slug' => $urlMode === 'slug_only'
+                ? null
+                : (($validated['base_slug'] ?? '') !== '' ? $validated['base_slug'] : $validated['post_type_key']),
             'url_mode' => $urlMode,
             'is_active' => $request->boolean('is_active'),
         ];

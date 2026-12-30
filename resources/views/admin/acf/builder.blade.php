@@ -1439,8 +1439,19 @@ function acfLocationValueHtml(param, selectedValue) {
         return pts.map(([v, l]) => `<option value="${v}" ${selectedValue === v ? 'selected' : ''}>${l}</option>`).join('');
     }
     if (param === 'template') {
-        const tpls = ['default', 'home', 'about', 'service', 'approach', 'faqs', 'contact', 'privacy'];
-        return tpls.map(t => `<option value="${t}" ${selectedValue === t ? 'selected' : ''}>${t}</option>`).join('');
+        const tpls = [
+            { value: 'default', label: 'Default Template' },
+            { value: 'home', label: 'Home Page Template' },
+            { value: 'about', label: 'About Us Template' },
+            { value: 'services', label: 'Services Archive Template' },
+            { value: 'faqs', label: 'FAQs Template' },
+            { value: 'blog', label: 'Blog Archive Template' },
+            { value: 'contact', label: 'Contact Page Template' },
+            { value: 'wedding', label: 'Wedding Dress Cleaning Template' },
+            { value: 'thank_you', label: 'Thank You Template' },
+            { value: 'areas', label: 'Areas Template' },
+        ];
+        return tpls.map(t => `<option value="${t.value}" ${selectedValue === t.value ? 'selected' : ''}>${t.label}</option>`).join('');
     }
     if (param === 'taxonomy') {
         const taxes = [

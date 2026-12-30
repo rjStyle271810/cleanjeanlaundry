@@ -24,10 +24,31 @@
 @if($icon)
 <link rel="icon" href="{{ $icon->url }}">
 @endif
+@php
+    $cjSiteName = \App\Models\Setting::get('site_name', 'Clean Jean Laundry');
+    $cjCanonical = $canonicalUrl ?? url()->current();
+    $cjCompanyInfo = (array) (\App\Models\AcfFieldValue::cachedOptions()->get('company_information')?->formatted_value ?? []);
+    $cjSchema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'LaundryService',
+        'name' => $cjSiteName,
+        'url' => url('/'),
+        'telephone' => trim((string) ($cjCompanyInfo['phone_number'] ?? $cjCompanyInfo['mobile_number'] ?? '')) ?: null,
+        'email' => trim((string) ($cjCompanyInfo['email_address'] ?? '')) ?: null,
+        'image' => $social['image'] ?? null,
+    ]);
+@endphp
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ $cjSiteName }}">
+<meta property="og:url" content="{{ $cjCanonical }}">
 @if(filled($social['title'] ?? null))<meta property="og:title" content="{{ $social['title'] }}">@endif
 @if(filled($social['description'] ?? null))<meta property="og:description" content="{{ $social['description'] }}">@endif
 @if(filled($social['image'] ?? null))<meta property="og:image" content="{{ $social['image'] }}">@endif
 @if(in_array($social['card'] ?? null, ['summary', 'summary_large_image'], true))<meta name="twitter:card" content="{{ $social['card'] }}">@endif
+@if(filled($social['title'] ?? null))<meta name="twitter:title" content="{{ $social['title'] }}">@endif
+@if(filled($social['description'] ?? null))<meta name="twitter:description" content="{{ $social['description'] }}">@endif
+@if(filled($social['image'] ?? null))<meta name="twitter:image" content="{{ $social['image'] }}">@endif
+<script type="application/ld+json">{!! json_encode($cjSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
 {{-- Critical Layout & Icon Stylesheets --}}
 @foreach([
@@ -58,6 +79,7 @@
 .screen-reader-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .cj-notice{position:fixed;z-index:999999;inset:1rem 1rem auto auto;max-width:min(90vw,30rem);padding:1rem 1.5rem;background:#16563f;color:white;border-radius:.5rem}
 .cj-notice--error{background:#892628}
+.cj-notice--warning{background:#b45309}
 </style>
 
 @if(\App\Models\Setting::get('accessibility_tools_enabled', '1') === '1')

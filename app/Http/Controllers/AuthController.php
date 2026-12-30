@@ -8,6 +8,7 @@ use App\Support\SmtpErrorFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -119,7 +120,7 @@ class AuthController extends Controller
         if ($user && $user->status === 'active') {
             $mailError = $this->dispatchVerificationCode($email);
             if ($mailError !== null) {
-                return back()->withInput()->withErrors(['email' => $mailError]);
+                \Illuminate\Support\Facades\Log::warning('Password reset email failed', ['error' => $mailError]);
             }
         }
 
@@ -162,11 +163,26 @@ class AuthController extends Controller
         ]);
 
         $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+        $attemptKey = 'password_reset_attempts:' . sha1(strtolower($email));
 
         if (!$record || Carbon::parse($record->created_at)->addMinutes(10)->isPast() || !Hash::check($validated['code'], $record->token)) {
+            $attempts = (int) Cache::get($attemptKey, 0) + 1;
+            Cache::put($attemptKey, $attempts, now()->addMinutes(10));
+
+            if ($attempts >= 5) {
+                DB::table('password_reset_tokens')->where('email', $email)->delete();
+                Cache::forget($attemptKey);
+                $request->session()->forget(['password_reset_email', 'password_reset_verified', 'password_reset_sent_at']);
+
+                return redirect()
+                    ->route('password.request')
+                    ->withErrors(['email' => 'Too many invalid verification attempts. Please request a new code.']);
+            }
+
             return back()->withErrors(['code' => 'Invalid or expired verification code.']);
         }
 
+        Cache::forget($attemptKey);
         $request->session()->put('password_reset_verified', true);
 
         return redirect()->route('password.reset');
@@ -187,6 +203,7 @@ class AuthController extends Controller
             }
         }
 
+        Cache::forget('password_reset_attempts:' . sha1(strtolower($email)));
         $request->session()->put('password_reset_sent_at', now()->timestamp);
 
         return redirect()
@@ -231,6 +248,7 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::guard('web')->logout();
+        $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login')->with('success', 'You have been logged out successfully.');

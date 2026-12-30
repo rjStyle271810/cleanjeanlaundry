@@ -1,5 +1,5 @@
 @if ($paginator->hasPages())
-    <nav aria-label="Pagination Navigation" class="pagination-pill-bar">
+    <nav aria-label="Pagination Navigation" class="pagination-pill-bar d-flex justify-content-end w-100">
         <ul class="pagination mb-0">
             {{-- Previous Page Link --}}
             @if ($paginator->onFirstPage())

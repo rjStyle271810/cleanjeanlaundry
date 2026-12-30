@@ -85,6 +85,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
 
     // Inquiries / Leads
     Route::get('/inquiries/export', [InquiryController::class, 'exportCsv'])->name('inquiries.export');
+    Route::post('/inquiries/mark-all-read', [InquiryController::class, 'markAllRead'])->name('inquiries.mark-all-read');
+    Route::post('/inquiries/bulk-action', [InquiryController::class, 'bulkAction'])->name('inquiries.bulk-action');
     Route::post('/inquiries/{id}/restore', [InquiryController::class, 'restore'])->name('inquiries.restore');
     Route::delete('/inquiries/{id}/force-delete', [InquiryController::class, 'forceDelete'])->name('inquiries.force-delete');
     Route::post('/inquiries/empty-trash', [InquiryController::class, 'emptyTrash'])->name('inquiries.empty-trash');
@@ -149,6 +151,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::delete('/{id}', [\App\Http\Controllers\Admin\CustomPostController::class, 'destroy'])->whereNumber('id')->name('destroy');
         Route::post('/{id}/restore', [\App\Http\Controllers\Admin\CustomPostController::class, 'restore'])->whereNumber('id')->name('restore');
         Route::delete('/{id}/force-delete', [\App\Http\Controllers\Admin\CustomPostController::class, 'forceDelete'])->whereNumber('id')->name('force-delete');
+        Route::patch('/{id}/quick-edit', [\App\Http\Controllers\Admin\CustomPostController::class, 'quickEdit'])->whereNumber('id')->name('quick-edit');
+        Route::post('/bulk-action', [\App\Http\Controllers\Admin\CustomPostController::class, 'bulkAction'])->name('bulk-action');
+        Route::post('/empty-trash', [\App\Http\Controllers\Admin\CustomPostController::class, 'emptyTrash'])->name('empty-trash');
 
         Route::get('/tax/{taxonomy}', [\App\Http\Controllers\Admin\CustomPostController::class, 'taxonomyIndex'])->name('taxonomy');
         Route::post('/tax/{taxonomy}', [\App\Http\Controllers\Admin\CustomPostController::class, 'taxonomyStore'])->name('taxonomy.store');

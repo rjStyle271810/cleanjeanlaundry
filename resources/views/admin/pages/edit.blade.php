@@ -48,14 +48,16 @@
                             <span class="text-muted fw-normal" style="font-size: 0.72rem;">Layout</span>
                         </label>
                         <select name="template" id="template" class="form-select" style="border-radius: 8px;">
+                            <option value="default" {{ $page->template === 'default' ? 'selected' : '' }}>Default Template</option>
                             <option value="home" {{ $page->template === 'home' ? 'selected' : '' }}>Home Page Template</option>
                             <option value="about" {{ $page->template === 'about' ? 'selected' : '' }}>About Us Template</option>
-                            <option value="approach" {{ $page->template === 'approach' ? 'selected' : '' }}>Our Approach Template</option>
-                            <option value="contact" {{ $page->template === 'contact' ? 'selected' : '' }}>Contact Page Template</option>
+                            <option value="services" {{ $page->template === 'services' ? 'selected' : '' }}>Services Archive Template</option>
                             <option value="faqs" {{ $page->template === 'faqs' ? 'selected' : '' }}>FAQs Template</option>
-                            <option value="privacy" {{ $page->template === 'privacy' ? 'selected' : '' }}>Privacy / Legal Template</option>
-                            <option value="service" {{ $page->template === 'service' ? 'selected' : '' }}>Service Detail Template</option>
-                            <option value="default" {{ $page->template === 'default' ? 'selected' : '' }}>Standard Default Template</option>
+                            <option value="blog" {{ $page->template === 'blog' ? 'selected' : '' }}>Blog Archive Template</option>
+                            <option value="contact" {{ $page->template === 'contact' ? 'selected' : '' }}>Contact Page Template</option>
+                            <option value="wedding" {{ $page->template === 'wedding' ? 'selected' : '' }}>Wedding Dress Cleaning Template</option>
+                            <option value="thank_you" {{ $page->template === 'thank_you' ? 'selected' : '' }}>Thank You Template</option>
+                            <option value="areas" {{ $page->template === 'areas' ? 'selected' : '' }}>Areas Template</option>
                         </select>
                     </div>
 

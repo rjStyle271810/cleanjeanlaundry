@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Redirect;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -27,23 +28,34 @@ class HandleRedirects
         }
 
         try {
-            if (!Schema::hasTable('redirects')) {
-                return $next($request);
-            }
+            $redirects = Cache::rememberForever(Redirect::CACHE_KEY, function () {
+                if (!Schema::hasTable('redirects')) {
+                    return [];
+                }
 
-            $redirect = Redirect::where('is_active', true)
-                ->where('source_path', $normalized)
-                ->orderBy('sort_order')
-                ->orderBy('id')
-                ->first();
+                return Redirect::where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get(['id', 'source_path', 'target_url', 'status_code'])
+                    ->unique('source_path')
+                    ->keyBy('source_path')
+                    ->map(fn (Redirect $r) => [
+                        'id' => $r->id,
+                        'target_url' => $r->target_url,
+                        'status_code' => $r->status_code,
+                    ])
+                    ->all();
+            });
 
-            if ($redirect && $redirect->target_url !== '') {
-                $targetPath = strtolower(Redirect::normalizeSourcePath($redirect->target_url));
-                $isExternal = preg_match('#^https?://#i', $redirect->target_url);
+            $redirect = $redirects[$normalized] ?? null;
+
+            if ($redirect && $redirect['target_url'] !== '') {
+                $targetPath = strtolower(Redirect::normalizeSourcePath($redirect['target_url']));
+                $isExternal = preg_match('#^https?://#i', $redirect['target_url']);
                 if ($isExternal || $targetPath !== $normalized) {
-                    $redirect->increment('hits');
-                    $status = in_array((int) $redirect->status_code, [301, 302], true) ? (int) $redirect->status_code : 301;
-                    return redirect()->to($redirect->target_url, $status);
+                    Redirect::where('id', $redirect['id'])->increment('hits');
+                    $status = in_array((int) $redirect['status_code'], [301, 302], true) ? (int) $redirect['status_code'] : 301;
+                    return redirect()->to($redirect['target_url'], $status);
                 }
             }
         } catch (\Throwable) {

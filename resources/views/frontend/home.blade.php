@@ -84,7 +84,7 @@
     @endif
     <div class="stack">
       @if(filled($welcomeEyebrow))<p class="eyebrow">{{ $welcomeEyebrow }}</p>@endif
-      @if(filled($welcomeTitle))<h2>{!! $welcomeTitle !!}</h2>@endif
+      @if(filled($welcomeTitle))<h2>{!! \App\Support\RichText::render($welcomeTitle) !!}</h2>@endif
       @if(filled($welcomeContent))<div class="rich-checks">{!! \App\Support\RichText::render($welcomeContent) !!}</div>@endif
       @if(!empty($welcomeBtn['title']))<a class="button secondary" href="{{ $welcomeBtn['url'] ?? '#' }}"@if(!empty($welcomeBtn['target'])) target="{{ $welcomeBtn['target'] }}"@if($welcomeBtn['target'] === '_blank') rel="noopener noreferrer"@endif @endif>{{ $welcomeBtn['title'] }}</a>@endif
     </div>

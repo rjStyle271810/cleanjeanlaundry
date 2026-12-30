@@ -16,7 +16,7 @@
     $selectedSupports = old('supports', (array) ($postType->supports ?? \App\Models\AcfPostType::DEFAULT_SUPPORTS));
     $publiclyQueryable = (bool) old('publicly_queryable', $postType->exists ? $postType->publicly_queryable : true);
     $urlMode = old('url_mode', $postType->url_mode ?? 'post_only');
-    $baseSlug = old('base_slug', $postType->base_slug ?? $postType->post_type_key);
+    $baseSlug = old('base_slug', $urlMode === 'slug_only' ? '' : ($postType->base_slug ?? $postType->post_type_key));
 @endphp
 
 <form method="POST" action="{{ $postType->exists ? route('admin.acf.post-types.update', $postType) : route('admin.acf.post-types.store') }}" id="postTypeForm">
@@ -199,7 +199,7 @@
                             <div class="input-group">
                                 <span class="input-group-text">/</span>
                                 <input type="text" class="form-control font-monospace" id="base_slug" name="base_slug"
-                                       value="{{ $baseSlug }}" placeholder="blog" maxlength="120">
+                                       value="{{ $baseSlug }}" placeholder="{{ $urlMode === 'slug_only' ? '' : 'blog' }}" maxlength="120">
                             </div>
                             <small class="text-muted">Rewrite the URL using this base slug.</small>
                         </div>
@@ -296,6 +296,36 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     baseSlugEl?.addEventListener('input', () => updateUrlPreviews(baseSlugEl.value));
+
+    const urlModeRadios = document.querySelectorAll('input[name="url_mode"]');
+    let lastNonRootBaseSlug = baseSlugEl && baseSlugEl.value.trim() !== ''
+        ? baseSlugEl.value.trim()
+        : (keyEl?.value?.trim() || '');
+
+    const syncUrlModeBaseSlug = () => {
+        const selected = document.querySelector('input[name="url_mode"]:checked')?.value;
+        if (!baseSlugEl) return;
+
+        if (selected === 'slug_only') {
+            if (baseSlugEl.value.trim() !== '') {
+                lastNonRootBaseSlug = baseSlugEl.value.trim();
+            }
+            baseSlugEl.value = '';
+            baseSlugEl.placeholder = '';
+            updateUrlPreviews(keyEl?.value || 'post');
+        } else {
+            baseSlugEl.placeholder = 'blog';
+            if (baseSlugEl.value.trim() === '') {
+                baseSlugEl.value = lastNonRootBaseSlug || keyEl?.value?.trim() || '';
+            }
+            updateUrlPreviews(baseSlugEl.value);
+        }
+    };
+
+    urlModeRadios.forEach(radio => {
+        radio.addEventListener('change', syncUrlModeBaseSlug);
+    });
+    syncUrlModeBaseSlug();
 
     const pqSwitch = document.getElementById('publicly_queryable');
     const taxHint = document.getElementById('taxonomiesLockedHint');

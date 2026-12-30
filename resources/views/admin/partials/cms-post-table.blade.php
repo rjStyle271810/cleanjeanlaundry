@@ -112,8 +112,12 @@
                     $isHome = $module === 'pages' && $entry->slug === 'home';
                     $publicUrl = match (true) {
                         !$entry->isPubliclyAvailable() || $entry->trashed() => null,
-                        in_array($module, ['pages', 'services'], true) => \App\Support\ContentPermalink::url($entry),
-                        $module === 'blog' => route('blog.show', $entry->slug),
+                        in_array($module, ['pages', 'services'], true) => \App\Support\ContentPermalink::isPostTypePublic($module)
+                            ? \App\Support\ContentPermalink::url($entry)
+                            : null,
+                        $module === 'blog' => \App\Support\ContentPermalink::isPostTypePublic('blog')
+                            ? \App\Support\ContentPermalink::blogUrl($entry)
+                            : null,
                         default => null,
                     };
                 @endphp

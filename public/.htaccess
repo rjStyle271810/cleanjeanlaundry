@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Redirect direct /public/ URLs to canonical root URL (prevents duplicate SEO indexing)
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\s+/cleanjeanlaundry_laravel/public/([^\s?]*) [NC]
+    RewriteRule ^ /cleanjeanlaundry_laravel/%1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

@@ -8,7 +8,6 @@ use App\Models\Page;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Faq;
-use App\Models\AcfFieldGroup;
 
 class DashboardController extends Controller
 {
@@ -21,7 +20,6 @@ class DashboardController extends Controller
             'services_count' => Service::count(),
             'faqs_count' => Faq::count(),
             'users_count' => User::count(),
-            'acf_groups_count' => AcfFieldGroup::where('is_active', true)->count(),
         ];
 
         $recentInquiries = Inquiry::latest()->take(6)->get();
@@ -39,8 +37,6 @@ class DashboardController extends Controller
                 fn ($day) => $dailyInquiries->get($week->copy()->addDays($day)->toDateString(), 0)
             ),
         ]);
-        $acfGroups = AcfFieldGroup::withCount('fields')->orderBy('sort_order', 'asc')->take(5)->get();
-
-        return view('admin.dashboard', compact('metrics', 'recentInquiries', 'inquiryActivity', 'acfGroups'));
+        return view('admin.dashboard', compact('metrics', 'recentInquiries', 'inquiryActivity'));
     }
 }

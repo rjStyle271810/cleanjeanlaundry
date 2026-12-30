@@ -23,6 +23,7 @@ class CustomPostEntry extends Model
         'excerpt',
         'content',
         'image',
+        'banner_image',
         'categories',
         'status',
         'published_at',

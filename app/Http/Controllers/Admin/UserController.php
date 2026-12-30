@@ -114,9 +114,7 @@ class UserController extends Controller
                 ->with('success', 'Module access permissions updated for "' . ($user->display_name ?? $user->name) . '".');
         }
 
-        $allowedRoles = $user->role === 'subscriber'
-            ? 'superadmin,admin,editor'
-            : 'superadmin,admin,editor';
+        $allowedRoles = 'superadmin,admin,editor';
 
         $validated = $request->validate([
             'first_name' => 'required_without:name|nullable|string|max:120',
@@ -156,6 +154,11 @@ class UserController extends Controller
         $data['display_name'] = trim((string) ($validated['display_name'] ?? '')) ?: $fullName;
         if (!empty($validated['new_password'])) {
             $data['password'] = Hash::make($validated['new_password']);
+        }
+
+        if ($user->id === $request->user()?->id) {
+            $data['role'] = $user->role;
+            $data['status'] = $user->status;
         }
 
         $user->update($data);

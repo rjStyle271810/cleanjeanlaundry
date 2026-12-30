@@ -4,10 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class AcfFieldValue extends Model
 {
     use HasFactory;
+
+    public const OPTIONS_CACHE_KEY = 'acf.options.all';
 
     protected $fillable = [
         'entity_type',
@@ -16,6 +20,37 @@ class AcfFieldValue extends Model
         'field_id',
         'value',
     ];
+
+    protected static function booted(): void
+    {
+        $invalidate = static function (self $record): void {
+            if ($record->entity_type === 'option') {
+                Cache::forget(self::OPTIONS_CACHE_KEY);
+            }
+        };
+
+        static::saved($invalidate);
+        static::deleted($invalidate);
+    }
+
+    public static function cachedOptions(): Collection
+    {
+        try {
+            return Cache::rememberForever(self::OPTIONS_CACHE_KEY, function () {
+                return static::where('entity_type', 'option')
+                    ->where('entity_id', 0)
+                    ->with('field.subFields')
+                    ->get()
+                    ->keyBy('field_name');
+            });
+        } catch (\Throwable) {
+            return static::where('entity_type', 'option')
+                ->where('entity_id', 0)
+                ->with('field.subFields')
+                ->get()
+                ->keyBy('field_name');
+        }
+    }
 
     public function field()
     {

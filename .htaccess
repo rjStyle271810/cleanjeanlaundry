@@ -9,8 +9,8 @@ Options -Indexes -MultiViews
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteRule ^\.|^(?:app|bootstrap|config|data|database|docs|html|resources|routes|storage|tests)(?:/|$) - [F,NC,L]
-    RewriteRule ^(?:composer\.(?:json|lock)|artisan|package\.json)(?:/|$) - [F,NC,L]
+    RewriteRule ^\.|^(?:app|bootstrap|config|data|database|docs|html|resources|routes|sql-backup|storage|tests)(?:/|$) - [F,NC,L]
+    RewriteRule ^(?:composer\.(?:json|lock)|artisan|package\.json)|.*\.(?:sql|bak|env|log)$ - [F,NC,L]
     RewriteRule ^(?:public/)?uploads/.*\.(?:php[0-9]*|phtml|phar|cgi|pl|exe)(?:[./]|$) - [F,NC,L]
 
     RewriteRule ^public/ - [L]

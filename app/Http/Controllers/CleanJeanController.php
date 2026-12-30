@@ -13,7 +13,6 @@ class CleanJeanController extends Controller
         'pickup' => 'Pickup Request',
         'schedule' => 'Schedule a Service',
         'newsletter' => 'Newsletter',
-        'comment' => 'Blog Comment',
     ];
 
     public function show(Request $request, string $slug = 'home')
@@ -35,6 +34,7 @@ class CleanJeanController extends Controller
         }
 
         if (\App\Support\ContentPermalink::isPostTypePublic('blog')
+            && \App\Support\ContentPermalink::urlMode('blog') === 'slug_only'
             && ($post = SectionPost::published('blog')->where('slug', $slug)->first())) {
             return $this->renderContent($post);
         }
@@ -50,17 +50,19 @@ class CleanJeanController extends Controller
 
     public function service(string $slug)
     {
-        abort_unless(\App\Support\ContentPermalink::isPostTypePublic('services'), 404);
-        return $this->renderContent(Service::published()->where('slug', $slug)->firstOrFail());
+        abort(404);
     }
 
     public function serviceEntry(string $path)
     {
         abort_unless(\App\Support\ContentPermalink::isPostTypePublic('services'), 404);
+        $urlMode = \App\Support\ContentPermalink::urlMode('services');
         $slug = basename(trim($path, '/'));
-        $entry = Service::published()->where('slug', $slug)->first();
-        if ($entry) {
-            return $this->renderContent($entry);
+        if ($urlMode !== 'slug_only') {
+            $entry = Service::published()->where('slug', $slug)->first();
+            if ($entry) {
+                return $this->renderContent($entry);
+            }
         }
         $category = Term::where('taxonomy', 'service_category')->where('slug', $slug)->first();
         if ($category) {
@@ -72,11 +74,13 @@ class CleanJeanController extends Controller
     public function blogEntry(string $path)
     {
         abort_unless(\App\Support\ContentPermalink::isPostTypePublic('blog'), 404);
-        $entry = SectionPost::published('blog')->where('slug', basename($path))->first();
-        if ($entry) {
-            return $this->renderContent($entry);
+        if (\App\Support\ContentPermalink::urlMode('blog') !== 'slug_only') {
+            $entry = SectionPost::published('blog')->where('slug', basename($path))->first();
+            if ($entry) {
+                return $this->renderContent($entry);
+            }
         }
-        return app(FrontendController::class)->resolveBlogPath($path);
+        return app(FrontendController::class)->resolveBlogPath(request(), $path);
     }
 
     private function renderContent(Page|Service|SectionPost|CustomPostEntry $page)
@@ -87,24 +91,38 @@ class CleanJeanController extends Controller
             $page instanceof CustomPostEntry => 'custom',
             default => 'pages',
         };
+        $expectedTemplates = [
+            'home' => 'home',
+            'about-us' => 'about',
+            'services' => 'services',
+            'faq' => 'faqs',
+            'blog' => 'blog',
+            'contact-us' => 'contact',
+            'wedding-dress-cleaning' => 'wedding',
+            'thank-you' => 'thank_you',
+            'areas' => 'areas',
+        ];
+        $templateMap = [
+            'home' => 'theme.pages.home',
+            'about' => 'theme.pages.about',
+            'services' => 'theme.pages.services',
+            'faqs' => 'theme.pages.faq',
+            'blog' => 'theme.pages.blog',
+            'contact' => 'theme.pages.contact',
+            'wedding' => 'theme.pages.wedding',
+            'thank_you' => 'theme.thank-you',
+            'areas' => 'theme.pages.areas',
+            'default' => 'theme.pages.privacy',
+        ];
         $viewName = match (true) {
             $page instanceof Service => 'theme.pages.service-single',
             $page instanceof SectionPost => 'theme.pages.blog-single',
-            $page instanceof Page => match ($page->slug) {
-                'home' => 'theme.pages.home',
-                'about-us' => 'theme.pages.about',
-                'services' => 'theme.pages.services',
-                'faq' => 'theme.pages.faq',
-                'blog' => 'theme.pages.blog',
-                'contact-us' => 'theme.pages.contact',
-                'privacy-policy' => 'theme.pages.privacy',
-                default => null,
-            },
-            default => null,
+            $page instanceof CustomPostEntry => $page->getTable() === 'cpt_areas' ? 'theme.pages.area-single' : 'theme.pages.privacy',
+            $page instanceof Page => (isset($expectedTemplates[$page->slug]) && $page->template !== $expectedTemplates[$page->slug])
+                ? 'theme.pages.wrong-template'
+                : ($templateMap[$page->template ?? 'default'] ?? 'theme.pages.wrong-template'),
+            default => 'theme.pages.privacy',
         };
-        if ($viewName === null) {
-            return $this->renderShell($page);
-        }
 
         $html = implode(' ', [
             '%%CJ_HOME_HERO_SLIDES%%', '%%CJ_HOME_ABOUT%%', '%%CJ_HOME_SERVICES%%',
@@ -119,9 +137,14 @@ class CleanJeanController extends Controller
             'class="inner-banner"',
         ]);
 
-        $options = AcfFieldValue::where('entity_type', 'option')->where('entity_id', 0)
-            ->with('field.subFields')->get()->keyBy('field_name');
-        $values = $page->customFieldValues()->with('field.subFields')->get()->keyBy('field_name');
+        $options = AcfFieldValue::cachedOptions();
+        $values = ($page instanceof CustomPostEntry
+            ? AcfFieldValue::where('entity_type', $page->getAcfEntityType())
+                ->where('entity_id', $page->id)
+                ->with('field.subFields')
+                ->get()
+            : $page->customFieldValues()->with('field.subFields')->get()
+        )->keyBy('field_name');
         $fields = $values->union($options);
         $resolved = [];
         $imageIds = [];
@@ -201,6 +224,9 @@ class CleanJeanController extends Controller
             $moduleKey = $page instanceof CustomPostEntry ? 'cpt_' . $page->post_type : $type;
             $showBannerContent = Setting::get("module_banner_content_{$moduleKey}", '0') === '1';
 
+            $pagesWithBodyH1 = ['theme.pages.blog-single', 'theme.pages.service-single'];
+            $useBannerH1 = !in_array($viewName, $pagesWithBodyH1, true);
+
             if ($showBannerContent) {
                 $ib = (array) ($resolved['inner_banner'] ?? []);
                 $customBannerTitle = trim((string) ($ib['title'] ?? ''));
@@ -208,7 +234,8 @@ class CleanJeanController extends Controller
                 $bannerContent = (string) ($ib['content'] ?? '');
 
                 if ($bannerTitleText !== '') {
-                    $bannerInner .= '<div class="heading">' . e($bannerTitleText) . '</div>';
+                    $headingTag = $useBannerH1 ? 'h1' : 'div';
+                    $bannerInner .= '<' . $headingTag . ' class="heading">' . e($bannerTitleText) . '</' . $headingTag . '>';
                 }
                 if (trim(strip_tags($bannerContent)) !== '') {
                     $bannerInner .= '<div class="banner-content mt-2">' . \App\Support\RichText::render($bannerContent) . '</div>';
@@ -275,8 +302,10 @@ class CleanJeanController extends Controller
             '%%CJ_FOOT%%' => view('theme.foot')->render(),
             '%%CJ_ACTION_search%%' => e(route('home')),
         ];
+        $menuNames = [];
         foreach (['header' => ['header-menu-list', 'menu'], 'footer_quick' => ['primary-menu-list', 'quick-links'], 'footer_services' => ['sevice-menu-list', 'sevice-links']] as $location => [$id, $class]) {
             $menu = Menu::byLocation($location);
+            $menuNames[$location] = $menu?->name;
             $tokens['%%CJ_MENU_' . $location . '%%'] = $menu ? view('theme.menu', [
                 'rows' => $menu->items()->get()->groupBy('parent_id'), 'id' => $id, 'class' => $class,
                 'parent' => null, 'resolve' => $this->link(...),
@@ -287,7 +316,9 @@ class CleanJeanController extends Controller
             $tokens['%%CJ_MENU_header%%'],
             $tokens['%%CJ_MENU_footer_quick%%'],
             $tokens['%%CJ_MENU_footer_services%%'],
-            $options
+            $options,
+            $menuNames['footer_quick'] ?? null,
+            $menuNames['footer_services'] ?? null
         );
         $html = preg_replace('~<header\b[^>]*id=["\']masthead["\'][^>]*>.*?</header>~is', $chrome['header'], $html, 1);
         $html = preg_replace('~<footer\b[^>]*class=["\'][^"\']*main-footer[^"\']*["\'][^>]*>.*?</footer>~is', $chrome['footer'], $html, 1);
@@ -524,7 +555,7 @@ class CleanJeanController extends Controller
             $tokens['%%CJ_FAQ_PAGE_HEADER%%'] = $fpHtml;
         }
         if (str_contains($html, '%%CJ_PRIVACY_CONTENT%%')) {
-            $ppTitle = trim((string) ($resolved['privacy_page']['title'] ?? $page->title));
+            $ppTitle = trim((string) ($resolved['default_page']['title'] ?? $resolved['privacy_page']['title'] ?? $page->title));
             $ppHtml = '<section class="defaultpage section"><div class="container">';
             if ($ppTitle !== '') $ppHtml .= '<div class="sm_content"><h1 class="heading">' . e($ppTitle) . '</h1></div>';
             if (filled($page->content ?? null)) $ppHtml .= '<div class="editor-text">' . \App\Support\RichText::render($page->content) . '</div>';
@@ -668,14 +699,52 @@ class CleanJeanController extends Controller
             }
         }
 
+        $areas = null;
+        $areaType = null;
+        if ($viewName === 'theme.pages.areas') {
+            $areaType = AcfPostType::where('post_type_key', 'areas')->where('is_active', true)->first();
+            if ($areaType) {
+                $areasQuery = CustomPostEntry::queryForType($areaType)->published();
+                \App\Support\ModuleOrdering::applyFrontendOrder($areasQuery, $areaType->tableName());
+                $areas = $areasQuery->paginate(12)->withQueryString();
+                $areaIds = $areas->pluck('id')->all();
+                $areaAddresses = AcfFieldValue::where('entity_type', $areaType->tableName())
+                    ->whereIn('entity_id', $areaIds)
+                    ->where('field_name', 'area_address')
+                    ->pluck('value', 'entity_id');
+                $areaMedia = Media::whereIn('path', $areas->pluck('image')->filter())->get()->keyBy('path');
+                $areas->getCollection()->transform(function ($item) use ($areaType, $areaAddresses, $areaMedia) {
+                    $item->area_address = (string) ($areaAddresses->get($item->id) ?? '');
+                    $m = $item->image ? $areaMedia->get($item->image) : null;
+                    $item->area_image_url = $m?->url ?? $this->resolveBannerImageUrl($item->image);
+                    $item->area_image_alt = $m?->alt_text ?: $item->title;
+                    $item->area_url = url($areaType->effectiveBaseSlug() . '/' . $item->slug);
+                    return $item;
+                });
+            }
+        }
+
+        $areaImage = null;
+        $areaBannerUrl = null;
+        if ($viewName === 'theme.pages.area-single') {
+            $areaImage = $page->image ? Media::where('path', $page->image)->first() : null;
+            $areaBannerUrl = $this->resolveBannerImageUrl($page->banner_image ?? null);
+        }
+
         $servicesLabel = AcfPostType::where('post_type_key', 'services')->value('plural_label') ?: 'Services';
         $blogLabel = AcfPostType::where('post_type_key', 'blog')->value('plural_label') ?: 'Blog';
-        $bodyClass = $viewName === 'theme.pages.home'
-            ? 'home rj-home rj-custom-logo rj-theme-clean_jean'
-            : 'rj-singular rj-custom-logo rj-theme-clean_jean';
+        $bodyClass = match ($viewName) {
+            'theme.pages.home' => 'home rj-home rj-custom-logo rj-theme-clean_jean',
+            'theme.pages.area-single' => 'single-area rj-singular rj-custom-logo rj-theme-clean_jean',
+            default => 'rj-singular rj-custom-logo rj-theme-clean_jean',
+        };
 
         return view($viewName, [
             'page' => $page,
+            'areas' => $areas,
+            'areaType' => $areaType,
+            'areaImage' => $areaImage,
+            'areaBannerUrl' => $areaBannerUrl,
             'metaTitle' => $metaTitle,
             'metaDescription' => $metaDescription,
             'headHtml' => $tokens['%%CJ_HEAD%%'],
@@ -729,6 +798,7 @@ class CleanJeanController extends Controller
     public function customEntry(string $type, string $slug)
     {
         $postType = AcfPostType::where('post_type_key', $type)->where('is_active', true)->where('publicly_queryable', true)->firstOrFail();
+        abort_if($postType->url_mode === 'slug_only', 404);
         $entry = CustomPostEntry::queryForType($postType)->published()->where('slug', $slug)->firstOrFail();
 
         return $this->renderContent($entry);
@@ -736,6 +806,10 @@ class CleanJeanController extends Controller
 
     private function customEntryUrl(AcfPostType $type, CustomPostEntry $entry, Term $term): string
     {
+        if ($type->url_mode === 'slug_only') {
+            return url($entry->slug);
+        }
+
         $pieces = match ($type->url_mode) {
             'cat_subcat_post' => array_filter([$term->parent?->slug, $term->slug, $entry->slug]),
             'cat_post' => [$term->slug, $entry->slug],
@@ -777,93 +851,25 @@ class CleanJeanController extends Controller
 
     public function errorChrome(): array
     {
-        $logoPath = Setting::get('website_logo');
-        $logo = $logoPath ? Media::where('path', $logoPath)->first() : null;
-        $title = Setting::get('site_name', 'Clean Jean Laundry');
-        $brand = $logo
-            ? '<img class="custom-logo" width="145" height="82" src="' . e($logo->url) . '" alt="' . e($logo->alt_text ?: $logo->title) . '">'
-            : e($title);
-        $iconPath = Setting::get('site_icon');
-        $icon = $iconPath ? Media::where('path', $iconPath)->first() : null;
-        $logoHtml = '<a class="custom-logo-link" href="' . e(route('home')) . '">' . $brand . '</a>';
-
-        $menuHtml = [];
-        foreach ([
-            'header' => ['header-menu-list', 'menu'],
-            'footer_quick' => ['primary-menu-list', 'quick-links'],
-            'footer_services' => ['sevice-menu-list', 'sevice-links'],
-        ] as $location => [$id, $class]) {
-            $menu = Menu::byLocation($location);
-            $menuHtml[$location] = $menu ? view('theme.menu', [
-                'rows' => $menu->items()->get()->groupBy('parent_id'),
-                'id' => $id,
-                'class' => $class,
-                'parent' => null,
-                'resolve' => $this->link(...),
-            ])->render() : '';
-        }
-
-        $options = AcfFieldValue::where('entity_type', 'option')->where('entity_id', 0)
-            ->whereIn('field_name', ['header_section', 'company_information', 'social_section', 'newsletter_section'])
-            ->get()->keyBy('field_name');
-
-        $chrome = $this->renderDynamicChrome(
-            $logoHtml,
-            $menuHtml['header'],
-            $menuHtml['footer_quick'],
-            $menuHtml['footer_services'],
-            $options
-        );
-
-        return [
-            'siteName' => $title,
-            'icon' => $icon,
-            'headerHtml' => $chrome['header'],
-            'footerHtml' => $chrome['footer'],
-        ];
+        return \App\Support\ThemeChrome::buildChrome();
     }
 
-    private function renderDynamicChrome(string $logoHtml, string $headerMenuHtml, string $footerQuickHtml, string $footerServicesHtml, $options): array
+    private function renderDynamicChrome(
+        string $logoHtml,
+        string $headerMenuHtml,
+        string $footerQuickHtml,
+        string $footerServicesHtml,
+        $options,
+        ?string $footerQuickTitle = null,
+        ?string $footerServicesTitle = null
+    ): array
     {
-        $headerSection = (array) ($options->get('header_section')?->formatted_value ?? []);
-        $companyInfo = (array) ($options->get('company_information')?->formatted_value ?? []);
-        $socialSection = (array) ($options->get('social_section')?->formatted_value ?? []);
-        $socialFollow = (array) ($socialSection['social_follow'] ?? []);
-        $newsletterSection = (array) ($options->get('newsletter_section')?->formatted_value ?? []);
-
-        return [
-            'header' => view('theme.header', [
-                'logoHtml' => $logoHtml,
-                'headerMenuHtml' => $headerMenuHtml,
-                'headerSection' => $headerSection,
-                'resolveLink' => $this->link(...),
-            ])->render(),
-            'footer' => view('theme.footer', [
-                'companyInfo' => $companyInfo,
-                'socialFollow' => $socialFollow,
-                'newsletterSection' => $newsletterSection,
-                'footerQuickHtml' => $footerQuickHtml,
-                'footerServicesHtml' => $footerServicesHtml,
-            ])->render(),
-        ];
+        return \App\Support\ThemeChrome::renderDynamicChrome($logoHtml, $headerMenuHtml, $footerQuickHtml, $footerServicesHtml, $options, $footerQuickTitle, $footerServicesTitle);
     }
 
     private function resolveBannerImageUrl(mixed $value): ?string
     {
-        if (blank($value)) {
-            return null;
-        }
-        if (ctype_digit((string) $value)) {
-            return Media::find((int) $value)?->url;
-        }
-        $str = trim((string) $value);
-        if ($str === '') {
-            return null;
-        }
-        if (str_starts_with($str, 'http://') || str_starts_with($str, 'https://') || str_starts_with($str, '/')) {
-            return $str;
-        }
-        return asset($str);
+        return \App\Support\ThemeChrome::resolveBannerImageUrl($value);
     }
 
     private function renderShell(Page|Service|SectionPost|CustomPostEntry $page)
@@ -875,20 +881,30 @@ class CleanJeanController extends Controller
     public function thankYou()
     {
         $page = Page::published()->where('slug', 'thank-you')->firstOrFail();
+        if ($page->template !== 'thank_you') {
+            return $this->renderContent($page);
+        }
+
         $fields = $page->customFieldValues()->with('field')->get()->keyBy('field_name');
         $ty = (array) ($fields->get('thank_you')?->formatted_value ?? []);
         $val = fn (string $key, string $default = '') => (string) (filled($ty[$key] ?? null) ? $ty[$key] : $default);
 
-        $eyebrow = $val('eyebrow', 'Submission Received');
+        $eyebrow = $val('eyebrow');
         $thankYouTitle = $val('title', $page->title ?: 'Thank You!');
-        $message = $val('message', 'Thank you for contacting Clean Jean Laundry. We have received your submission and will get back to you shortly.');
-        $note = $val('note', '');
+        $message = (string) ($page->content ?? '');
+        $note = $val('note');
         $imgId = $val('image');
         $thankYouImage = ctype_digit($imgId) ? Media::find((int) $imgId) : null;
-        $btnLabel = $val('button_label', 'Back to Home');
-        $btnUrl = $this->link($val('button_url', '/')) ?: route('home');
-        $secLabel = $val('secondary_label', '');
-        $secUrl = $this->link($val('secondary_url', '/services')) ?: route('services.index');
+
+        $primaryBtn = is_array($ty['primary_button'] ?? null) ? $ty['primary_button'] : [];
+        $btnLabel = trim((string) ($primaryBtn['title'] ?? ($ty['button_label'] ?? '')));
+        $btnUrl = $this->link($primaryBtn['url'] ?? ($ty['button_url'] ?? ''));
+        $btnTarget = ($primaryBtn['target'] ?? '_self') === '_blank' ? '_blank' : '_self';
+
+        $secondaryBtn = is_array($ty['secondary_button'] ?? null) ? $ty['secondary_button'] : [];
+        $secLabel = trim((string) ($secondaryBtn['title'] ?? ($ty['secondary_label'] ?? '')));
+        $secUrl = $this->link($secondaryBtn['url'] ?? ($ty['secondary_url'] ?? ''));
+        $secTarget = ($secondaryBtn['target'] ?? '_self') === '_blank' ? '_blank' : '_self';
 
         $logoPath = Setting::get('website_logo');
         $logo = $logoPath ? Media::where('path', $logoPath)->first() : null;
@@ -898,15 +914,13 @@ class CleanJeanController extends Controller
             : e($title);
         $iconPath = Setting::get('site_icon');
         $icon = $iconPath ? Media::where('path', $iconPath)->first() : null;
-        $tyOptions = AcfFieldValue::where('entity_type', 'option')->where('entity_id', 0)
-            ->whereIn('field_name', ['header_section', 'company_information', 'social_section', 'default_seo', 'newsletter_section'])
-            ->get()->keyBy('field_name');
+        $tyOptions = AcfFieldValue::cachedOptions();
         $seo = (array) ($tyOptions->get('default_seo')?->formatted_value ?? []);
         $defaultSeoImg = $this->resolveBannerImageUrl($seo['default_og_image'] ?? null);
         $defaultSeoCard = $seo['default_twitter_card'] ?? 'summary_large_image';
         $social = [
             'title' => $page->og_title ?: ($page->meta_title ?: $thankYouTitle),
-            'description' => $page->og_description ?: ($page->meta_description ?: $message),
+            'description' => $page->og_description ?: ($page->meta_description ?: strip_tags($message)),
             'image' => $page->og_image ? $this->resolveBannerImageUrl($page->og_image) : $defaultSeoImg,
             'card' => $page->twitter_card ?: $defaultSeoCard,
         ];
@@ -916,20 +930,23 @@ class CleanJeanController extends Controller
 
         $logoHtml = '<a class="custom-logo-link" href="' . e(route('home')) . '">' . $brand . '</a>';
         $menuHtml = [];
+        $menuNames = [];
         foreach (['header' => ['header-menu-list', 'menu'], 'footer_quick' => ['primary-menu-list', 'quick-links'], 'footer_services' => ['sevice-menu-list', 'sevice-links']] as $location => [$id, $class]) {
             $menu = Menu::byLocation($location);
+            $menuNames[$location] = $menu?->name;
             $menuHtml[$location] = $menu ? view('theme.menu', [
                 'rows' => $menu->items()->get()->groupBy('parent_id'), 'id' => $id, 'class' => $class,
                 'parent' => null, 'resolve' => $this->link(...),
             ])->render() : '';
         }
-        $chrome = $this->renderDynamicChrome($logoHtml, $menuHtml['header'], $menuHtml['footer_quick'], $menuHtml['footer_services'], $tyOptions);
+        $chrome = $this->renderDynamicChrome($logoHtml, $menuHtml['header'], $menuHtml['footer_quick'], $menuHtml['footer_services'], $tyOptions, $menuNames['footer_quick'] ?? null, $menuNames['footer_services'] ?? null);
         $headerHtml = $chrome['header'];
         $footerHtml = $chrome['footer'];
 
         return view('theme.thank-you', compact(
             'page', 'eyebrow', 'thankYouTitle', 'message', 'note', 'thankYouImage',
-            'btnLabel', 'btnUrl', 'secLabel', 'secUrl', 'icon', 'social', 'headerHtml', 'footerHtml',
+            'btnLabel', 'btnUrl', 'btnTarget', 'secLabel', 'secUrl', 'secTarget',
+            'icon', 'social', 'headerHtml', 'footerHtml',
             'pageIndex', 'metaKeywords', 'canonicalUrl'
         ));
     }
@@ -943,7 +960,7 @@ class CleanJeanController extends Controller
             ]);
         }
         $rules = match ($form) {
-            'newsletter' => ['nn' => 'nullable|string|max:160', 'ne' => 'required|email|max:190'],
+            'newsletter' => ['nn' => 'required|string|max:160', 'ne' => 'required|email|max:190'],
             'comment' => ['comment' => 'required|string|max:5000', 'author' => 'nullable|string|max:160', 'email' => 'nullable|email|max:190', 'url' => 'nullable|url:http,https|max:300'],
             default => [
                 'first-name' => 'required|string|max:80', 'last-name' => 'required|string|max:80',
@@ -952,6 +969,18 @@ class CleanJeanController extends Controller
             ],
         };
         $data = $request->validate($rules);
+        if ($form === 'newsletter') {
+            $alreadySubscribed = Inquiry::withoutTrashed()
+                ->where('service', self::FORMS['newsletter'])
+                ->whereRaw('LOWER(email) = ?', [strtolower(trim((string) $data['ne']))])
+                ->exists();
+            if ($alreadySubscribed) {
+                $backUrl = strtok((string) url()->previous(), '#') ?: url('/');
+                return redirect()->to($backUrl . '#newsletterwidget-2')
+                    ->withInput()
+                    ->with('newsletter_warning', 'You are already a newsletter member.');
+            }
+        }
         $labelMap = [
             'nn' => 'Name',
             'ne' => 'Email',
@@ -987,34 +1016,12 @@ class CleanJeanController extends Controller
 
     private function resolveCanonicalUrl(?string $customCanonical): string
     {
-        $base = filled($customCanonical) ? trim((string) $customCanonical) : url()->current();
-        $pageNum = request()->integer('page', 1);
-        if ($pageNum > 1) {
-            $sep = str_contains($base, '?') ? '&' : '?';
-            return str_contains($base, 'page=') ? $base : ($base . $sep . 'page=' . $pageNum);
-        }
-        return $base;
+        return \App\Support\ThemeChrome::resolveCanonicalUrl($customCanonical);
     }
 
     private function link(?string $link): string
     {
-        $link = trim((string) $link);
-        if ($link === '' || preg_match('/[\x00-\x20\\\\]/', $link)) {
-            return '';
-        }
-        if (str_starts_with($link, '#')) {
-            return $link;
-        }
-        $link = preg_replace('~^https?://(?:www\.)?cleanjeanlaundry\.ie(?=/|$)~i', '', $link);
-        $appUrl = rtrim(url('/'), '/');
-        if (str_starts_with($link, $appUrl . '/')) {
-            return $link;
-        }
-        if ($link === '' || (str_starts_with($link, '/') && !str_starts_with($link, '//'))) {
-            $link = preg_replace('~^/wp-content/uploads/~', '/uploads/clean-jean/', $link);
-            return url($link);
-        }
-        return preg_match('~^(?:https?://|mailto:|tel:)~i', $link) ? $link : '';
+        return \App\Support\ThemeChrome::resolveLink($link);
     }
 }
 

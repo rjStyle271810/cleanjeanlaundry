@@ -115,7 +115,14 @@ class ContentPermalink
 
     public static function urlMode(string $module): string
     {
-        $mode = Setting::get("{$module}_url_mode", 'post_only');
+        $mode = null;
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('acf_post_types')) {
+                $mode = \App\Models\AcfPostType::where('post_type_key', $module)->value('url_mode');
+            }
+        } catch (\Throwable) {
+        }
+        $mode = $mode ?: Setting::get("{$module}_url_mode", 'post_only');
         if ($mode === 'slug_only') {
             return 'slug_only';
         }

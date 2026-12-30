@@ -20,31 +20,6 @@ class FrontendController extends Controller
         ];
     }
 
-    public function home()
-    {
-        $data = $this->getCommonData();
-        $page = Page::published()->where('slug', 'home')->first();
-        $services = Service::published()->where('is_trending', true)->get();
-        $banners = SectionPost::published('banners')->get();
-        $bannerImages = \App\Models\Media::whereIn('path', $banners->pluck('image')->filter()->unique())->get()->keyBy('path');
-        $testimonials = SectionPost::published('testimonials')->where('is_trending', true)->get();
-        $faqs = Faq::published()->where('is_trending', true)->take(5)->get();
-
-        return view('frontend.home', compact('data', 'page', 'services', 'banners', 'bannerImages', 'testimonials', 'faqs'));
-    }
-
-    public function about()
-    {
-        abort_unless(ContentPermalink::isModuleEnabled('pages'), 404);
-        $data = $this->getCommonData();
-        $page = Page::where('original_slug', 'about')->first() ?? Page::where('slug', 'about')->first();
-        abort_if(!$page || !$page->isPubliclyAvailable(), 404);
-        if ($page->slug !== 'about') {
-            return redirect()->to(ContentPermalink::url($page), 301);
-        }
-        return view('frontend.about', compact('data', 'page'));
-    }
-
     public function accommodation()
     {
         abort_unless(ContentPermalink::isModuleEnabled('services'), 404);
@@ -81,43 +56,6 @@ class FrontendController extends Controller
             return redirect()->to(ContentPermalink::url($page), 301);
         }
         return view('frontend.approach', compact('data', 'page'));
-    }
-
-    public function faqs()
-    {
-        abort_unless(ContentPermalink::isModuleEnabled('faqs'), 404);
-        $data = $this->getCommonData();
-        $faqs = Faq::published()->get();
-        $page = Page::where('original_slug', 'faqs')->first() ?? Page::where('slug', 'faqs')->first();
-        abort_if($page && !$page->isPubliclyAvailable(), 404);
-        if ($page && $page->slug !== 'faqs') {
-            return redirect()->to(ContentPermalink::url($page), 301);
-        }
-        return view('frontend.faqs', compact('data', 'faqs', 'page'));
-    }
-
-    public function contact()
-    {
-        abort_unless(ContentPermalink::isModuleEnabled('pages'), 404);
-        $data = $this->getCommonData();
-        $page = Page::where('original_slug', 'contact')->first() ?? Page::where('slug', 'contact')->first();
-        abort_if(!$page || !$page->isPubliclyAvailable(), 404);
-        if ($page->slug !== 'contact') {
-            return redirect()->to(ContentPermalink::url($page), 301);
-        }
-        return view('frontend.contact', compact('data', 'page'));
-    }
-
-    public function privacy()
-    {
-        abort_unless(ContentPermalink::isModuleEnabled('pages'), 404);
-        $data = $this->getCommonData();
-        $page = Page::where('original_slug', 'privacy')->first() ?? Page::where('slug', 'privacy')->first();
-        abort_if(!$page || !$page->isPubliclyAvailable(), 404);
-        if ($page->slug !== 'privacy') {
-            return redirect()->to(ContentPermalink::url($page), 301);
-        }
-        return view('frontend.privacy', compact('data', 'page'));
     }
 
     public function customPage(string $slug)
@@ -162,7 +100,9 @@ class FrontendController extends Controller
         $segments = array_values(array_filter([$p1, $p2, $p3], fn ($s) => $s !== null && $s !== ''));
         $postSlug = end($segments);
 
-        if ($postType->url_mode === 'post_only' && count($segments) !== 1) {
+        if ($postType->url_mode === 'slug_only') {
+            abort(404);
+        } elseif ($postType->url_mode === 'post_only' && count($segments) !== 1) {
             abort(404);
         } elseif ($postType->url_mode === 'cat_post' && count($segments) !== 2) {
             abort(404);
@@ -174,6 +114,10 @@ class FrontendController extends Controller
             ->published()
             ->where('slug', $postSlug)
             ->firstOrFail();
+
+        if ($postType->post_type_key === 'areas') {
+            return app(CleanJeanController::class)->customEntry($postType->post_type_key, $entry->slug);
+        }
 
         $data = $this->getCommonData();
 
@@ -235,6 +179,8 @@ class FrontendController extends Controller
             return $this->services($request, $categoryTerm);
         }
 
+        abort_if($urlMode === 'slug_only', 404);
+
         // 2. Otherwise must be <cat>[/<subcat>...]/<post-slug>
         abort_if(count($segments) < 2, 404);
         abort_if($urlMode === 'cat_post' && count($segments) > 2, 404);
@@ -293,6 +239,8 @@ class FrontendController extends Controller
 
             return view('frontend.blog', ['data' => $data, 'articles' => $paginated, 'categories' => $categories, 'category' => $category]);
         }
+
+        abort_if($urlMode === 'slug_only', 404);
 
         // 2. Otherwise must be <cat>[/<subcat>...]/<article-slug>
         abort_if(count($segments) < 2, 404);
@@ -355,38 +303,6 @@ class FrontendController extends Controller
         )));
 
         return count(array_intersect($slugsToMatch, $recordCats)) > 0;
-    }
-
-    public function blog(Request $request)
-    {
-        abort_unless(ContentPermalink::isModuleEnabled('blog'), 404);
-        $categories = \App\Models\BlogCategory::listForOptions();
-        $category = $request->query('category');
-        $tag = $request->query('tag');
-        $query = SectionPost::published('blog');
-        if (is_string($category) && isset($categories[$category])) {
-            $query->whereJsonContains('categories', $category);
-        }
-        if (is_string($tag) && $tag !== '') {
-            $query->where(function ($q) use ($tag) {
-                $q->whereJsonContains('tags', $tag)
-                    ->orWhereJsonContains('tags', \Illuminate\Support\Str::headline($tag))
-                    ->orWhereJsonContains('tags', strtolower($tag));
-            });
-        }
-        $articles = $query->paginate(12)->withQueryString();
-        $data = $this->getCommonData();
-
-        return view('frontend.blog', compact('data', 'articles', 'categories', 'category'));
-    }
-
-    public function article(string $slug)
-    {
-        abort_unless(ContentPermalink::isModuleEnabled('blog'), 404);
-        $article = SectionPost::published('blog')->where('slug', $slug)->firstOrFail();
-        $data = $this->getCommonData();
-
-        return view('frontend.article', compact('data', 'article'));
     }
 
     public function submitEnquiry(Request $request)

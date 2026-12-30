@@ -46,18 +46,18 @@
         </div>
     </div>
 
-    <!-- ACF Custom Field Groups Metric -->
+    <!-- Services Metric -->
     <div class="col-sm-6 col-xl-3">
         <div class="apex-card metric-card h-100">
             <div>
-                <div class="metric-title">ACF Field Groups</div>
-                <div class="metric-value">{{ $metrics['acf_groups_count'] }}</div>
+                <div class="metric-title">Services</div>
+                <div class="metric-value">{{ $metrics['services_count'] }}</div>
                 <span class="metric-badge bg-brand-subtle text-brand">
-                    Active groups
+                    Active services
                 </span>
             </div>
             <div class="metric-icon-box bg-brand-subtle text-brand">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zM9 9h6M9 13h4M9 17h2"></path></svg>
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
             </div>
         </div>
     </div>
@@ -92,11 +92,7 @@
             </div>
             <div class="apex-card-body d-grid gap-2">
                 <a href="{{ route('admin.pages.index') }}" class="btn btn-light border d-flex align-items-center justify-content-between p-2">
-                    <span class="fw-semibold">Edit Pages &amp; ACF Fields</span>
-                    <span class="text-muted">→</span>
-                </a>
-                <a href="{{ route('admin.acf.index') }}" class="btn btn-light border d-flex align-items-center justify-content-between p-2">
-                    <span class="fw-semibold">Configure ACF Field Groups</span>
+                    <span class="fw-semibold">Manage Pages</span>
                     <span class="text-muted">→</span>
                 </a>
                 <a href="{{ route('admin.services.index') }}" class="btn btn-light border d-flex align-items-center justify-content-between p-2">
@@ -111,60 +107,6 @@
                     <span class="fw-semibold">Company Info &amp; Settings</span>
                     <span class="text-muted">→</span>
                 </a>
-            </div>
-        </div>
-
-        <!-- ACF summary -->
-        <div class="apex-card">
-            <div class="apex-card-header">
-                <div>
-                    <h6 class="fw-bold m-0">ACF Field Groups</h6>
-                    <small class="text-muted">Fields and repeaters dynamically rendered on Page &amp; Service edit screens</small>
-                </div>
-                <a href="{{ route('admin.acf.create') }}" class="btn btn-sm btn-brand">+ Add Field Group</a>
-            </div>
-            <div class="apex-table-container">
-                <table class="table apex-table">
-                    <thead>
-                        <tr>
-                            <th>Group Title</th>
-                            <th>Fields</th>
-                            <th>Location Rules</th>
-                            <th class="text-end">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($acfGroups as $group)
-                            <tr>
-                                <td>
-                                    <a href="{{ route('admin.acf.edit', $group) }}" class="fw-bold text-decoration-none text-dark">
-                                        {{ $group->title }}
-                                    </a>
-                                    <small class="text-muted d-block font-monospace"><code>{{ $group->key }}</code></small>
-                                </td>
-                                <td>
-                                    <span class="badge bg-light text-secondary border">
-                                        {{ $group->fields_count }} fields
-                                    </span>
-                                </td>
-                                <td>
-                                    @if(!empty($group->location_rules[0]))
-                                        @foreach($group->location_rules[0] as $rule)
-                                            <span class="badge bg-secondary-subtle text-secondary small">
-                                                {{ ucfirst($rule['param'] ?? 'Rule') }} == <strong>{{ $rule['value'] ?? '' }}</strong>
-                                            </span>
-                                        @endforeach
-                                    @else
-                                        <span class="text-muted small">All Pages</span>
-                                    @endif
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ route('admin.acf.edit', $group) }}" class="btn btn-sm btn-outline-secondary">Edit Schema</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>

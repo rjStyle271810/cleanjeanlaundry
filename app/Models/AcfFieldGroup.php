@@ -67,8 +67,16 @@ class AcfFieldGroup extends Model
                 $expectedValue = $value;
 
                 if ($param === 'page') {
+                    if ($normalizedPostType !== 'pages') {
+                        $groupMatches = false;
+                        break;
+                    }
                     $actualValue = is_numeric($value) ? ($entity->id ?? null) : ($entity->slug ?? null);
                 } elseif ($param === 'template') {
+                    if ($normalizedPostType !== 'pages') {
+                        $groupMatches = false;
+                        break;
+                    }
                     $actualValue = $entity->template ?? null;
                 } elseif ($param === 'post_type') {
                     $actualValue = $normalizedPostType;

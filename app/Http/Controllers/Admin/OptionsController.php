@@ -100,8 +100,14 @@ class OptionsController extends Controller
         $knownFields = AcfField::whereIn('field_group_id', $groupIds)->get()->keyBy('name');
 
         $validated = $request->validate(['acf' => 'nullable|array', 'acf_present' => 'nullable|array', 'acf_present.*' => 'string']);
+        $rawCodeFields = ['custom_javascript', 'head_script', 'body_script', 'search_console', 'custom_css', 'header_script', 'footer_script'];
+        $isSuperAdmin = (bool) $request->user()?->isSuperAdmin();
         $acfInputs = array_intersect_key($validated['acf'] ?? [], $knownFields->all());
         $presentFields = array_intersect($validated['acf_present'] ?? [], $knownFields->keys()->all());
+        if (!$isSuperAdmin) {
+            $acfInputs = array_diff_key($acfInputs, array_flip($rawCodeFields));
+            $presentFields = array_values(array_diff($presentFields, $rawCodeFields));
+        }
 
         // 1. Save submitted custom field values
         foreach ($acfInputs as $fieldName => $value) {

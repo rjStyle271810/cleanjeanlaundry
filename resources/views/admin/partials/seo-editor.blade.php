@@ -8,7 +8,7 @@
     $publishedUrl = '';
     if ($record?->slug) {
         if ($isBlogPost) {
-            $publishedUrl = route('blog.show', $record->slug);
+            $publishedUrl = \App\Support\ContentPermalink::blogUrl($record);
         } elseif ($isBlogCategory) {
             $publishedUrl = url('/blog/category/' . $record->slug);
         } elseif ($isBlogTag) {
@@ -18,7 +18,9 @@
                 ? url('/services/category/' . $record->slug)
                 : url('/category/' . $record->taxonomy . '/' . $record->slug);
         } elseif ($isCptEntry) {
-            $publishedUrl = url('/' . ltrim((string) ($record->postType?->slug ?? $record->post_type), '/') . '/' . $record->slug);
+            $publishedUrl = $record->postType
+                ? \App\Support\ContentPermalink::customPostUrl($record->postType, $record)
+                : url('/' . ltrim((string) $record->post_type, '/') . '/' . $record->slug);
         } else {
             $publishedUrl = \App\Support\ContentPermalink::url($record);
         }

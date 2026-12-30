@@ -62,13 +62,13 @@
                             @endif
                         </div>
                         <div class="ftmenu">
-                            <div class="fttitle">{{ \App\Models\Menu::byLocation('footer_quick')?->name ?: 'Quick Links' }}</div>
+                            <div class="fttitle">{{ $footerQuickTitle ?? \App\Models\Menu::byLocation('footer_quick')?->name ?: 'Quick Links' }}</div>
                             <nav class="fnav">
                                 {!! $footerQuickHtml !!}
                             </nav>
                         </div>
                         <div class="ftmenu">
-                            <div class="fttitle">{{ \App\Models\Menu::byLocation('footer_services')?->name ?: 'Our Services' }}</div>
+                            <div class="fttitle">{{ $footerServicesTitle ?? \App\Models\Menu::byLocation('footer_services')?->name ?: 'Our Services' }}</div>
                             <nav class="fnav">
                                 {!! $footerServicesHtml !!}
                             </nav>
@@ -85,20 +85,27 @@
                         @endif
                         @if($nlIconUrl)
                             <figure>
-                                <img src="{{ $nlIconUrl }}" alt="{{ $nlTitle ?: 'Newsletter' }}">
+                                <img src="{{ $nlIconUrl }}" alt="{{ $nlTitle ?: 'Newsletter' }}" loading="lazy" decoding="async">
                             </figure>
                         @endif
                         @if($nlDesc !== '')
                             {!! nl2br(e($nlDesc)) !!}
                         @endif
                         <div class="tnp tnp-subscription tnp-widget">
-                            <form method="post" action="{{ route('clean-jean.form', 'newsletter') }}">
+                            @php
+                                $nlErrors = $errors ?? new \Illuminate\Support\ViewErrorBag;
+                                $isNlForm = old('_form_type') === 'newsletter';
+                            @endphp
+                            <form method="post" action="{{ route('clean-jean.form', 'newsletter') }}" class="cj-newsletter-form needs-validation{{ $isNlForm && $nlErrors->any() ? ' was-validated' : '' }}" novalidate>
                                 @csrf
+                                <input type="hidden" name="_form_type" value="newsletter">
                                 <div class="tnp-field tnp-field-firstname">
-                                    <input class="tnp-name" type="text" name="nn" id="tnp-1" value="" placeholder="Your Name">
+                                    <input class="tnp-name form-control{{ $isNlForm && $nlErrors->has('nn') ? ' is-invalid' : '' }}" type="text" name="nn" id="tnp-1" value="{{ $isNlForm ? old('nn', '') : '' }}" placeholder="Your Name" required>
+                                    <div class="invalid-feedback text-start bg-white rounded px-2 py-1 mt-1">{{ ($isNlForm && $nlErrors->has('nn')) ? $nlErrors->first('nn') : 'Please enter your name.' }}</div>
                                 </div>
                                 <div class="tnp-field tnp-field-email">
-                                    <input class="tnp-email" type="email" name="ne" id="tnp-2" value="" placeholder="Your Email" required>
+                                    <input class="tnp-email form-control{{ $isNlForm && $nlErrors->has('ne') ? ' is-invalid' : '' }}" type="email" name="ne" id="tnp-2" value="{{ $isNlForm ? old('ne', '') : '' }}" placeholder="Your Email" required>
+                                    <div class="invalid-feedback text-start bg-white rounded px-2 py-1 mt-1">{{ ($isNlForm && $nlErrors->has('ne')) ? $nlErrors->first('ne') : 'Please enter a valid email address.' }}</div>
                                 </div>
                                 @if(\App\Support\Turnstile::isEnabled())
                                     <div class="tnp-field my-2">
@@ -108,6 +115,12 @@
                                 <div class="tnp-field tnp-field-button" style="text-align: left">
                                     <input class="tnp-submit" type="submit" value="{{ $nlBtnLabel }}">
                                 </div>
+                                @if(session('newsletter_warning'))
+                                    <div class="alert alert-warning mt-3 mb-0 py-2 px-3 text-start small fw-semibold" role="alert">
+                                        <i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
+                                        {{ session('newsletter_warning') }}
+                                    </div>
+                                @endif
                             </form>
                         </div>
                     </section>
@@ -123,7 +136,7 @@
                     <ul class="social d-flex">
                         @foreach($socialFollow as $soc)
                             @php
-                                $socUrl = trim((string) ($soc['links'] ?? ''));
+                                $socUrl = \App\Support\ThemeChrome::resolveLink((string) ($soc['links'] ?? ''));
                                 $socKey = trim((string) ($soc['icon'] ?? ''));
                                 $socIcon = \App\Support\SocialIcon::faClass($socKey);
                                 $socLabel = \App\Support\SocialIcon::label($socKey);

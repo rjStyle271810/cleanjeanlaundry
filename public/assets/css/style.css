@@ -62,7 +62,7 @@ body::-webkit-scrollbar{width: 10px;}
 }
 /* ===========Common CSS Start================ */
 article, aside, canvas, details, figcaption, figure, footer, header, hgroup, menu, nav, section, summary, time, mark, audio, video, blockquote, address { margin: 0; padding: 0; border: 0; display: block; }
-h1, h2, h3, h4, h5, h6{font-weight: 700;}
+/* h1, h2, h3, h4, h5, h6{font-weight: 700;} */
 h1 {font-size: 52px; line-height: 1.2em; margin: 0 0 20px;}
 h2 {font-size: 42px; line-height: 1.2em; margin: 0 0 16px;}
 h3 {font-size: 32px; line-height: 1.3em; margin: 0 0 12px;}
@@ -515,13 +515,15 @@ textarea.wpcf7-form-control, .wpcf7-textarea, textarea.form-control{ height: 90p
 .cj-form { margin-top: 20px; }
 .cj-form .form-label { font-family: var(--primary-font); font-weight: 600; font-size: 16px; margin-bottom: 6px; }
 .cj-form .invalid-feedback { font-size: 13px; margin-top: 4px; }
-.cj-form.was-validated .form-control:valid {
+.cj-form.was-validated .form-control:valid,
+.cj-newsletter-form.was-validated .form-control:valid {
     border-color: #D3D3D3;
     padding-right: 15px;
     background-image: none;
     box-shadow: none;
 }
-.cj-form.was-validated .form-control:valid:focus {
+.cj-form.was-validated .form-control:valid:focus,
+.cj-newsletter-form.was-validated .form-control:valid:focus {
     border-color: var(--secondary-color);
     box-shadow: none;
 }
@@ -2313,7 +2315,100 @@ body.pojo-a11y-light-background .navmenu .menu li:hover a, body.pojo-a11y-light-
 
 div:has(.grecaptcha-badge){margin-bottom: 0;}
 
-/* banneritem preloader */
+/* ==================Wedding Dress Cleaning Page======================== */
+.cjl-wedding { overflow-wrap: anywhere; }
+.cjl-wedding__hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: clamp(490px, 43vw, 670px);
+    padding: clamp(54px, 8vw, 110px) 0;
+    background: #292620;
+}
+.cjl-wedding__hero-bg,
+.cjl-wedding__hero::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.cjl-wedding__hero::before {
+    content: "";
+    background: linear-gradient(90deg, rgba(19, 27, 25, 0.72) 0%, rgba(19, 27, 25, 0.35) 65%, rgba(19, 27, 25, 0.1) 100%);
+    z-index: -1;
+}
+.cjl-wedding__hero-bg {
+    object-fit: cover;
+    object-position: center 46%;
+    z-index: -2;
+}
+.cjl-wedding__intro { max-width: 36rem; }
+.cjl-wedding__intro .title { color: var(--primary-color); margin-bottom: 12px; }
+.cjl-wedding__intro .heading { color: var(--white-color); font-size: clamp(32px, 4.2vw, 60px); font-weight: 800; margin-bottom: 20px; line-height: 1; }
+.cjl-wedding__intro .editor-text { max-width: 540px; margin-bottom: 28px; color: var(--white-color); }
+.cjl-wedding__intro .btn-wrap { margin-top: 24px; }
+.cjl-wedding__counter { margin: 0; padding: 60px 0; background: #faf8f4; border-top: 1px solid #f0e8d5; border-bottom: 1px solid #f0e8d5; }
+.cjl-wedding__counter .countergrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.cjl-wedding__counter .countBox { min-width: 0; }
+.cjl-wedding__counter .countitem > div,
+.cjl-wedding__process .steps .process,
+.cjl-wedding__panel-copy { min-width: 0; }
+.cjl-wedding__counter .countitem .icon { flex-shrink: 0; }
+.cjl-wedding .cj-btn-discover {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    height: auto;
+    min-height: 44px;
+    padding-block: 9px;
+    line-height: 1.35;
+    white-space: normal;
+    text-align: center;
+}
+.cjl-wedding__care-section { margin: 0; padding: 80px 0; background: var(--white-color); }
+.cjl-wedding__care { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: start; gap: 50px; }
+.cjl-wedding__care-head .title { margin-bottom: 12px; }
+.cjl-wedding__care .heading,
+.cjl-wedding__care .editor-text > :last-child,
+.cjl-wedding__panel .heading,
+.cjl-wedding__panel .editor-text > :last-child { margin-bottom: 0; }
+.cjl-wedding__highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 50px; }
+.cjl-wedding__card { padding: 30px 26px; border-radius: 16px; background: #fffdf8; border: 1px solid #f2e5c6; box-shadow: var(--box-shadow); transition: transform 300ms ease-in-out, box-shadow 300ms ease-in-out; }
+.cjl-wedding__card:hover { transform: translateY(-4px); }
+.cjl-wedding__card-num { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 12px; background: var(--primary-gradient); color: var(--white-color); font: 700 18px / 1 var(--heading-font); }
+.cjl-wedding__card-title { font: 700 22px / 1.3 var(--heading-font); color: var(--heading-color); margin: 0 0 10px; }
+.cjl-wedding__process { padding: 80px 0; background: #fff8e8; }
+.cjl-wedding__process-img img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; box-shadow: var(--box-shadow); }
+.cjl-wedding__process .title { margin-bottom: 12px; }
+.cjl-wedding__process .heading { margin-bottom: 16px; }
+.cjl-wedding__usp { margin: 0; padding: 80px 0; position: relative; background-size: cover; background-position: center; background-repeat: no-repeat; background-color: #f8f6f0; }
+.cjl-wedding__usp::before { content: ""; position: absolute; inset: 0; background: rgb(255 252 244 / 0.9); }
+.cjl-wedding__usp .container { position: relative; z-index: 1; }
+.cjl-wedding__usp .whychoose_list .smbox { background: var(--white-color); }
+.cjl-wedding__enquiry-section { margin: 0; padding: 80px 0; background: var(--white-color); }
+.cjl-wedding__panel {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+    padding: 50px;
+    border-left: 5px solid var(--primary-color);
+    border-radius: 16px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: var(--heading-color);
+    box-shadow: var(--box-shadow);
+}
+.cjl-wedding__panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgb(19 27 25 / 0.84) 0%, rgb(19 27 25 / 0.68) 100%); }
+.cjl-wedding__panel-copy,
+.cjl-wedding__panel .cj-btn-discover { position: relative; z-index: 1; }
+.cjl-wedding__panel .heading { margin-bottom: 10px; }
+.cjl-wedding__panel .cj-btn-discover { flex-shrink: 0; }
+/* ==================Wedding Dress Cleaning Page======================== */
 .mainbanner {
     opacity: 0;
     transition: opacity 0.5s ease;
@@ -2623,3 +2718,102 @@ font-size: 20px;
 .cjl-wedding__panel .cj-btn-discover {
     flex-shrink: 0;
 }
+
+/* Areas Archive & Area Single Pages */
+.cj-areas.cj-other-areas{padding:20px 0}
+.cj-area-banner{background:var(--heading-color);overflow:hidden;display:grid;align-items:center;height:auto;min-height:300px;padding:48px 0}
+.cj-area-banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cj-area-banner::before{z-index:1}
+.cj-area-banner .bannerwrap{position:relative;inset:auto;width:100%;min-width:0;z-index:2}
+.cj-area-banner .bannertext .heading{margin:0;font-size:clamp(28px,4vw,48px);overflow-wrap:anywhere}
+.cj-area-breadcrumb{padding:16px 0;background:#faf8f5;font-size:15px;overflow-wrap:anywhere;line-height:1.6}
+.cj-area-breadcrumb span,.cj-area-breadcrumb a{margin-right:6px}
+.cj-areas .heading{margin-bottom:28px}
+.cj-area-intro{margin-bottom:32px;overflow-wrap:anywhere}
+.cj-area-intro:empty{display:none}
+.cj-area-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cj-area-card{min-width:0;height:100%;display:flex;flex-direction:column;background:var(--white-color);border:1px solid #eee6dc;border-radius:16px;overflow:hidden;box-shadow:var(--box-shadow)}
+.cj-area-card-photo{display:block;aspect-ratio:3 / 2;overflow:hidden}
+.cj-area-card-photo img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.cj-area-card:hover .cj-area-card-photo img{transform:scale(1.03)}
+.cj-area-card-body{min-width:0;overflow-wrap:anywhere;padding:25px;display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:16px}
+.cj-area-card-body h3{font-size:24px;margin:0}
+.cj-area-card-body p,.cj-area-card-body address{margin:0;color:var(--text-color)}
+.cj-area-card-body address{font-style:normal}
+.cj-area-card-body .cj-area-card-address{color:#000;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.cj-area-card-body .cj-area-card-address:hover{color:#104955;text-decoration:none}
+.cj-area-card-body .cj-btn-start{margin-top:auto;box-sizing:border-box;min-width:0;max-width:100%;min-height:44px;height:auto;padding:10px 22px;line-height:1.5;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.cj-area-card .areaname a{color:#a74800}
+.cj-area-details{display:flow-root}
+.cj-area-photo{float:left;width:42%;margin:0 30px 20px 0}
+.cj-area-photo img{display:block;width:100%;height:auto;aspect-ratio:3 / 2;object-fit:cover;border-radius:18px}
+.cj-area-location{display:inline-flex;width:fit-content;max-width:100%;box-sizing:border-box;align-items:center;gap:12px;padding:14px;border:1px solid #f3dfca;border-left:4px solid var(--secondary-color);border-radius:0 12px 12px 0;background:#fff8ef}
+.cj-area-location h2{font-size:18px;font-weight:600;line-height:1.5;margin:0;flex-shrink:0}
+.cj-area-location address{min-width:0;margin:0;font-size:16px;line-height:1.7;font-style:normal;color:var(--text-color);overflow-wrap:anywhere}
+.cj-area-copy{min-width:0;font-size:17px;line-height:1.85;overflow-wrap:anywhere}
+.single-area .cj-areas:first-child{margin-top:56px}
+.cj-area-summary{display:flow-root;min-width:0;margin-bottom:24px}
+.cj-area-summary .heading{font-size:clamp(30px,3vw,44px);font-weight:700;line-height:1.2;margin:0 0 24px;overflow-wrap:anywhere}
+.cj-area-location-icon{flex:0 0 24px;width:24px;height:28px;margin-top:2px;color:var(--secondary-color)}
+.cj-area-location-content{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;min-width:0}
+.cj-area-location address a{color:#8b3d00;text-decoration:none}
+.cj-area-location address a:hover{color:var(--heading-color);text-decoration:none}
+.cj-area-location address a:focus-visible{outline:2px solid var(--secondary-color);outline-offset:4px}
+.cj-area-copy p{margin:0 0 18px;font-size:inherit;line-height:inherit}
+.cj-area-copy>:last-child{margin-bottom:0}
+.cj-area-copy h2,.cj-area-copy h3,.cj-area-copy h4{margin-top:28px;margin-bottom:14px;line-height:1.35}
+.cj-area-copy ul,.cj-area-copy ol{margin:20px 0;padding-left:24px}
+.cj-area-copy ul{list-style:disc}
+.cj-area-copy ol{list-style:decimal}
+.cj-area-copy ul li,.cj-area-copy ol li{padding:0 0 0 6px;margin:0 0 10px;line-height:1.75}
+.cj-area-copy ul li:not(:last-child){margin-bottom:10px}
+.cj-area-copy ul li::before{content:none}
+.cj-area-copy li::marker{color:#a74800;font-weight:600}
+.cj-area-copy li>ul,.cj-area-copy li>ol{margin:10px 0 0}
+.cj-area-copy blockquote{margin:24px 0;padding:16px 24px;border-left:3px solid var(--secondary-color);background:#fff8ef}
+.cj-area-pagination ul.page-numbers{width:auto;height:auto;border:0;border-radius:0;overflow:visible;background:none;color:inherit;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;list-style:none;margin:35px 0 0;padding:0}
+.cj-area-pagination ul.page-numbers::before{content:none}
+.cj-area-pagination li{flex:0 0 auto}
+.cj-area-pagination .page-numbers:not(ul){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;min-width:44px;height:auto;min-height:44px;padding:8px 12px;border:1px solid #eee6dc;border-radius:6px;text-decoration:none;color:var(--heading-color)}
+.cj-area-pagination .current{background:var(--secondary-color);color:#fff;border-color:var(--secondary-color)}
+.cj-areas a:focus-visible,.cj-areas button:focus-visible{outline:3px solid var(--secondary-color);outline-offset:4px}
+.cj-areas img,.cj-areas video,.cj-areas iframe{max-width:100%}
+.cj-area-copy img{height:auto}
+.cj-area-copy table{display:block;max-width:100%;overflow-x:auto}
+.cj-area-copy pre{max-width:100%;overflow-x:auto;white-space:pre}
+@media (max-width:991px){
+    .cj-areas.section{margin:56px 0}
+    .cj-area-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .cj-area-card-body{padding:20px;gap:14px}
+    .cj-area-photo{margin-right:24px}
+    .cj-area-location{align-items:flex-start;gap:10px;padding:12px}
+    .cj-area-location h2{font-size:16px}
+}
+@media (max-width:767px){
+    .cj-areas.section{margin:40px 0}
+    .cj-area-banner{min-height:220px;padding:36px 0}
+    .cj-area-breadcrumb{padding:12px 0;font-size:14px}
+    .cj-areas .heading{font-size:28px;line-height:1.3;margin-bottom:22px}
+    .cj-area-photo{float:none;width:100%;margin:0 0 24px;margin-right:0}
+    .single-area .cj-areas:first-child{margin-top:32px}
+    .cj-area-photo img{max-height:420px}
+    .cj-area-summary .heading{font-size:32px;margin-bottom:20px}
+    .cj-area-location{padding:20px;gap:12px}
+    .cj-area-location address{font-size:15px}
+    .cj-area-location-icon{flex-basis:20px;width:20px;height:24px}
+    .cj-area-intro{margin-bottom:24px}
+    .cj-area-copy{font-size:16px;line-height:1.8}
+    .cj-area-copy h2{font-size:26px}
+    .cj-area-copy h3{font-size:23px}
+    .cj-area-copy h4{font-size:20px}
+    .cj-area-copy ul,.cj-area-copy ol{padding-left:20px}
+    .cj-area-copy blockquote{padding:14px 18px}
+    .cj-area-pagination ul.page-numbers{gap:8px;margin-top:28px}
+}
+@media (max-width:599px){
+    .cj-area-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+    .cj-area-card-body{min-width:0;overflow-wrap:anywhere;padding:20px}
+    .cj-area-card-body h3{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){.cj-area-card-photo img{transition:none}}
+

@@ -30,7 +30,8 @@ class CustomPostController extends Controller
 
         $counts = [
             'all' => CustomPostEntry::queryForType($postType)->count(),
-            'published' => CustomPostEntry::queryForType($postType)->where('status', 'published')->count(),
+            'published' => CustomPostEntry::queryForType($postType)->where('status', 'published')->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()))->count(),
+            'scheduled' => CustomPostEntry::queryForType($postType)->where('status', 'published')->where('published_at', '>', now())->count(),
             'draft' => CustomPostEntry::queryForType($postType)->where('status', 'draft')->count(),
             'trash' => CustomPostEntry::queryForType($postType)->onlyTrashed()->count(),
         ];
@@ -39,7 +40,9 @@ class CustomPostController extends Controller
         if ($status === 'trash') {
             $query->onlyTrashed();
         } elseif ($status === 'published') {
-            $query->where('status', 'published');
+            $query->where('status', 'published')->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+        } elseif ($status === 'scheduled') {
+            $query->where('status', 'published')->where('published_at', '>', now());
         } elseif ($status === 'draft') {
             $query->where('status', 'draft');
         }
@@ -117,6 +120,66 @@ class CustomPostController extends Controller
         return redirect()
             ->route('admin.cpt.edit', [$postTypeKey, $entry->id])
             ->with('success', "{$postType->singular_label} \"{$entry->title}\" saved.");
+    }
+
+    public function bulkAction(Request $request, string $postTypeKey)
+    {
+        $postType = $this->resolvePostType($postTypeKey);
+        $action = $request->input('bulk_action');
+        $ids = array_filter(array_map('intval', (array) $request->input('ids', [])));
+        if (empty($ids) || !in_array($action, ['publish', 'draft', 'trash', 'restore', 'force_delete'], true)) {
+            return back()->with('error', 'Select at least one item and a valid bulk action.');
+        }
+
+        $query = CustomPostEntry::queryForType($postType)->whereIn('id', $ids);
+        if (in_array($action, ['restore', 'force_delete'], true)) {
+            $query->onlyTrashed();
+        }
+        $items = $query->get();
+        foreach ($items as $item) {
+            match ($action) {
+                'publish' => $item->update(['status' => 'published']),
+                'draft' => $item->update(['status' => 'draft']),
+                'trash' => $item->delete(),
+                'restore' => $item->restore(),
+                'force_delete' => $item->forceDelete(),
+            };
+        }
+
+        return back()->with('success', count($items) . ' item(s) updated.');
+    }
+
+    public function emptyTrash(string $postTypeKey)
+    {
+        $postType = $this->resolvePostType($postTypeKey);
+        $count = CustomPostEntry::queryForType($postType)->onlyTrashed()->forceDelete();
+
+        return redirect()
+            ->route('admin.cpt.index', [$postTypeKey, 'status' => 'trash'])
+            ->with('success', "{$count} trashed item(s) permanently deleted.");
+    }
+
+    public function quickEdit(Request $request, string $postTypeKey, int $id)
+    {
+        $postType = $this->resolvePostType($postTypeKey);
+        $entry = CustomPostEntry::queryForType($postType)->findOrFail($id);
+        $table = $postType->tableName();
+
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'slug' => [
+                'required',
+                'string',
+                'max:191',
+                Rule::unique($table, 'slug')->ignore($entry->id),
+            ],
+            'status' => 'required|in:published,draft',
+        ]);
+
+        $validated['slug'] = Str::slug($validated['slug']) ?: $entry->slug;
+        $entry->update($validated);
+
+        return back()->with('success', "{$postType->singular_label} \"{$entry->title}\" updated.");
     }
 
     public function destroy(string $postTypeKey, int $id)

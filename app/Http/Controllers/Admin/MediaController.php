@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 class MediaController extends Controller
 {
     public const FILE_EXTENSIONS = 'jpg,jpeg,png,gif,webp,avif,ico,pdf,txt,csv,doc,docx,xls,xlsx,ppt,pptx,zip,mp3,wav,mp4,webm';
+    public const FILE_MIMETYPES = 'image/jpeg,image/png,image/gif,image/webp,image/avif,image/x-icon,image/vnd.microsoft.icon,application/pdf,text/plain,text/csv,application/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/zip,application/x-zip-compressed,audio/mpeg,audio/wav,audio/x-wav,video/mp4,video/webm';
 
     public function index(Request $request)
     {
@@ -88,7 +89,7 @@ class MediaController extends Controller
         $request->validate([
             'file' => ($request->boolean('image_picker') || $request->boolean('profile_photo'))
                 ? 'required|image|mimes:jpg,jpeg,png,webp|extensions:jpg,jpeg,png,webp|max:5120'
-                : 'required|file|extensions:' . self::FILE_EXTENSIONS . '|max:51200',
+                : 'required|file|extensions:' . self::FILE_EXTENSIONS . '|mimetypes:' . self::FILE_MIMETYPES . '|max:51200',
             'alt_text' => 'nullable|string|max:255',
             'title' => 'nullable|string|max:255',
         ]);
@@ -102,9 +103,7 @@ class MediaController extends Controller
 
         $subDir = now()->format('Y') . '/' . now()->format('m');
         $uploadDir = public_path('uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $subDir));
-        if (!File::exists($uploadDir)) {
-            File::makeDirectory($uploadDir, 0755, true);
-        }
+        File::ensureDirectoryExists($uploadDir, 0755, true);
 
         $baseFilename = substr(Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'file', 0, 180);
         $start = Media::withTrashed()->where('original_name', $originalName)->exists() ? 1 : 0;
@@ -300,13 +299,6 @@ class MediaController extends Controller
      */
     public function cropSave(Request $request, Media $media)
     {
-        $request->validate([
-            'x' => 'required|numeric',
-            'y' => 'required|numeric',
-            'width' => 'required|numeric|min:10',
-            'height' => 'required|numeric|min:10',
-        ]);
-
         $fullPath = public_path($media->path);
         if (!File::exists($fullPath)) {
             return back()->with('error', 'Original image file not found on disk.');
@@ -316,6 +308,16 @@ class MediaController extends Controller
         if (!$info) {
             return back()->with('error', 'Invalid image data.');
         }
+
+        $maxW = max(10, (int) $info[0]);
+        $maxH = max(10, (int) $info[1]);
+
+        $validated = $request->validate([
+            'x' => 'required|numeric|min:0|max:' . $maxW,
+            'y' => 'required|numeric|min:0|max:' . $maxH,
+            'width' => 'required|numeric|min:10|max:' . $maxW,
+            'height' => 'required|numeric|min:10|max:' . $maxH,
+        ]);
 
         $mime = $info['mime'];
         $src = null;
@@ -331,10 +333,10 @@ class MediaController extends Controller
             return back()->with('error', 'Could not open image for cropping.');
         }
 
-        $cropX = (int) $request->x;
-        $cropY = (int) $request->y;
-        $cropW = (int) $request->width;
-        $cropH = (int) $request->height;
+        $cropX = max(0, (int) $validated['x']);
+        $cropY = max(0, (int) $validated['y']);
+        $cropW = min((int) $validated['width'], max(10, $maxW - $cropX));
+        $cropH = min((int) $validated['height'], max(10, $maxH - $cropY));
 
         $cropped = imagecrop($src, ['x' => $cropX, 'y' => $cropY, 'width' => $cropW, 'height' => $cropH]);
         imagedestroy($src);
@@ -345,9 +347,7 @@ class MediaController extends Controller
 
         $subDir = now()->format('Y') . '/' . now()->format('m');
         $uploadDir = public_path('uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $subDir));
-        if (!File::exists($uploadDir)) {
-            File::makeDirectory($uploadDir, 0755, true);
-        }
+        File::ensureDirectoryExists($uploadDir, 0755, true);
 
         // Preserve original uncropped file once so user can restore later
         $backupRelPath = $media->original_backup_path;
@@ -422,9 +422,7 @@ class MediaController extends Controller
 
         $subDir = now()->format('Y') . '/' . now()->format('m');
         $uploadDir = public_path('uploads' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $subDir));
-        if (!File::exists($uploadDir)) {
-            File::makeDirectory($uploadDir, 0755, true);
-        }
+        File::ensureDirectoryExists($uploadDir, 0755, true);
 
         $backupName = preg_replace('/^\d+-/', '', basename($media->original_backup_path));
         $restoredFilename = $this->reserveFilename($uploadDir, pathinfo($backupName, PATHINFO_FILENAME), pathinfo($backupName, PATHINFO_EXTENSION));

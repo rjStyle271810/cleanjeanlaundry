@@ -27,12 +27,13 @@ class EnsureAdminAccess
 
         $routeName = (string) $request->route()?->getName();
 
-        // Superadmin-only modules: Module Management, ACF, Users, SMTP, Auth Settings
+        // Superadmin-only modules: Module Management, ACF, Users, SMTP, Auth Settings, Cache Clear
         if (str_starts_with($routeName, 'admin.modules.')
             || str_starts_with($routeName, 'admin.acf.')
             || str_starts_with($routeName, 'admin.users.')
             || str_starts_with($routeName, 'admin.smtp.')
-            || str_starts_with($routeName, 'admin.settings.auth')) {
+            || str_starts_with($routeName, 'admin.settings.auth')
+            || str_starts_with($routeName, 'admin.cache.')) {
             abort_unless($user->isSuperAdmin(), 403);
         }
 

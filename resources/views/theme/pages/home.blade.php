@@ -2,6 +2,7 @@
 
 @section('before_content')
 <section class="mainbanner">
+    <h1 class="screen-reader-text">{{ $metaTitle ?? ($page->title ?? 'Clean Jean Laundry') }}</h1>
     <div class="owl-carousel owl-theme bannerslider">{!! $tokens['%%CJ_HOME_HERO_SLIDES%%'] ?? '' !!}</div>
 </section>
 @endsection

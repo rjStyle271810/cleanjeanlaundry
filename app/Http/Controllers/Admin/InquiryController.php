@@ -85,6 +85,12 @@ class InquiryController extends Controller
         return view('admin.inquiries.show', compact('inquiry'));
     }
 
+    public function markAllRead()
+    {
+        Inquiry::where('status', 'new')->update(['status' => 'in_progress']);
+        return back()->with('success', 'All notifications marked as read.');
+    }
+
     public function updateStatus(Request $request, Inquiry $inquiry)
     {
         $validated = $request->validate([
@@ -99,21 +105,44 @@ class InquiryController extends Controller
     public function destroy(Inquiry $inquiry)
     {
         $inquiry->delete(); // Soft delete
-        return redirect()->route('admin.inquiries.index')->with('success', 'Inquiry moved to Trash.');
+        return back()->with('success', 'Inquiry moved to Trash.');
+    }
+
+    public function bulkAction(Request $request)
+    {
+        $validated = $request->validate([
+            'action' => 'required|in:trash,restore,force_delete',
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ]);
+
+        $ids = $validated['ids'];
+        if ($validated['action'] === 'trash') {
+            $count = Inquiry::whereIn('id', $ids)->delete();
+            return back()->with('success', "{$count} lead(s) moved to Trash.");
+        }
+
+        if ($validated['action'] === 'restore') {
+            $count = Inquiry::onlyTrashed()->whereIn('id', $ids)->restore();
+            return back()->with('success', "{$count} lead(s) restored successfully.");
+        }
+
+        $count = Inquiry::onlyTrashed()->whereIn('id', $ids)->forceDelete();
+        return back()->with('success', "{$count} lead(s) permanently deleted.");
     }
 
     public function restore($id)
     {
         $inquiry = Inquiry::onlyTrashed()->findOrFail($id);
         $inquiry->restore();
-        return redirect()->route('admin.inquiries.index', ['status' => 'trash'])->with('success', 'Inquiry restored successfully.');
+        return back()->with('success', 'Inquiry restored successfully.');
     }
 
     public function forceDelete($id)
     {
         $inquiry = Inquiry::onlyTrashed()->findOrFail($id);
         $inquiry->forceDelete(); // Permanently remove from database
-        return redirect()->route('admin.inquiries.index', ['status' => 'trash'])->with('success', 'Inquiry permanently removed from database.');
+        return back()->with('success', 'Inquiry permanently removed from database.');
     }
 
     public function emptyTrash()
@@ -122,7 +151,7 @@ class InquiryController extends Controller
         foreach ($trashed as $inquiry) {
             $inquiry->forceDelete();
         }
-        return redirect()->route('admin.inquiries.index')->with('success', 'Inquiries trash emptied successfully.');
+        return back()->with('success', 'Inquiries trash emptied successfully.');
     }
 
     public function exportCsv(Request $request)

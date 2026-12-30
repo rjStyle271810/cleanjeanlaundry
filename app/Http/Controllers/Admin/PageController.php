@@ -157,7 +157,7 @@ class PageController extends Controller
             'twitter_title' => 'nullable|string|max:255',
             'twitter_description' => 'nullable|string',
             'twitter_image' => 'nullable|string|max:255',
-            'template' => 'sometimes|required|in:default,home,about,approach,contact,faqs,privacy,service',
+            'template' => 'sometimes|required|in:default,home,about,services,faqs,blog,contact,wedding,thank_you,areas',
             'status' => 'required|in:published,draft',
             'published_at' => 'nullable|date_format:Y-m-d\TH:i',
             'acf' => 'nullable|array',

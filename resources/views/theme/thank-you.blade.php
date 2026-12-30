@@ -258,9 +258,9 @@
 
                         <h1 class="cj-ty-heading">{{ $thankYouTitle }}</h1>
 
-                        @if(filled($message))
+                        @if(filled(trim(strip_tags((string) $message))))
                             <div class="cj-ty-message">
-                                <p>{{ $message }}</p>
+                                {!! \App\Support\RichText::render((string) $message) !!}
                             </div>
                         @endif
 
@@ -296,14 +296,14 @@
                         @endif
 
                         <div class="cj-ty-actions">
-                            @if(filled($btnLabel))
-                                <a href="{{ $btnUrl }}" class="cj-ty-btn-primary">
+                            @if(filled($btnLabel) && filled($btnUrl))
+                                <a href="{{ $btnUrl }}" class="cj-ty-btn-primary" @if(($btnTarget ?? '_self') === '_blank') target="_blank" rel="noopener" @endif>
                                     <i class="fa-solid fa-house" aria-hidden="true"></i>
                                     <span>{{ $btnLabel }}</span>
                                 </a>
                             @endif
-                            @if(filled($secLabel))
-                                <a href="{{ $secUrl }}" class="cj-ty-btn-secondary">
+                            @if(filled($secLabel) && filled($secUrl))
+                                <a href="{{ $secUrl }}" class="cj-ty-btn-secondary" @if(($secTarget ?? '_self') === '_blank') target="_blank" rel="noopener" @endif>
                                     <span>{{ $secLabel }}</span>
                                     <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                 </a>

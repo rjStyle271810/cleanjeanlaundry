@@ -620,7 +620,33 @@ html.responsive,.responsive body {overflow-y: hidden;}
     }
 }
 
-/*360px*/
+@media (max-width: 991px) {
+    .cjl-wedding__hero, .cjl-wedding__care-section, .cjl-wedding__process, .cjl-wedding__usp, .cjl-wedding__enquiry-section { padding: 55px 0; }
+    .cjl-wedding__counter { padding: 45px 0; }
+    .cjl-wedding__care { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .cjl-wedding__highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 36px; }
+    .cjl-wedding__process-img { margin-bottom: 28px; }
+    .cjl-wedding__process-img img { aspect-ratio: 16 / 10; }
+    .cjl-wedding__panel { padding: 34px; }
+}
+@media (max-width: 767px) {
+    .cjl-wedding__hero { align-items: flex-end; min-height: 470px; padding: 42px 0; }
+    .cjl-wedding__hero-bg { object-position: 86% center; }
+    .cjl-wedding__counter .countergrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .cjl-wedding__counter .countergrid .countBox { justify-self: stretch; }
+    .cjl-wedding__counter .countitem { flex-direction: row; justify-content: flex-start; text-align: start; gap: 14px; padding: 12px; }
+    .cjl-wedding__counter .countitem .icon { width: 54px; height: 54px; }
+    .cjl-wedding__counter .countitem .num { font-size: 32px; line-height: 1.15; }
+    .cjl-wedding__intro .heading { font-size: clamp(30px, 6vw, 44px); }
+    .cjl-wedding__highlights { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .cjl-wedding__panel { flex-direction: column; align-items: flex-start; gap: 20px; padding: 28px 22px; }
+}
+@media (max-width: 375px) {
+    .cjl-wedding__care-section, .cjl-wedding__process, .cjl-wedding__usp, .cjl-wedding__enquiry-section { padding-block: 32px; }
+    .cjl-wedding__card, .cjl-wedding__panel { padding: 18px; }
+    .cjl-wedding__usp .whychoose_list { grid-template-columns: minmax(0, 1fr); }
+    .cjl-wedding .cj-btn-discover { padding-inline: 14px; }
+}
 @media only screen and (max-width: 479px) {
     .bannerheading{
         font-size: 25px;
