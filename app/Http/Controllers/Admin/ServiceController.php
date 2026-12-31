@@ -67,7 +67,11 @@ class ServiceController extends Controller implements \Illuminate\Routing\Contro
     public function create()
     {
         $service = new Service();
-        $matchingGroups = collect();
+        $matchingGroups = AcfFieldGroup::with(['fields.subFields'])
+            ->where('is_active', true)
+            ->orderBy('sort_order', 'asc')
+            ->get()
+            ->filter(fn ($group) => $group->matchesEntity($service, 'services'));
         $fieldValues = [];
         return view('admin.services.create', compact('service', 'matchingGroups', 'fieldValues'));
     }

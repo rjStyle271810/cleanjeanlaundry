@@ -193,19 +193,15 @@ if (menuTree) {
         const remove = event.target.closest('.menu-remove-item');
         if (remove) {
             const item = remove.closest('.menu-builder-item');
-            if (item && item.dataset.new === '1') {
-                showCustomConfirm('Remove menu item?', 'Any submenu items will move up one level.',
-                    () => {
-                        const parentList = item.parentElement;
-                        const children = [...childList(item).children];
-                        children.forEach(child => parentList.insertBefore(child, item));
-                        item.remove();
-                        moved();
-                    }, { confirmText: 'Remove' });
-            } else {
-                showCustomConfirm('Remove menu item?', 'Any submenu items will move up one level.',
-                    () => document.getElementById(remove.dataset.removeForm).submit(), { confirmText: 'Remove' });
-            }
+            if (!item) return;
+            showCustomConfirm('Remove menu item?', 'Any submenu items will move up one level.',
+                () => {
+                    const parentList = item.parentElement;
+                    const children = [...childList(item).children];
+                    children.forEach(child => parentList.insertBefore(child, item));
+                    item.remove();
+                    moved();
+                }, { confirmText: 'Remove' });
         }
     });
 

@@ -88,43 +88,6 @@
                 </form>
             </div>
         </div>
-
-        <!-- 5 Suggested Categories Card -->
-        <div class="apex-card">
-            <div class="apex-card-header d-flex justify-content-between align-items-center">
-                <h2 class="h6 mb-0 fw-bold">5 Suggested Categories</h2>
-                <span class="badge bg-brand-subtle text-brand border">Quick Add</span>
-            </div>
-            <div class="apex-card-body p-3">
-                <p class="text-muted small mb-2">Click any of these 5 tailored suggestions to pre-fill or create instantly:</p>
-                <div class="list-group list-group-flush border rounded overflow-hidden">
-                    @foreach($suggestions as $sug)
-                        @php
-                            $alreadyExists = $allCategories->contains('slug', $sug['slug']);
-                        @endphp
-                        <div class="list-group-item p-2 d-flex justify-content-between align-items-center {{ $alreadyExists ? 'bg-light' : '' }}">
-                            <div class="me-2 overflow-hidden">
-                                <div class="fw-semibold small d-flex align-items-center gap-1">
-                                    <span>{{ $sug['name'] }}</span>
-                                    @if($alreadyExists)
-                                        <span class="badge bg-secondary-subtle text-secondary" style="font-size:0.65rem;">Created</span>
-                                    @endif
-                                </div>
-                                <div class="text-muted" style="font-size: 0.73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px;">
-                                    {{ $sug['description'] }}
-                                </div>
-                            </div>
-                            <div class="d-flex gap-1 flex-shrink-0">
-                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;"
-                                        onclick="applyServiceSuggestion(@js($sug['name']), @js($sug['slug']), @js($sug['description']))">
-                                    Fill
-                                </button>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Right Column: Categories Table -->
@@ -306,12 +269,6 @@ function clearServiceMediaField(fieldId, previewId, placeholderId, removeBtnId) 
     }
     if (placeholder) placeholder.classList.remove('d-none');
     if (btn) btn.classList.add('d-none');
-}
-
-function applyServiceSuggestion(name, slug, desc) {
-    document.getElementById('cat-name').value = name;
-    document.getElementById('cat-slug').value = slug;
-    document.getElementById('cat-description').value = desc;
 }
 </script>
 @endsection

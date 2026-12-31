@@ -119,6 +119,28 @@
                 </div>
             </div>
 
+            {{-- Homepage Selection (Superadmin Only) --}}
+            @if(auth()->user()?->isSuperAdmin())
+            @php
+                $homePageId = (string) old('home_page_id', \App\Models\Setting::get('home_page_id', ''));
+                $allPagesList = \App\Models\Page::withoutTrashed()->orderBy('title')->get(['id', 'title']);
+            @endphp
+            <div class="row g-3 align-items-start">
+                <div class="col-md-3 pt-md-2">
+                    <label for="home_page_id" class="form-label fw-semibold mb-0">Homepage</label>
+                </div>
+                <div class="col-md-7">
+                    <select class="form-select" id="home_page_id" name="home_page_id">
+                        <option value="">-- Default --</option>
+                        @foreach($allPagesList as $p)
+                            <option value="{{ $p->id }}" @selected($homePageId === (string) $p->id)>{{ $p->title }}</option>
+                        @endforeach
+                    </select>
+                    <div class="form-text">Select which page opens at the site root (<code>{{ url('/') }}</code>). The selected page's own slug URL will automatically redirect to the homepage.</div>
+                </div>
+            </div>
+            @endif
+
             {{-- Search Engine Visibility --}}
             <div class="row g-3 align-items-start">
                 <div class="col-md-3">

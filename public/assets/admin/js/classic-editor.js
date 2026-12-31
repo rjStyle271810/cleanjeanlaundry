@@ -142,7 +142,10 @@ function wpAutop(text) {
         .join('\n');
 }
 
-document.querySelectorAll('.classic-editor').forEach(editor => {
+window.initClassicEditors = function (root = document) {
+root.querySelectorAll('.classic-editor').forEach(editor => {
+    if (editor.dataset.classicInit === '1') return;
+    editor.dataset.classicInit = '1';
     const textarea = editor.querySelector('textarea');
     const visual = editor.querySelector('[data-rich-visual]');
     const toolbar = editor.querySelector('[data-rich-controls]');
@@ -479,6 +482,8 @@ document.querySelectorAll('.classic-editor').forEach(editor => {
         if (event.key === 'Escape' && editor.classList.contains('rich-editor-fullscreen')) toggleScreen();
     });
 });
+};
+window.initClassicEditors(document);
 document.querySelectorAll('.cms-editor-layout').forEach(layout => {
     const form = layout.closest('form');
     let openingTab = false;
@@ -496,7 +501,8 @@ document.querySelectorAll('.cms-editor-layout').forEach(layout => {
     }, true);
 });
 
-document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(sidebar => {
+window.initEditorPanels = function (sidebar) {
+    if (!sidebar) return;
     const panels = [...sidebar.querySelectorAll(':scope > [data-editor-panel]')];
     const isMain = sidebar.hasAttribute('data-editor-main');
     const scope = isMain ? sidebar.dataset.editorMain : sidebar.dataset.editorSidebar;
@@ -558,7 +564,8 @@ document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(s
     }
 
     panels.forEach(panel => {
-        if (panel.hasAttribute('data-editor-locked')) return;
+        if (panel.hasAttribute('data-editor-locked') || panel.dataset.panelInit === '1') return;
+        panel.dataset.panelInit = '1';
         const header = panel.querySelector('.apex-card-header');
         if (!header) return;
         header.classList.add('editor-panel-handle', 'd-flex', 'align-items-center', 'justify-content-between', 'gap-2');
@@ -695,7 +702,8 @@ document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(s
             saveOrder();
         });
     });
-});
+};
+document.querySelectorAll('[data-editor-sidebar], [data-editor-main]').forEach(window.initEditorPanels);
 
 (function () {
     const modalEl = document.getElementById('richEditorLinkModal');

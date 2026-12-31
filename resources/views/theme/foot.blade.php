@@ -29,7 +29,6 @@
     @endif
     <script src="{{ \App\Support\PageCache::assetUrl('assets/js/'.$script) }}" defer></script>
 @endforeach
-<script src="{{ \App\Support\PageCache::assetUrl('assets/js/cj-instant.js') }}" defer></script>
 @if(session('newsletter_warning') || (old('_form_type') === 'newsletter' && $errors->any()))
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -39,7 +38,7 @@
 </script>
 @endif
 <script>
-    window.cjInitStickySidebars = function () {
+    document.addEventListener('DOMContentLoaded', function () {
         if (typeof window.StickySidebar !== 'function') return;
 
         const stickyInstances = [];
@@ -108,8 +107,7 @@
             document.addEventListener('hidden.bs.collapse', () => setTimeout(refreshAll, 50));
             window.addEventListener('load', refreshAll);
         }
-    };
-    document.addEventListener('DOMContentLoaded', window.cjInitStickySidebars);
+    });
 </script>
 @if(old('_form_type') === 'schedule' && isset($errors) && $errors->any())
 <script>
@@ -133,3 +131,10 @@
         <script>{!! $cjCustomJs !!}</script>
     @endif
 @endif
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        navigator.serviceWorker.register('{{ asset('sw.js') }}?dv={{ \App\Support\PageCache::contentVersion() }}&av={{ \App\Support\PageCache::assetVersion() }}').catch(function () {});
+    });
+}
+</script>

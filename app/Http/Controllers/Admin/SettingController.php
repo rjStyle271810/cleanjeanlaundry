@@ -63,14 +63,16 @@ class SettingController extends Controller
         $isSuperAdmin = $request->user()?->isSuperAdmin() ?? false;
         if ($isSuperAdmin) {
             $rules['admin_login_path'] = ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/'];
+            $rules['home_page_id'] = ['nullable', 'integer', 'exists:pages,id'];
         }
         $validated = $request->validate($rules);
         $validated['search_engine_visibility'] = $request->boolean('search_engine_visibility') ? '1' : '0';
         $validated['accessibility_tools_enabled'] = $request->boolean('accessibility_tools_enabled') ? '1' : '0';
         if ($isSuperAdmin) {
             $validated['admin_login_path'] = trim((string) ($validated['admin_login_path'] ?? ''), '/') ?: 'manage';
+            $validated['home_page_id'] = isset($validated['home_page_id']) && $validated['home_page_id'] !== '' ? (string) $validated['home_page_id'] : '';
         } else {
-            unset($validated['admin_login_path']);
+            unset($validated['admin_login_path'], $validated['home_page_id']);
         }
 
         foreach ($validated as $key => $value) {

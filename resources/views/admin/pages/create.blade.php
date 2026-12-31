@@ -8,7 +8,7 @@
     @csrf
 
     <div class="cms-editor-layout">
-        <div>
+        <div data-editor-main="pages">
             @include('admin.partials.cms-content-editor', ['record' => $page ?? null, 'isService' => false])
         </div>
         <aside data-editor-sidebar="pages" data-sticky-sidebar>

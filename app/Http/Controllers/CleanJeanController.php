@@ -23,7 +23,17 @@ class CleanJeanController extends Controller
             return view('theme.search', compact('pages', 'term'));
         }
 
+        if ($request->path() === '/') {
+            if ($homePage = \App\Support\ContentPermalink::homePage()) {
+                return $this->renderContent($homePage);
+            }
+            abort(404);
+        }
+
         if ($page = Page::published()->where('slug', $slug)->first()) {
+            if (\App\Support\ContentPermalink::isHomePage($page)) {
+                return redirect()->route('home', [], 302)->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+            }
             return $this->renderContent($page);
         }
 
@@ -123,6 +133,10 @@ class CleanJeanController extends Controller
                 : ($templateMap[$page->template ?? 'default'] ?? 'theme.pages.wrong-template'),
             default => 'theme.pages.privacy',
         };
+
+        if ($viewName === 'theme.thank-you' && $page instanceof Page) {
+            return $this->renderThankYouPage($page);
+        }
 
         $html = implode(' ', [
             '%%CJ_HOME_HERO_SLIDES%%', '%%CJ_HOME_ABOUT%%', '%%CJ_HOME_SERVICES%%',
@@ -900,10 +914,15 @@ class CleanJeanController extends Controller
     public function thankYou()
     {
         $page = Page::published()->where('slug', 'thank-you')->firstOrFail();
-        if ($page->template !== 'thank_you') {
-            return $this->renderContent($page);
+        if (\App\Support\ContentPermalink::isHomePage($page)) {
+            return redirect()->route('home', [], 302)->header('Cache-Control', 'no-store, no-cache, must-revalidate');
         }
 
+        return $this->renderContent($page);
+    }
+
+    private function renderThankYouPage(Page $page)
+    {
         $fields = $page->customFieldValues()->with('field')->get()->keyBy('field_name');
         $ty = (array) ($fields->get('thank_you')?->formatted_value ?? []);
         $val = fn (string $key, string $default = '') => (string) (filled($ty[$key] ?? null) ? $ty[$key] : $default);

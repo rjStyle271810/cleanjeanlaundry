@@ -11,55 +11,24 @@
     $perPage = $entries->perPage();
 @endphp
 
-<!-- rjStyle Style Filter Tabs -->
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('admin.cpt.index', [$postType->post_type_key, 'status' => 'all']) }}"
-           class="btn btn-sm {{ ($status ?? 'all') === 'all' ? 'btn-brand' : 'btn-light border text-secondary' }}">
-            All <span class="badge bg-white text-dark ms-1">{{ $counts['all'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('admin.cpt.index', [$postType->post_type_key, 'status' => 'published']) }}"
-           class="btn btn-sm {{ ($status ?? '') === 'published' ? 'btn-brand' : 'btn-light border text-secondary' }}">
-            Published <span class="badge bg-white text-dark ms-1">{{ $counts['published'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('admin.cpt.index', [$postType->post_type_key, 'status' => 'scheduled']) }}"
-           class="btn btn-sm {{ ($status ?? '') === 'scheduled' ? 'btn-brand' : 'btn-light border text-secondary' }}">
-            Scheduled @if(($counts['scheduled'] ?? 0) > 0)<span class="badge bg-white text-dark ms-1">{{ $counts['scheduled'] }}</span>@endif
-        </a>
-        <a href="{{ route('admin.cpt.index', [$postType->post_type_key, 'status' => 'draft']) }}"
-           class="btn btn-sm {{ ($status ?? '') === 'draft' ? 'btn-brand' : 'btn-light border text-secondary' }}">
-            Drafts <span class="badge bg-white text-dark ms-1">{{ $counts['draft'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('admin.cpt.index', [$postType->post_type_key, 'status' => 'trash']) }}"
-           class="btn btn-sm {{ ($status ?? '') === 'trash' ? 'btn-danger text-white' : 'btn-light border text-danger' }}">
-            Trash <span class="badge {{ ($status ?? '') === 'trash' ? 'bg-white text-danger' : 'bg-danger-subtle text-danger' }} ms-1">{{ $counts['trash'] ?? 0 }}</span>
-        </a>
-    </div>
-
-    @if($isTrashView && ($counts['trash'] ?? 0) > 0)
-        <form method="POST" action="{{ route('admin.cpt.empty-trash', $postType->post_type_key) }}" onsubmit="event.preventDefault(); showCustomConfirm('Empty Trash', 'Permanently delete all {{ strtolower($postType->plural_label) }} in trash? This cannot be undone.', () => this.submit());">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-outline-danger">Empty Trash</button>
-        </form>
-    @endif
-</div>
-
 <div class="apex-card">
-    <div class="apex-card-header d-flex justify-content-between align-items-center">
-        <div>
-            <h6 class="fw-bold m-0">{{ $isTrashView ? 'Trashed ' . $postType->plural_label : $postType->plural_label }}</h6>
-            <small class="text-muted">
-                @if($isTrashView)
-                    Items in trash can be restored or permanently removed from database
-                @else
-                    {{ $postType->description ?: 'Manage ' . strtolower($postType->plural_label) . ' content & custom fields' }}
-                @endif
-            </small>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ route('admin.cpt.create', $postType->post_type_key) }}" class="btn btn-sm btn-brand px-3">
-                + Add New {{ $postType->singular_label }}
-            </a>
+    <div class="apex-card-header flex-wrap gap-2">
+        <nav class="d-flex flex-wrap gap-2" aria-label="Filter status">
+            @foreach(['all' => 'All', 'published' => 'Published', 'scheduled' => 'Scheduled', 'draft' => 'Drafts', 'trash' => 'Trash'] as $key => $label)
+                <a class="btn btn-sm {{ ($status ?? 'all') === $key ? ($key === 'trash' ? 'btn-danger text-white' : 'btn-brand') : 'btn-light border text-secondary' }} {{ $key === 'trash' && ($status ?? 'all') !== 'trash' ? 'text-danger' : '' }}"
+                   href="{{ route('admin.cpt.index', [$postType->post_type_key, 'status' => $key]) }}">
+                    {{ $label }} <span class="badge {{ $key === 'trash' ? (($status ?? 'all') === 'trash' ? 'bg-white text-danger' : 'bg-danger-subtle text-danger') : 'bg-white text-dark' }} ms-1">{{ $counts[$key] ?? 0 }}</span>
+                </a>
+            @endforeach
+        </nav>
+        <div class="d-flex align-items-center gap-2">
+            @if($isTrashView && ($counts['trash'] ?? 0) > 0)
+                <form method="POST" action="{{ route('admin.cpt.empty-trash', $postType->post_type_key) }}" onsubmit="event.preventDefault(); showCustomConfirm('Empty Trash', 'Permanently delete all {{ strtolower($postType->plural_label) }} in trash? This cannot be undone.', () => this.submit());">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Empty Trash</button>
+                </form>
+            @endif
+            <a href="{{ route('admin.cpt.create', $postType->post_type_key) }}" class="btn btn-brand">Add New {{ $postType->singular_label }}</a>
         </div>
     </div>
 

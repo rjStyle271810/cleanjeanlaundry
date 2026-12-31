@@ -45,9 +45,9 @@ class SeoController extends Controller
         if (ContentPermalink::isModuleEnabled('pages')) {
             foreach (Page::published()->where('page_index', true)->orderBy('id')->get() as $page) {
                 $urls[] = [
-                    'loc' => $page->slug === 'home' ? route('home') : ContentPermalink::url($page),
+                    'loc' => ContentPermalink::url($page),
                     'lastmod' => ($page->updated_at ?? $page->created_at)?->toAtomString(),
-                    'priority' => $page->slug === 'home' ? '1.0' : '0.8',
+                    'priority' => ContentPermalink::isHomePage($page) ? '1.0' : '0.8',
                 ];
             }
         }

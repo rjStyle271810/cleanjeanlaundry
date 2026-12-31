@@ -183,6 +183,31 @@ class ContentPermalink
         return implode('/', $segments);
     }
 
+    public static function homePageId(): ?int
+    {
+        $id = (int) Setting::get('home_page_id', '');
+        return $id > 0 ? $id : null;
+    }
+
+    public static function homePage(): ?Page
+    {
+        $id = self::homePageId();
+        if ($id) {
+            $page = Page::published()->find($id);
+            if ($page) {
+                return $page;
+            }
+        }
+
+        return Page::published()->where('slug', 'home')->first();
+    }
+
+    public static function isHomePage(Page $page): bool
+    {
+        $id = self::homePageId();
+        return $id !== null && $id === $page->id;
+    }
+
     public static function url(Page|Service $record): string
     {
         if ($record instanceof Service) {
@@ -204,8 +229,12 @@ class ContentPermalink
             return route('services.show', $record->slug);
         }
 
+        if (self::isHomePage($record)) {
+            return route('home');
+        }
+
         return match ($record->slug) {
-            'home' => route('home'),
+            'home' => self::homePageId() === null ? route('home') : route('pages.show', 'home'),
             'accommodation-support' => route('services.accommodation'),
             'cleaning-services' => route('services.cleaning'),
             default => route('pages.show', $record->slug),

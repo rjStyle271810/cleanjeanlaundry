@@ -104,7 +104,7 @@ class MenuController extends Controller
                 if ($page) {
                     $resolved[] = [
                         'title' => $page->title,
-                        'url' => url($page->slug === 'home' ? '/' : $page->slug),
+                        'url' => \App\Support\ContentPermalink::url($page),
                         'type' => 'page',
                         'model_type' => 'Page',
                         'model_id' => $page->id,
@@ -117,7 +117,7 @@ class MenuController extends Controller
                 if ($service) {
                     $resolved[] = [
                         'title' => $service->title,
-                        'url' => url('services/' . $service->slug),
+                        'url' => \App\Support\ContentPermalink::url($service),
                         'type' => 'service',
                         'model_type' => 'Service',
                         'model_id' => $service->id,
@@ -132,7 +132,7 @@ class MenuController extends Controller
             foreach (SectionPost::published('blog')->whereKey($validated['article_ids'])->get() as $article) {
                 $resolved[] = [
                     'title' => $article->title,
-                    'url' => route('blog.show', $article->slug),
+                    'url' => \App\Support\ContentPermalink::blogUrl($article),
                     'type' => 'article',
                     'model_type' => SectionPost::class,
                     'model_id' => $article->id,
@@ -234,10 +234,10 @@ class MenuController extends Controller
         $existing = $menu->items()->lockForUpdate()->get()->keyBy('id');
         $submitted = collect($items)->keyBy('id');
         $submittedExistingIds = $submitted->keys()->filter(fn ($id) => (int) $id > 0);
-        if ($existing->keys()->diff($submittedExistingIds)->isNotEmpty()
-            || $submittedExistingIds->diff($existing->keys())->isNotEmpty()) {
+        if ($submittedExistingIds->diff($existing->keys())->isNotEmpty()) {
             throw ValidationException::withMessages(['menu_structure' => 'The menu items changed. Reload the menu and try again.']);
         }
+        $removedIds = $existing->keys()->diff($submittedExistingIds);
 
         foreach ($items as $node) {
             $ancestors = [(int) $node['id'] => true];
@@ -290,6 +290,10 @@ class MenuController extends Controller
                     'css_class' => array_key_exists('css_class', $node) ? $sanitizedClass : $item->css_class,
                 ]);
             }
+        }
+
+        if ($removedIds->isNotEmpty()) {
+            MenuItem::where('menu_id', $menu->id)->whereIn('id', $removedIds)->delete();
         }
     }
 }

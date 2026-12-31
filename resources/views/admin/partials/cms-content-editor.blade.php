@@ -33,8 +33,8 @@
             <input type="hidden" name="title" value="{{ old('title', $record?->title ?: 'Service') }}">
         @endif
         <div class="mt-2 cms-permalink">
-            @if(!$isService && in_array($slug, ['home', 'blog', 'services'], true))
-                <span class="small text-muted"><strong class="text-dark">Permalink:</strong> {{ $permalink }}</span>
+            @if(!$isService && ($record?->exists && \App\Support\ContentPermalink::isHomePage($record) || in_array($slug, ['blog', 'services'], true)))
+                <span class="small text-muted"><strong class="text-dark">Permalink:</strong> <a href="{{ $permalink }}" target="_blank" rel="noopener" class="text-decoration-underline text-primary text-break">{{ $permalink }}</a></span>
             @elseif($record?->exists)
                 @include('admin.partials.permalink-field', [
                     'prefix' => \App\Support\ContentPermalink::prefix($record),
@@ -65,6 +65,55 @@
 
 @if($groups->isNotEmpty())
     @include('admin.acf.metabox', ['matchingGroups' => $groups])
+@endif
+@if(!$isService)
+    <template id="page-acf-anchor"
+              data-acf-metaboxes-url="{{ route('admin.pages.acf-metaboxes') }}"
+              data-page-id="{{ $record?->exists ? $record->id : 0 }}"></template>
+    @push('scripts')
+    <script>
+    document.addEventListener('change', async function (event) {
+        const templateSelect = event.target?.closest?.('#template');
+        if (!templateSelect) return;
+
+        const anchor = document.getElementById('page-acf-anchor');
+        const mainCol = anchor?.closest('[data-editor-main]') || anchor?.parentElement;
+        if (!anchor || !mainCol) return;
+
+        const url = new URL(anchor.dataset.acfMetaboxesUrl, window.location.origin);
+        url.searchParams.set('template', templateSelect.value || 'default');
+        url.searchParams.set('page_id', anchor.dataset.pageId || '0');
+
+        mainCol.querySelectorAll(':scope > .acf-metabox').forEach(el => el.style.opacity = '0.55');
+        try {
+            const res = await fetch(url.toString(), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!res.ok) return;
+            const html = await res.text();
+            mainCol.querySelectorAll(':scope > .acf-metabox').forEach(el => el.remove());
+
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            const seoPanel = mainCol.querySelector(':scope > [data-editor-panel="seo"]');
+            [...temp.children].forEach(node => {
+                if (seoPanel) seoPanel.before(node);
+                else mainCol.appendChild(node);
+            });
+
+            if (typeof window.initClassicEditors === 'function') {
+                window.initClassicEditors(mainCol);
+            }
+            if (typeof window.initEditorPanels === 'function') {
+                window.initEditorPanels(mainCol);
+            }
+        } finally {
+            mainCol.querySelectorAll(':scope > .acf-metabox').forEach(el => el.style.opacity = '');
+        }
+    });
+    </script>
+    @endpush
 @endif
 
 <div class="apex-card mb-3" data-editor-panel="seo">

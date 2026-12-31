@@ -49,12 +49,42 @@ class PageController extends Controller
         return view('admin.pages.index', compact('pages', 'counts', 'status', 'perPage'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $page = new Page();
-        $matchingGroups = collect();
+        $page = new Page([
+            'template' => old('template', $request->query('template', 'default')) ?: 'default',
+        ]);
+        $matchingGroups = $this->matchingGroupsForPage($page);
         $fieldValues = [];
         return view('admin.pages.create', compact('page', 'matchingGroups', 'fieldValues'));
+    }
+
+    public function acfMetaboxes(Request $request)
+    {
+        $template = trim((string) $request->query('template', 'default')) ?: 'default';
+        $pageId = (int) $request->query('page_id', 0);
+
+        $page = $pageId > 0 ? (Page::find($pageId) ?? new Page()) : new Page();
+        $page->template = $template;
+
+        $matchingGroups = $this->matchingGroupsForPage($page);
+        $fieldValues = [];
+        if ($page->exists) {
+            foreach ($page->customFieldValues()->get() as $record) {
+                $fieldValues[$record->field_name] = $record->formatted_value;
+            }
+        }
+
+        return view('admin.acf.metabox', compact('matchingGroups', 'fieldValues'));
+    }
+
+    private function matchingGroupsForPage(Page $page)
+    {
+        return AcfFieldGroup::with(['fields.subFields'])
+            ->where('is_active', true)
+            ->orderBy('sort_order', 'asc')
+            ->get()
+            ->filter(fn ($group) => $group->matchesEntity($page, 'pages'));
     }
 
     public function store(Request $request)
@@ -113,12 +143,7 @@ class PageController extends Controller
 
     public function edit(Page $page)
     {
-        // Find all ACF Field Groups that match this Page
-        $allGroups = AcfFieldGroup::with(['fields.subFields'])->where('is_active', true)->orderBy('sort_order', 'asc')->get();
-        
-        $matchingGroups = $allGroups->filter(function ($group) use ($page) {
-            return $group->matchesEntity($page, 'pages');
-        });
+        $matchingGroups = $this->matchingGroupsForPage($page);
 
         // Load existing custom field values keyed by field_name
         $fieldValues = [];

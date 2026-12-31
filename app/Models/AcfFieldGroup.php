@@ -77,7 +77,7 @@ class AcfFieldGroup extends Model
                         $groupMatches = false;
                         break;
                     }
-                    $actualValue = $entity->template ?? null;
+                    $actualValue = filled($entity->template ?? null) ? $entity->template : 'default';
                 } elseif ($param === 'post_type') {
                     $actualValue = $normalizedPostType;
                     $expectedValue = in_array(strtolower((string) $value), ['faq', 'faqs']) ? 'faqs' : $value;

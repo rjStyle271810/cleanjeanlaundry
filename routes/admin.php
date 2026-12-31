@@ -43,7 +43,9 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
             @opcache_reset();
         }
 
-        return back()->with('success', 'All Laravel caches cleared successfully.');
+        return back()
+            ->with('success', 'All Laravel caches cleared successfully.')
+            ->header('Clear-Site-Data', '"cache"');
     })->name('cache.clear');
     Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
     Route::get('/link-suggestions', function (\Illuminate\Http\Request $request) {
@@ -102,6 +104,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/pages/empty-trash', [PageController::class, 'emptyTrash'])->name('pages.empty-trash');
     Route::get('/pages', [PageController::class, 'index'])->name('pages.index');
     Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
+    Route::get('/pages/acf-metaboxes', [PageController::class, 'acfMetaboxes'])->name('pages.acf-metaboxes');
     Route::post('/pages', [PageController::class, 'store'])->name('pages.store');
     Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
     Route::put('/pages/{page}', [PageController::class, 'update'])->name('pages.update');

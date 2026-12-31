@@ -90,54 +90,6 @@
                 </form>
             </div>
         </div>
-
-        <!-- Extra 5 Suggestions Card (Requested by User) -->
-        <div class="apex-card">
-            <div class="apex-card-header d-flex justify-content-between align-items-center">
-                <h2 class="h6 mb-0 fw-bold">5 Suggested Categories</h2>
-                <span class="badge bg-brand-subtle text-brand border">Quick Add</span>
-            </div>
-            <div class="apex-card-body p-3">
-                <p class="text-muted small mb-2">Click any of these 5 tailored suggestions to pre-fill or create instantly:</p>
-                <div class="list-group list-group-flush border rounded overflow-hidden">
-                    @foreach($suggestions as $idx => $sug)
-                        @php
-                            $alreadyExists = $categories->contains('slug', $sug['slug']);
-                        @endphp
-                        <div class="list-group-item p-2 d-flex justify-content-between align-items-center {{ $alreadyExists ? 'bg-light' : '' }}">
-                            <div class="me-2 overflow-hidden">
-                                <div class="fw-semibold small d-flex align-items-center gap-1">
-                                    <span>{{ $sug['name'] }}</span>
-                                    @if($alreadyExists)
-                                        <span class="badge bg-secondary-subtle text-secondary" style="font-size:0.65rem;">Created</span>
-                                    @endif
-                                </div>
-                                <div class="text-muted" style="font-size: 0.73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px;">
-                                    {{ $sug['description'] }}
-                                </div>
-                            </div>
-                            <div class="d-flex gap-1 flex-shrink-0">
-                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.72rem;"
-                                        onclick="applySuggestion('{{ addslashes($sug['name']) }}', '{{ $sug['slug'] }}', '{{ addslashes($sug['description']) }}', '{{ $sug['banner_image'] }}', '{{ $sug['thumbnail_image'] }}')">
-                                    Fill
-                                </button>
-                                @unless($alreadyExists)
-                                    <form method="POST" action="{{ route('admin.blog.categories.store') }}" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="name" value="{{ $sug['name'] }}">
-                                        <input type="hidden" name="slug" value="{{ $sug['slug'] }}">
-                                        <input type="hidden" name="description" value="{{ $sug['description'] }}">
-                                        <input type="hidden" name="banner_image" value="{{ $sug['banner_image'] }}">
-                                        <input type="hidden" name="thumbnail_image" value="{{ $sug['thumbnail_image'] }}">
-                                        <button type="submit" class="btn btn-sm btn-brand py-0 px-2" style="font-size: 0.72rem;">+ Create</button>
-                                    </form>
-                                @endunless
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Right Column: Categories Table -->
@@ -337,29 +289,6 @@ document.addEventListener('mediaSelected', function (e) {
         }
     }
 });
-
-function applySuggestion(name, slug, desc, banner, thumb) {
-    document.getElementById('cat-name').value = name;
-    document.getElementById('cat-slug').value = slug;
-    document.getElementById('cat-description').value = desc;
-
-    if (banner) {
-        document.getElementById('banner_image').value = banner;
-        const bannerImg = document.getElementById('banner-preview');
-        bannerImg.src = banner;
-        bannerImg.classList.remove('d-none');
-        document.getElementById('banner-placeholder').classList.add('d-none');
-        document.getElementById('banner-remove-btn').classList.remove('d-none');
-    }
-    if (thumb) {
-        document.getElementById('thumbnail_image').value = thumb;
-        const thumbImg = document.getElementById('thumbnail-preview');
-        thumbImg.src = thumb;
-        thumbImg.classList.remove('d-none');
-        document.getElementById('thumbnail-placeholder').classList.add('d-none');
-        document.getElementById('thumbnail-remove-btn').classList.remove('d-none');
-    }
-}
 </script>
 @endsection
 

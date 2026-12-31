@@ -220,4 +220,119 @@ class ImprovementHardeningTest extends TestCase
         \App\Support\PageCache::clearAll();
         $this->assertNotSame($prevAsset, \App\Support\PageCache::assetVersion());
     }
+
+    public function test_superadmin_homepage_selection_redirects_selected_slug_and_restores_home_slug(): void
+    {
+        $homePage = Page::create([
+            'title' => 'Home',
+            'slug' => 'home',
+            'template' => 'home',
+            'status' => 'published',
+            'content' => '<p>Default Home Content</p>',
+        ]);
+        $blogPage = Page::create([
+            'title' => 'Blog',
+            'slug' => 'blog',
+            'template' => 'blog',
+            'status' => 'published',
+            'content' => '<p>Blog Page Content</p>',
+        ]);
+
+        // Default (no home_page_id set): / renders Home, and /home still opens at /home
+        $this->get('/')->assertOk();
+        $this->get('/home')->assertOk();
+
+        $admin = \App\Models\User::factory()->create(['role' => 'admin', 'status' => 'active']);
+        $superadmin = \App\Models\User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
+
+        // Non-superadmin cannot see or change home_page_id
+        $this->actingAs($admin)
+            ->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertDontSee('name="home_page_id"', false);
+
+        $this->actingAs($admin)
+            ->post(route('admin.settings.update'), ['site_name' => 'Clean Jean', 'home_page_id' => $blogPage->id])
+            ->assertRedirect();
+        $this->assertSame('', (string) Setting::get('home_page_id', ''));
+
+        // Superadmin sets Blog as Homepage
+        $this->actingAs($superadmin)
+            ->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertSee('name="home_page_id"', false);
+
+        $this->actingAs($superadmin)
+            ->post(route('admin.settings.update'), ['site_name' => 'Clean Jean', 'home_page_id' => $blogPage->id])
+            ->assertRedirect();
+
+        $this->assertSame((string) $blogPage->id, (string) Setting::get('home_page_id'));
+
+        // Now / renders Blog, /blog redirects to /, and /home opens normally
+        $this->get('/')->assertOk()->assertSee('<title>Blog</title>', false);
+        $this->get('/blog')->assertRedirect(route('home'));
+        $this->get('/home')->assertOk();
+
+        // Reset Homepage back to Home
+        $this->actingAs($superadmin)
+            ->post(route('admin.settings.update'), ['site_name' => 'Clean Jean', 'home_page_id' => $homePage->id])
+            ->assertRedirect();
+
+        $this->get('/')->assertOk();
+        $this->get('/home')->assertRedirect(route('home'));
+    }
+
+    public function test_thank_you_page_as_homepage_renders_without_500_and_menu_uses_content_permalink(): void
+    {
+        $homePage = Page::create([
+            'title' => 'Home',
+            'slug' => 'home',
+            'template' => 'home',
+            'status' => 'published',
+        ]);
+        $thankYou = Page::create([
+            'title' => 'Thank You',
+            'slug' => 'thank-you',
+            'template' => 'thank_you',
+            'status' => 'published',
+            'content' => '<p>Thanks!</p>',
+        ]);
+
+        Setting::set('home_page_id', (string) $thankYou->id);
+
+        $this->get('/')->assertOk()->assertSee('Thank You', false);
+        $this->get('/thank-you')->assertRedirect(route('home'));
+
+        $menu = \App\Models\Menu::create(['name' => 'Header', 'slug' => 'header', 'location' => 'header', 'is_active' => true]);
+        $superadmin = \App\Models\User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
+
+        $res = $this->actingAs($superadmin)->postJson(route('admin.menus.add-item', $menu), [
+            'type' => 'page',
+            'page_ids' => [$homePage->id],
+        ]);
+        $res->assertOk();
+        $this->assertSame(route('pages.show', 'home'), $res->json('items.0.url'));
+    }
+
+    public function test_menu_save_deletes_staged_removed_items_and_creates_new_items_without_error(): void
+    {
+        $menu = \App\Models\Menu::create(['name' => 'Header', 'slug' => 'header', 'location' => 'header', 'is_active' => true]);
+        $keep = $menu->items()->create(['title' => 'Keep', 'url' => '/keep', 'type' => 'custom', 'sort_order' => 1]);
+        $remove = $menu->items()->create(['title' => 'Remove', 'url' => '/remove', 'type' => 'custom', 'sort_order' => 2]);
+        $superadmin = \App\Models\User::factory()->create(['role' => 'superadmin', 'status' => 'active']);
+
+        $res = $this->actingAs($superadmin)->put(route('admin.menus.update', $menu), [
+            'name' => 'Header',
+            'location' => 'header',
+            'menu_structure' => json_encode([
+                ['id' => $keep->id, 'parent_id' => null, 'title' => 'Keep Updated', 'css_class' => 'nav-keep'],
+                ['id' => -1, 'parent_id' => null, 'title' => 'New Item', 'url' => '/new', 'type' => 'custom', 'css_class' => null],
+            ]),
+        ]);
+
+        $res->assertRedirect();
+        $this->assertDatabaseMissing('menu_items', ['id' => $remove->id]);
+        $this->assertDatabaseHas('menu_items', ['id' => $keep->id, 'title' => 'Keep Updated', 'css_class' => 'nav-keep']);
+        $this->assertDatabaseHas('menu_items', ['menu_id' => $menu->id, 'title' => 'New Item', 'url' => '/new']);
+    }
 }

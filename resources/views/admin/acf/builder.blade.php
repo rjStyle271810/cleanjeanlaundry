@@ -1470,7 +1470,7 @@ function acfLocationValueHtml(param, selectedValue) {
         opts += `<option value="__add_new__">+ Add New Options Page</option>`;
         return opts;
     }
-    return acfPagesData.map(p => `<option value="${acfEsc(p.slug)}" ${selectedValue === p.slug ? 'selected' : ''}>${acfEsc(p.title)} (${acfEsc(p.slug)})</option>`).join('');
+    return acfPagesData.map(p => `<option value="${acfEsc(p.slug)}" ${selectedValue === p.slug ? 'selected' : ''}>${acfEsc(p.title)}</option>`).join('');
 }
 
 function acfRenderLocationRuleRow(gIdx, rule = {}) {
